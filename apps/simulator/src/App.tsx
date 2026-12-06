@@ -12,15 +12,22 @@ export function App() {
     sleeping,
     sampleRateHz,
     rawKg,
+    driftKg,
     tareOffsetKg,
     netKg,
     framesSent,
+    framesDropped,
+    realism,
     commandLog,
     connect,
     disconnect,
     sendLocalCommand,
     clearCommandLog,
     setRawKg,
+    setSampleRateHz,
+    setRealism,
+    resetDrift,
+    triggerDropBurst,
   } = useSimulatorTransport();
 
   return (
@@ -51,6 +58,13 @@ export function App() {
             <SimulatorWorkspaceTabs
               rawKg={rawKg}
               onRawKgChange={setRawKg}
+              realism={realism}
+              driftKg={driftKg}
+              framesDropped={framesDropped}
+              onSampleRateChange={setSampleRateHz}
+              onRealismChange={setRealism}
+              onResetDrift={resetDrift}
+              onDropBurst={triggerDropBurst}
             />
           </div>
 

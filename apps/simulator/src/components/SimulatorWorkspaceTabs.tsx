@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import type { RealismConfig, SampleRateHz } from '../lib/realism';
+import { AutoProfilesPanel } from './AutoProfilesPanel';
 import { MousePullPad } from './MousePullPad';
+import { SignalRealismPanel } from './SignalRealismPanel';
 import { StepLoadControls } from './StepLoadControls';
 
 export type SimulatorTabId = 'mouse-pad' | 'step-controls' | 'auto-profiles' | 'realism';
@@ -8,48 +11,39 @@ interface TabDefinition {
   id: SimulatorTabId;
   label: string;
   issue: string;
-  description: string;
 }
 
 const TABS: TabDefinition[] = [
-  {
-    id: 'mouse-pad',
-    label: 'Mouse Pull Pad',
-    issue: 'Issue #6',
-    description:
-      'Interactive click/hold/drag pull pad with smooth release decay back to 0 kg.',
-  },
-  {
-    id: 'step-controls',
-    label: 'Step Controls',
-    issue: 'Issue #7',
-    description:
-      'Progressive load step buttons (+1, +5, +10, -5, -10 kg), 0–150 kg slider, and quick zero.',
-  },
-  {
-    id: 'auto-profiles',
-    label: 'Auto Profiles',
-    issue: 'Issue #8',
-    description:
-      'Automated force curves: Peak Pull, Linear Ramp, and Repeaters (7s/3s) with optional fatigue.',
-  },
-  {
-    id: 'realism',
-    label: 'Noise & Realism',
-    issue: 'Issue #9',
-    description:
-      'Signal realism controls: 40/80 Hz sampling, Gaussian noise, zero drift, and packet drop simulation.',
-  },
+  { id: 'mouse-pad', label: 'Mouse Pull Pad', issue: 'Issue #6' },
+  { id: 'step-controls', label: 'Step Controls', issue: 'Issue #7' },
+  { id: 'auto-profiles', label: 'Auto Profiles', issue: 'Issue #8' },
+  { id: 'realism', label: 'Noise & Realism', issue: 'Issue #9' },
 ];
 
 interface SimulatorWorkspaceTabsProps {
   rawKg: number;
   onRawKgChange: (kg: number) => void;
+  realism: RealismConfig;
+  driftKg: number;
+  framesDropped: number;
+  onSampleRateChange: (hz: SampleRateHz) => void;
+  onRealismChange: (
+    updater: RealismConfig | ((prev: RealismConfig) => RealismConfig),
+  ) => void;
+  onResetDrift: () => void;
+  onDropBurst: (count?: number) => void;
 }
 
 export function SimulatorWorkspaceTabs({
   rawKg,
   onRawKgChange,
+  realism,
+  driftKg,
+  framesDropped,
+  onSampleRateChange,
+  onRealismChange,
+  onResetDrift,
+  onDropBurst,
 }: SimulatorWorkspaceTabsProps) {
   const [activeTab, setActiveTab] = useState<SimulatorTabId>('mouse-pad');
   const currentTab = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
@@ -93,13 +87,20 @@ export function SimulatorWorkspaceTabs({
           <StepLoadControls rawKg={rawKg} onRawKgChange={onRawKgChange} />
         )}
 
-        {(activeTab === 'auto-profiles' || activeTab === 'realism') && (
-          <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-5">
-            <h3 className="text-sm font-semibold text-slate-200">
-              {currentTab.label}
-            </h3>
-            <p className="mt-1 text-xs text-slate-400">{currentTab.description}</p>
-          </div>
+        {activeTab === 'auto-profiles' && (
+          <AutoProfilesPanel onRawKgChange={onRawKgChange} />
+        )}
+
+        {activeTab === 'realism' && (
+          <SignalRealismPanel
+            realism={realism}
+            driftKg={driftKg}
+            framesDropped={framesDropped}
+            onSampleRateChange={onSampleRateChange}
+            onRealismChange={onRealismChange}
+            onResetDrift={onResetDrift}
+            onDropBurst={onDropBurst}
+          />
         )}
       </div>
     </section>
