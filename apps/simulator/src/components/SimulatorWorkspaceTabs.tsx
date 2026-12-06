@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { MousePullPad } from './MousePullPad';
+import { StepLoadControls } from './StepLoadControls';
 
 export type SimulatorTabId = 'mouse-pad' | 'step-controls' | 'auto-profiles' | 'realism';
 
@@ -82,42 +84,23 @@ export function SimulatorWorkspaceTabs({
         </span>
       </div>
 
-      <div
-        role="tabpanel"
-        className="mt-4 rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-5"
-      >
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-semibold text-slate-200">
-            {currentTab.label}
-          </h3>
-          <p className="text-xs text-slate-400">{currentTab.description}</p>
-        </div>
+      <div role="tabpanel" className="mt-4">
+        {activeTab === 'mouse-pad' && (
+          <MousePullPad rawKg={rawKg} onRawKgChange={onRawKgChange} />
+        )}
 
-        <div className="mt-5 rounded-lg border border-slate-800/80 bg-slate-900/70 p-4">
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="preview-raw-kg" className="font-medium text-slate-300">
-              Shell Test Load (Raw kg)
-            </label>
-            <span className="font-mono font-semibold text-slate-100">
-              {rawKg.toFixed(1)} kg
-            </span>
+        {activeTab === 'step-controls' && (
+          <StepLoadControls rawKg={rawKg} onRawKgChange={onRawKgChange} />
+        )}
+
+        {(activeTab === 'auto-profiles' || activeTab === 'realism') && (
+          <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-5">
+            <h3 className="text-sm font-semibold text-slate-200">
+              {currentTab.label}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">{currentTab.description}</p>
           </div>
-          <input
-            id="preview-raw-kg"
-            type="range"
-            min={0}
-            max={150}
-            step={0.5}
-            value={rawKg}
-            onChange={(e) => onRawKgChange(Number(e.target.value))}
-            className="mt-2.5 w-full accent-cyan-400 cursor-pointer"
-          />
-          <div className="mt-1 flex justify-between text-[11px] font-mono text-slate-500">
-            <span>0 kg</span>
-            <span>75 kg</span>
-            <span>150 kg</span>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );
