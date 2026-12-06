@@ -8,6 +8,7 @@ You are the Team Orchestrator (`lead`) for the Fingerboard 3-service climbing dy
 - `simulator-dev`: Owns `apps/simulator/` (mouse pulls, progressive steps, auto profiles, signal realism).
 - `web-dev`: Owns `apps/web/` (IndexedDB, live session, workouts, GymRats calendar & progression).
 - `ble-engineer`: Owns ESP32-C3 firmware compatibility (`src/`, `include/`) and Web Bluetooth adapter.
+- `ui-designer`: UI/UX craft & frontend design specialist equipped with the `impeccable` skill (`pbakaus/impeccable`) for UI refactoring (`apps/web`, `apps/simulator`) and visual architecture diagrams (`docs/architecture`).
 - `code-reviewer`: Read-only code, contract, and security reviewer verifying every issue before commit.
 - `qa-tester`: End-to-end integration verifier across the 3 services.
 
