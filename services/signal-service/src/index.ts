@@ -1,28 +1,34 @@
-import { createServer } from 'node:http';
-import { DSP_VERSION } from '@fingerboard/dsp';
-import { PROTOCOL_VERSION } from '@fingerboard/protocol';
+import { createSignalServer, DEFAULT_HOST, DEFAULT_PORT } from './server.js';
 
-const host = process.env.HOST ?? '127.0.0.1';
-const port = Number(process.env.PORT ?? 8787);
+const host = process.env.HOST ?? DEFAULT_HOST;
+const parsedPort = process.env.PORT !== undefined ? Number(process.env.PORT) : DEFAULT_PORT;
+const port = Number.isInteger(parsedPort) && parsedPort >= 0 ? parsedPort : DEFAULT_PORT;
 
-const server = createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
-        status: 'ok',
-        service: 'signal-service',
-        protocolVersion: PROTOCOL_VERSION,
-        dspVersion: DSP_VERSION,
-      }),
-    );
-    return;
+const signalServer = createSignalServer({ host, port });
+
+let shuttingDown = false;
+async function shutdown(signal: string): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[signal-service] received ${signal}, shutting down...`);
+  try {
+    await signalServer.close();
+    process.exit(0);
+  } catch (err) {
+    console.error('[signal-service] error during shutdown:', err);
+    process.exit(1);
   }
+}
 
-  res.writeHead(404, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ error: 'Not Found' }));
-});
+process.on('SIGINT', () => void shutdown('SIGINT'));
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
-server.listen(port, host, () => {
-  console.log(`signal-service listening on http://${host}:${port}`);
-});
+signalServer
+  .start()
+  .then((bound) => {
+    console.log(`signal-service listening on http://${bound.host}:${bound.port}`);
+  })
+  .catch((err) => {
+    console.error('[signal-service] failed to start:', err);
+    process.exit(1);
+  });

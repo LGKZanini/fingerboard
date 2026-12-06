@@ -9,3 +9,17 @@ export {
   type RawSample,
   type ResolvedFilterConfig,
 } from './filter.js';
+
+export {
+  DEFAULT_PULL_DETECTOR_CONFIG,
+  PullDetector,
+  type PullDetectorConfig,
+  type PullDetectorEvent,
+  type PullDetectorSample,
+  type PullDetectorState,
+  type PullDiscardedEvent,
+  type PullEndEvent,
+  type PullStartEvent,
+  type PullUpdateEvent,
+  type ResolvedPullDetectorConfig,
+} from './pullDetector.js';

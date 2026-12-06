@@ -8,10 +8,15 @@
     "dev": "tsx watch --conditions=source src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc",
+    "test": "vitest run --root ../.. services/signal-service",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fingerboard/dsp": "*",
-    "@fingerboard/protocol": "*"
+    "@fingerboard/protocol": "*",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
   }
 }
