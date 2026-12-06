@@ -24,6 +24,7 @@ export interface SignalClientOptions {
   url?: string;
   WebSocketImpl?: typeof WebSocket;
   onStateChange?: (state: SignalClientState) => void;
+  onSample?: (sample: ProcessedForceSample) => void;
 }
 
 export interface SignalClient {
@@ -92,6 +93,7 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
     if (msg.type === 'sample') {
       const nowMs = Date.now();
       sampleTimestampsMs.push(nowMs);
+      options.onSample?.(msg.sample);
       emit({
         connectionState: state.connectionState === 'disconnected' ? 'streaming' : state.connectionState,
         latestSample: msg.sample,
