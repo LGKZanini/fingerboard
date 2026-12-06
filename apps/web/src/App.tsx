@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { BLE_DEVICE_NAME, BLE_SERVICE_UUID, PROTOCOL_VERSION } from '@fingerboard/protocol';
+import { useCallback, useEffect, useState } from 'react';
+import { BackupPanel } from './components/BackupPanel.js';
+import { ConnectionHeader } from './components/ConnectionHeader.js';
 import {
   type Grip,
   gripsRepo,
@@ -22,60 +23,42 @@ export function App() {
     templates: [],
   });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function init() {
-      try {
-        await seedInitialDataIfEmpty();
-        const [grips, templates] = await Promise.all([
-          gripsRepo.getAll(),
-          templatesRepo.getAll(),
-        ]);
-        if (!cancelled) {
-          setDbState({
-            status: 'ready',
-            grips,
-            templates,
-          });
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setDbState({
-            status: 'error',
-            grips: [],
-            templates: [],
-            errorMessage: err instanceof Error ? err.message : 'Failed to initialize IndexedDB.',
-          });
-        }
-      }
+  const loadLocalData = useCallback(async () => {
+    try {
+      await seedInitialDataIfEmpty();
+      const [grips, templates] = await Promise.all([
+        gripsRepo.getAll(),
+        templatesRepo.getAll(),
+      ]);
+      setDbState({
+        status: 'ready',
+        grips,
+        templates,
+      });
+    } catch (err) {
+      setDbState({
+        status: 'error',
+        grips: [],
+        templates: [],
+        errorMessage: err instanceof Error ? err.message : 'Failed to initialize IndexedDB.',
+      });
     }
-
-    void init();
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  useEffect(() => {
+    void loadLocalData();
+  }, [loadLocalData]);
 
   const gripNameById = new Map(dbState.grips.map((grip) => [grip.id, grip.name]));
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-8">
-        <header className="flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-50">
-              Fingerboard Monitor
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Protocol v{PROTOCOL_VERSION} · Target: {BLE_DEVICE_NAME}
-            </p>
-            <p className="mt-1 text-xs font-mono text-slate-500 break-all">
-              Service UUID: {BLE_SERVICE_UUID}
-            </p>
-          </div>
+        <ConnectionHeader />
 
-          <div className="flex items-center gap-2 self-start rounded-full border border-slate-700 bg-slate-950/70 px-3.5 py-1.5 text-xs font-medium">
+        <div className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-900/50 px-4 py-2.5 text-xs">
+          <span className="text-slate-400">Persistência 100% local no navegador</span>
+          <div className="flex items-center gap-2 font-medium">
             <span
               className={`h-2 w-2 rounded-full ${
                 dbState.status === 'ready'
@@ -91,7 +74,7 @@ export function App() {
               {dbState.status === 'error' && 'IndexedDB Error'}
             </span>
           </div>
-        </header>
+        </div>
 
         {dbState.status === 'error' && (
           <div
@@ -173,6 +156,8 @@ export function App() {
             ))}
           </div>
         </section>
+
+        <BackupPanel onRestored={loadLocalData} />
       </div>
     </main>
   );
