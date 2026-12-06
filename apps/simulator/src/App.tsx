@@ -1,16 +1,66 @@
-import { BLE_DEVICE_NAME, BLE_SERVICE_UUID, PROTOCOL_VERSION } from '@fingerboard/protocol';
+import { CommandLogPanel } from './components/CommandLogPanel';
+import { LoadReadoutCard } from './components/LoadReadoutCard';
+import { SimulatorWorkspaceTabs } from './components/SimulatorWorkspaceTabs';
+import { StatusBar } from './components/StatusBar';
+import { useSimulatorTransport } from './lib/simulatorTransport';
 
 export function App() {
+  const {
+    connectionStatus,
+    statusMessage,
+    streaming,
+    sleeping,
+    sampleRateHz,
+    rawKg,
+    tareOffsetKg,
+    netKg,
+    framesSent,
+    commandLog,
+    connect,
+    disconnect,
+    sendLocalCommand,
+    clearCommandLog,
+    setRawKg,
+  } = useSimulatorTransport();
+
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-xl border border-slate-800 bg-slate-900 p-6 shadow-lg">
-        <h1 className="text-xl font-semibold tracking-tight">Fingerboard Simulator</h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Protocol v{PROTOCOL_VERSION} · Emulating: {BLE_DEVICE_NAME}
-        </p>
-        <p className="mt-1 text-xs font-mono text-slate-500 break-all">
-          Service UUID: {BLE_SERVICE_UUID}
-        </p>
+    <main className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5">
+        <StatusBar
+          connectionStatus={connectionStatus}
+          statusMessage={statusMessage}
+          streaming={streaming}
+          sleeping={sleeping}
+          sampleRateHz={sampleRateHz}
+          framesSent={framesSent}
+          onConnect={connect}
+          onDisconnect={disconnect}
+        />
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="flex flex-col gap-5 lg:col-span-7">
+            <LoadReadoutCard
+              netKg={netKg}
+              rawKg={rawKg}
+              tareOffsetKg={tareOffsetKg}
+              streaming={streaming}
+              sleeping={sleeping}
+              onCommand={sendLocalCommand}
+            />
+
+            <SimulatorWorkspaceTabs
+              rawKg={rawKg}
+              onRawKgChange={setRawKg}
+            />
+          </div>
+
+          <div className="lg:col-span-5">
+            <CommandLogPanel
+              entries={commandLog}
+              onClear={clearCommandLog}
+            />
+          </div>
+        </div>
       </div>
     </main>
   );
