@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "Team orchestrator coordinating the Fingerboard 3-service engineering team, briefs, #general handoffs, reviews, and git commits"
+agent_instructions: agents.md

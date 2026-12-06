@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "System architect and protocol owner for the 3-service Fingerboard platform (packages/protocol and service contracts)"
+agent_instructions: agents.md

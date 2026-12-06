@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "Signal Service & DSP engineer owning services/signal-service (WebSocket gateway + DSP host) and packages/dsp"
+agent_instructions: agents.md

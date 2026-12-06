@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "Web App engineer owning apps/web (IndexedDB local persistence, live session UI, climbing workouts, and GymRats-style progress)"
+agent_instructions: agents.md

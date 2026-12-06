@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "Read-only code, contract, and security reviewer verifying every issue before commit"
+agent_instructions: agents.md

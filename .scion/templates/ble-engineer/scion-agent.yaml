@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "Hardware & BLE engineer owning ESP32-C3 + HX711 firmware compatibility and Web Bluetooth (Progressor_300kg) adapter"
+agent_instructions: agents.md

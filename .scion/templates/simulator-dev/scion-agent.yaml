@@ -1,0 +1,3 @@
+schema_version: "1"
+description: "Load Simulator engineer owning apps/simulator (mouse pulls, progressive kg steps, auto profiles, and signal realism)"
+agent_instructions: agents.md
