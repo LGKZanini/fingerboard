@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BLE_CONTROL_COMMANDS } from '@fingerboard/protocol';
+import {
+  DEFAULT_REALISM_CONFIG,
+  gaussianNoise,
+  shouldDropPacket,
+  type RealismConfig,
+  type SampleRateHz,
+} from './realism';
 
 export const DEFAULT_WS_URL = 'ws://localhost:8787/ws/source';
 export const SAMPLE_RATE_HZ = 40;
-const FRAME_INTERVAL_MS = 1000 / SAMPLE_RATE_HZ;
 const MAX_COMMAND_LOG_ENTRIES = 100;
 
 export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected';
@@ -28,17 +34,26 @@ export interface SimulatorTransportState {
   statusMessage: string;
   streaming: boolean;
   sleeping: boolean;
-  sampleRateHz: number;
+  sampleRateHz: SampleRateHz;
   rawKg: number;
+  driftKg: number;
   tareOffsetKg: number;
   netKg: number;
   framesSent: number;
+  framesDropped: number;
+  realism: RealismConfig;
   commandLog: CommandLogEntry[];
   connect: () => void;
   disconnect: () => void;
   sendLocalCommand: (code: ControlCommandCode) => void;
   clearCommandLog: () => void;
   setRawKg: (kg: number) => void;
+  setSampleRateHz: (hz: SampleRateHz) => void;
+  setRealism: (
+    updater: RealismConfig | ((prev: RealismConfig) => RealismConfig),
+  ) => void;
+  resetDrift: () => void;
+  triggerDropBurst: (count?: number) => void;
 }
 
 const COMMAND_NAMES: Record<number, CommandName> = {
@@ -89,7 +104,7 @@ function createLogEntry(code: number, source: CommandSource): CommandLogEntry {
 
 /**
  * Manages the WebSocket connection to signal-service (/ws/source),
- * 40 Hz binary frame emission, and local/remote BLE control commands.
+ * 40/80 Hz binary frame emission with realism transforms, and local/remote BLE control commands.
  */
 export function useSimulatorTransport(
   wsUrl: string = DEFAULT_WS_URL,
@@ -102,18 +117,24 @@ export function useSimulatorTransport(
   const [streaming, setStreaming] = useState<boolean>(false);
   const [sleeping, setSleeping] = useState<boolean>(false);
   const [rawKg, setRawKgState] = useState<number>(0);
+  const [driftKg, setDriftKgState] = useState<number>(0);
   const [tareOffsetKg, setTareOffsetKg] = useState<number>(0);
   const [framesSent, setFramesSent] = useState<number>(0);
+  const [framesDropped, setFramesDropped] = useState<number>(0);
+  const [realism, setRealismState] = useState<RealismConfig>(
+    DEFAULT_REALISM_CONFIG,
+  );
   const [commandLog, setCommandLog] = useState<CommandLogEntry[]>([]);
 
   const wsRef = useRef<WebSocket | null>(null);
   const manualDisconnectRef = useRef<boolean>(false);
   const rawKgRef = useRef<number>(0);
+  const driftKgRef = useRef<number>(0);
   const tareOffsetKgRef = useRef<number>(0);
-  const logCounterRef = useRef<number>(0);
+  const realismRef = useRef<RealismConfig>(DEFAULT_REALISM_CONFIG);
+  const dropBurstRemainingRef = useRef<number>(0);
 
   const appendLog = useCallback((code: number, source: CommandSource) => {
-    logCounterRef.current += 1;
     const entry = createLogEntry(code, source);
     setCommandLog((prev) => [entry, ...prev].slice(0, MAX_COMMAND_LOG_ENTRIES));
   }, []);
@@ -124,7 +145,7 @@ export function useSimulatorTransport(
 
       switch (code) {
         case BLE_CONTROL_COMMANDS.TARE: {
-          const nextTare = rawKgRef.current;
+          const nextTare = rawKgRef.current + driftKgRef.current;
           tareOffsetKgRef.current = nextTare;
           setTareOffsetKg(nextTare);
           setSleeping(false);
@@ -155,6 +176,33 @@ export function useSimulatorTransport(
     const clamped = Number.isFinite(kg) ? Math.max(0, kg) : 0;
     rawKgRef.current = clamped;
     setRawKgState(clamped);
+  }, []);
+
+  const setRealism = useCallback(
+    (updater: RealismConfig | ((prev: RealismConfig) => RealismConfig)) => {
+      setRealismState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        realismRef.current = next;
+        return next;
+      });
+    },
+    [],
+  );
+
+  const setSampleRateHz = useCallback(
+    (hz: SampleRateHz) => {
+      setRealism((prev) => ({ ...prev, sampleRateHz: hz }));
+    },
+    [setRealism],
+  );
+
+  const resetDrift = useCallback(() => {
+    driftKgRef.current = 0;
+    setDriftKgState(0);
+  }, []);
+
+  const triggerDropBurst = useCallback((count = 5) => {
+    dropBurstRemainingRef.current += Math.max(1, Math.round(count));
   }, []);
 
   const closeActiveSocket = useCallback(() => {
@@ -255,14 +303,51 @@ export function useSimulatorTransport(
     setCommandLog([]);
   }, []);
 
-  // Emit 10-byte sample frames at 40 Hz while streaming is active
+  // Accumulate zero drift while enabled (independent of streaming so Tare can be tested anytime)
+  useEffect(() => {
+    if (!realism.driftEnabled || realism.driftRateKgPerMin === 0) return;
+
+    let lastTs = performance.now();
+    const driftTimer = window.setInterval(() => {
+      const now = performance.now();
+      const dtSec = Math.max(0, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const delta = (realismRef.current.driftRateKgPerMin / 60) * dtSec;
+      const nextDrift = driftKgRef.current + delta;
+      driftKgRef.current = nextDrift;
+      setDriftKgState(nextDrift);
+    }, 100);
+
+    return () => {
+      window.clearInterval(driftTimer);
+    };
+  }, [realism.driftEnabled, realism.driftRateKgPerMin]);
+
+  // Emit 10-byte sample frames at 40 Hz or 80 Hz while streaming is active
   useEffect(() => {
     if (!streaming) return;
 
+    const intervalMs = 1000 / realism.sampleRateHz;
     const timer = window.setInterval(() => {
-      const netKg = rawKgRef.current - tareOffsetKgRef.current;
+      const currentRealism = realismRef.current;
+
+      if (dropBurstRemainingRef.current > 0) {
+        dropBurstRemainingRef.current -= 1;
+        setFramesDropped((prev) => prev + 1);
+        return;
+      }
+
+      if (shouldDropPacket(currentRealism.packetDropPercent)) {
+        setFramesDropped((prev) => prev + 1);
+        return;
+      }
+
+      const noiseKg = gaussianNoise(currentRealism.noiseStdKg);
+      const emittedKg =
+        rawKgRef.current + driftKgRef.current + noiseKg - tareOffsetKgRef.current;
       const timestampUs = Math.round(performance.now() * 1000) >>> 0;
-      const frame = encodeSampleFrame(netKg, timestampUs);
+      const frame = encodeSampleFrame(emittedKg, timestampUs);
 
       const socket = wsRef.current;
       if (socket && socket.readyState === WebSocket.OPEN) {
@@ -273,12 +358,12 @@ export function useSimulatorTransport(
           // Graceful fallback if socket closes mid-tick
         }
       }
-    }, FRAME_INTERVAL_MS);
+    }, intervalMs);
 
     return () => {
       window.clearInterval(timer);
     };
-  }, [streaming]);
+  }, [streaming, realism.sampleRateHz]);
 
   // Clean up socket on unmount
   useEffect(() => {
@@ -288,23 +373,30 @@ export function useSimulatorTransport(
     };
   }, [closeActiveSocket]);
 
-  const netKg = rawKg - tareOffsetKg;
+  const netKg = rawKg + driftKg - tareOffsetKg;
 
   return {
     connectionStatus,
     statusMessage,
     streaming,
     sleeping,
-    sampleRateHz: SAMPLE_RATE_HZ,
+    sampleRateHz: realism.sampleRateHz,
     rawKg,
+    driftKg,
     tareOffsetKg,
     netKg,
     framesSent,
+    framesDropped,
+    realism,
     commandLog,
     connect,
     disconnect,
     sendLocalCommand,
     clearCommandLog,
     setRawKg,
+    setSampleRateHz,
+    setRealism,
+    resetDrift,
+    triggerDropBurst,
   };
 }
