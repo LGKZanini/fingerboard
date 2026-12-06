@@ -6,3 +6,9 @@
 *.pyc
 __pycache__/
 .DS_Store
+
+# Node / TypeScript / Vite / Coverage
+node_modules/
+dist/
+.vite/
+coverage/
