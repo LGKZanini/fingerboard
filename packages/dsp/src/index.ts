@@ -23,3 +23,9 @@ export {
   type PullUpdateEvent,
   type ResolvedPullDetectorConfig,
 } from './pullDetector.js';
+
+export {
+  computePullMetrics,
+  type ComputePullMetricsOptions,
+  type PullMetrics,
+} from './metrics.js';
