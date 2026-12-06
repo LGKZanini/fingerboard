@@ -1,4 +1,5 @@
 import type { FilteredSample, RawSample } from './filter.js';
+import { deltaUs } from './time.js';
 
 export type PullDetectorState = 'IDLE' | 'PULLING';
 
@@ -276,14 +277,7 @@ export class PullDetector {
       return 0;
     }
 
-    let dtUs: number;
-    if (timestampUs >= this.lastTimestampUs) {
-      dtUs = timestampUs - this.lastTimestampUs;
-    } else {
-      // Handle uint32 microsecond wrap-around (2^32)
-      dtUs = 0x1_0000_0000 - this.lastTimestampUs + timestampUs;
-    }
-
+    const dtUs = deltaUs(this.lastTimestampUs, timestampUs);
     this.lastTimestampUs = timestampUs;
     this.monotonicMs += dtUs / 1000;
     return this.monotonicMs;
