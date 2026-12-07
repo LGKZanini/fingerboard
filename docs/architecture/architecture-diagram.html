@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fingerboard Platform — Visual Architecture &amp; BLE Protocol</title>
+  <style>
+    :root {
+      --bg-canvas: #090c10;
+      --bg-surface: #10151c;
+      --bg-elevated: #161d27;
+      --bg-inset: #0b0f15;
+      --border-hairline: #222c3a;
+      --border-strong: #334155;
+      --ink-primary: #f1f5f9;
+      --ink-secondary: #94a3b8;
+      --ink-muted: #8a9bb0;
+
+      /* 4-Color Flow System */
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --violet: #a78bfa;
+      --violet-dim: rgba(167, 139, 250, 0.14);
+
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--sans);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+    }
+
+    ::selection { background: var(--cyan); color: #061018; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 5px; border: 2px solid var(--bg-canvas); }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Compact Sticky Header + Flow Legend */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .spec-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+
+    .flow-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flow-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .flow-btn:hover { color: var(--ink-primary); border-color: var(--border-strong); }
+    .flow-btn[aria-pressed="true"] { background: var(--bg-elevated); color: var(--ink-primary); border-color: var(--border-strong); }
+    .flow-btn[data-flow="cyan"][aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+    .flow-btn[data-flow="amber"][aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+    .flow-btn[data-flow="emerald"][aria-pressed="true"] { border-color: var(--emerald); color: var(--emerald); }
+    .flow-btn[data-flow="violet"][aria-pressed="true"] { border-color: var(--violet); color: var(--violet); }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Page Canvas */
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .diagram-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-bar h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    .frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 860px;
+    }
+
+    /* Flow highlighting */
+    .topo-el { transition: opacity 160ms ease; }
+    .is-dimmed { opacity: 0.16; }
+
+    /* Compact Packet Scrubber + 10B Strip */
+    .packet-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .packet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scrubber-inputs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .mini-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .mini-field input {
+      width: 118px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      padding: 5px 8px;
+    }
+
+    .preset-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      appearance: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover { border-color: var(--cyan); color: var(--ink-primary); }
+
+    .byte-strip {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .byte-cell {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .byte-cell[data-seg="hdr"] { border-color: rgba(245, 158, 11, 0.55); }
+    .byte-cell[data-seg="len"] { border-color: rgba(16, 185, 129, 0.55); }
+    .byte-cell[data-seg="kg"]  { border-color: rgba(34, 211, 238, 0.55); }
+    .byte-cell[data-seg="ts"]  { border-color: rgba(167, 139, 250, 0.55); }
+
+    .byte-cell.is-active[data-seg="hdr"] { background: var(--amber-dim); border-color: var(--amber); }
+    .byte-cell.is-active[data-seg="len"] { background: var(--emerald-dim); border-color: var(--emerald); }
+    .byte-cell.is-active[data-seg="kg"]  { background: var(--cyan-dim); border-color: var(--cyan); }
+    .byte-cell.is-active[data-seg="ts"]  { background: var(--violet-dim); border-color: var(--violet); }
+
+    .b-off { display: block; font-size: 10px; color: var(--ink-muted); }
+    .b-hex { display: block; font-size: 16px; font-weight: 700; color: var(--ink-primary); margin: 3px 0; }
+    .b-tag { display: block; font-size: 10px; color: var(--ink-secondary); }
+
+    .opcode-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .opcode-pill {
+      background: var(--bg-inset);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .op-code {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .op-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .op-act {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 900px) {
+      .byte-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .opcode-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .topbar-inner, .page { padding-left: 14px; padding-right: 14px; }
+      .byte-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .opcode-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l3-7 4 14 3-7h4" />
+          </svg>
+        </div>
+        <h1 class="brand-title">Fingerboard Architecture</h1>
+        <div class="spec-chips">
+          <span class="chip">40/80 Hz</span>
+          <span class="chip">10B LE</span>
+          <span class="chip">300 kg</span>
+          <span class="chip">:8787</span>
+        </div>
+      </div>
+
+      <div class="flow-legend" role="group" aria-label="Filter diagram by flow color">
+        <button type="button" class="flow-btn" data-flow="all" aria-pressed="true">All Flows</button>
+        <button type="button" class="flow-btn" data-flow="cyan" aria-pressed="false">
+          <span class="dot" style="background: var(--cyan);"></span>Force Data (10B)
+        </button>
+        <button type="button" class="flow-btn" data-flow="amber" aria-pressed="false">
+          <span class="dot" style="background: var(--amber);"></span>Commands (0x64–0x6E)
+        </button>
+        <button type="button" class="flow-btn" data-flow="emerald" aria-pressed="false">
+          <span class="dot" style="background: var(--emerald);"></span>DSP Pipeline
+        </button>
+        <button type="button" class="flow-btn" data-flow="violet" aria-pressed="false">
+          <span class="dot" style="background: var(--violet);"></span>BLE &amp; IndexedDB
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- DIAGRAM 1: 3-SERVICE SYSTEM MAP -->
+    <section class="diagram-section" id="map">
+      <div class="section-bar">
+        <h2>3-Service System Map</h2>
+        <div class="spec-chips">
+          <span class="chip">apps/simulator :5174</span>
+          <span class="chip">signal-service :8787</span>
+          <span class="chip">apps/web :5173</span>
+        </div>
+      </div>
+
+      <div class="frame">
+        <svg viewBox="0 0 1280 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-service system topology diagram">
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#141c26" stroke-width="1" />
+            </pattern>
+            <marker id="m-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+            </marker>
+            <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+            </marker>
+            <marker id="m-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+            </marker>
+            <marker id="m-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" />
+            </marker>
+          </defs>
+
+          <rect width="1280" height="460" rx="6" fill="url(#grid)" />
+
+          <!-- NODE: Simulator (:5174) -->
+          <g class="topo-el" data-flows="cyan amber">
+            <rect x="28" y="28" width="276" height="164" rx="10" fill="#131923" stroke="#22d3ee" stroke-width="1.6" />
+            <!-- Waveform + Load-cell icon -->
+            <rect x="46" y="46" width="38" height="38" rx="7" fill="#0b0f15" stroke="#222c3a" />
+            <path d="M 52 65 L 58 65 L 62 54 L 67 74 L 72 60 L 76 65 L 80 65" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="96" y="62" fill="#f1f5f9" font-size="16" font-weight="700">apps/simulator</text>
+            <rect x="234" y="47" width="54" height="22" rx="4" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-opacity="0.5" />
+            <text x="261" y="62" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700" font-family="var(--mono)">:5174</text>
+            <text x="96" y="80" fill="#94a3b8" font-size="12" font-family="var(--mono)">40/80 Hz · Noise · Drift · Drop</text>
+
+            <!-- Mini visual force slider -->
+            <rect x="46" y="106" width="240" height="34" rx="6" fill="#0b0f15" stroke="#222c3a" />
+            <line x1="60" y1="123" x2="220" y2="123" stroke="#222c3a" stroke-width="4" stroke-linecap="round" />
+            <line x1="60" y1="123" x2="152" y2="123" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" />
+            <circle cx="152" cy="123" r="6" fill="#22d3ee" />
+            <text x="232" y="127" fill="#f1f5f9" font-size="11" font-weight="700" font-family="var(--mono)">kg</text>
+
+            <rect x="46" y="152" width="114" height="24" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="103" y="168" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">10B ArrayBuffer</text>
+            <rect x="168" y="152" width="118" height="24" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="227" y="168" text-anchor="middle" fill="#f59e0b" font-size="10" font-family="var(--mono)">0x64-0x6E Log</text>
+          </g>
+
+          <!-- NODE: ESP32-C3 + HX711 -->
+          <g class="topo-el" data-flows="violet amber">
+            <rect x="28" y="246" width="276" height="186" rx="10" fill="#131923" stroke="#a78bfa" stroke-width="1.6" />
+            <!-- ESP32 Chip Icon -->
+            <rect x="46" y="264" width="38" height="38" rx="7" fill="#0b0f15" stroke="#222c3a" />
+            <rect x="56" y="274" width="18" height="18" rx="3" fill="none" stroke="#a78bfa" stroke-width="1.8" />
+            <path d="M 60 270 v4 M 65 270 v4 M 70 270 v4 M 60 292 v4 M 65 292 v4 M 70 292 v4 M 52 279 h4 M 52 287 h4 M 74 279 h4 M 74 287 h4" stroke="#a78bfa" stroke-width="1.5" />
+            <text x="96" y="280" fill="#f1f5f9" font-size="16" font-weight="700">ESP32-C3 + HX711</text>
+            <text x="96" y="298" fill="#a78bfa" font-size="12" font-weight="700" font-family="var(--mono)">BLE: Progressor_300kg</text>
+
+            <!-- Pinout chips -->
+            <rect x="46" y="318" width="76" height="26" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="84" y="335" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">GPIO4 DT</text>
+            <rect x="128" y="318" width="76" height="26" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="166" y="335" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">GPIO3 SCK</text>
+            <rect x="210" y="318" width="76" height="26" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="248" y="335" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">GPIO1 BTN</text>
+
+            <rect x="46" y="356" width="240" height="26" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+            <text x="166" y="373" text-anchor="middle" fill="#a78bfa" font-size="10" font-family="var(--mono)">SVC 7e4e1701-1ea6-40c9-9dcc-13d34ffead57</text>
+
+            <rect x="46" y="390" width="116" height="26" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="104" y="407" text-anchor="middle" fill="#a78bfa" font-size="10" font-family="var(--mono)">7e4e1702 NOTIFY</text>
+            <rect x="170" y="390" width="116" height="26" rx="4" fill="#0b0f15" stroke="#222c3a" />
+            <text x="228" y="407" text-anchor="middle" fill="#f59e0b" font-size="10" font-family="var(--mono)">7e4e1703 WRITE</text>
+          </g>
+
+          <!-- NODE: Signal Service (:8787) -->
+          <g class="topo-el" data-flows="cyan amber emerald">
+            <rect x="468" y="28" width="332" height="256" rx="10" fill="#131923" stroke="#10b981" stroke-width="1.8" />
+            <!-- Hub / DSP icon -->
+            <rect x="486" y="46" width="38" height="38" rx="7" fill="#0b0f15" stroke="#222c3a" />
+            <circle cx="505" cy="65" r="9" fill="none" stroke="#10b981" stroke-width="2" />
+            <circle cx="505" cy="65" r="3" fill="#10b981" />
+            <text x="536" y="62" fill="#f1f5f9" font-size="16" font-weight="700">signal-service</text>
+            <rect x="728" y="47" width="54" height="22" rx="4" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-opacity="0.5" />
+            <text x="755" y="62" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700" font-family="var(--mono)">:8787</text>
+            <text x="536" y="80" fill="#94a3b8" font-size="12" font-family="var(--mono)">GET /health · Max 64 KB WS</text>
+
+            <!-- Ingress / Egress / DSP internal blocks -->
+            <rect x="486" y="102" width="136" height="44" rx="6" fill="#0b0f15" stroke="#22d3ee" stroke-opacity="0.55" />
+            <text x="554" y="121" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700" font-family="var(--mono)">/ws/source</text>
+            <text x="554" y="137" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">10B → decode</text>
+
+            <rect x="646" y="102" width="136" height="44" rx="6" fill="#0b0f15" stroke="#22d3ee" stroke-opacity="0.55" />
+            <text x="714" y="121" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700" font-family="var(--mono)">/ws/client</text>
+            <text x="714" y="137" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">JSON fan-out</text>
+
+            <!-- DSP Stage Box -->
+            <rect x="486" y="162" width="296" height="104" rx="8" fill="#0b0f15" stroke="#10b981" stroke-width="1.4" />
+            <text x="502" y="183" fill="#10b981" font-size="11" font-weight="700" font-family="var(--mono)">@fingerboard/dsp</text>
+
+            <rect x="502" y="196" width="124" height="54" rx="6" fill="#131923" stroke="#10b981" stroke-opacity="0.5" />
+            <text x="564" y="216" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">SignalFilter</text>
+            <text x="564" y="236" text-anchor="middle" fill="#10b981" font-size="10" font-family="var(--mono)">EMA 0.3 / MA-5</text>
+
+            <path d="M 626 223 L 642 223" stroke="#10b981" stroke-width="2" marker-end="url(#m-emerald)" />
+
+            <rect x="646" y="196" width="122" height="54" rx="6" fill="#131923" stroke="#10b981" stroke-opacity="0.5" />
+            <text x="707" y="216" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">PullDetector</text>
+            <text x="707" y="236" text-anchor="middle" fill="#10b981" font-size="10" font-family="var(--mono)">IDLE ↔ PULLING</text>
+          </g>
+
+          <!-- NODE: Web App (:5173) -->
+          <g class="topo-el" data-flows="cyan amber emerald violet">
+            <rect x="964" y="28" width="288" height="214" rx="10" fill="#131923" stroke="#22d3ee" stroke-width="1.6" />
+            <!-- HUD Icon -->
+            <rect x="982" y="46" width="38" height="38" rx="7" fill="#0b0f15" stroke="#222c3a" />
+            <rect x="989" y="54" width="24" height="16" rx="2" fill="none" stroke="#22d3ee" stroke-width="1.8" />
+            <path d="M 995 76 h12" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+            <text x="1032" y="62" fill="#f1f5f9" font-size="16" font-weight="700">apps/web</text>
+            <rect x="1180" y="47" width="54" height="22" rx="4" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-opacity="0.5" />
+            <text x="1207" y="62" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700" font-family="var(--mono)">:5173</text>
+            <text x="1032" y="80" fill="#94a3b8" font-size="12" font-family="var(--mono)">Live Telemetry HUD</text>
+
+            <!-- Mini Telemetry Gauge Bar -->
+            <rect x="982" y="102" width="252" height="58" rx="6" fill="#0b0f15" stroke="#222c3a" />
+            <text x="996" y="126" fill="#22d3ee" font-size="18" font-weight="700" font-family="var(--mono)">42.5 kg</text>
+            <text x="1110" y="126" fill="#10b981" font-size="12" font-weight="700" font-family="var(--mono)">PEAK 58.2</text>
+            <rect x="996" y="138" width="224" height="8" rx="4" fill="#161d27" />
+            <rect x="996" y="138" width="136" height="8" rx="4" fill="#22d3ee" />
+
+            <rect x="982" y="174" width="122" height="48" rx="6" fill="#0b0f15" stroke="#22d3ee" stroke-opacity="0.4" />
+            <text x="1043" y="195" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700" font-family="var(--mono)">signalClient</text>
+            <text x="1043" y="211" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">WS /ws/client</text>
+
+            <rect x="1112" y="174" width="122" height="48" rx="6" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+            <text x="1173" y="195" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700" font-family="var(--mono)">WebBluetooth</text>
+            <text x="1173" y="211" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">GATT Direct</text>
+          </g>
+
+          <!-- NODE: IndexedDB -->
+          <g class="topo-el" data-flows="violet">
+            <rect x="964" y="294" width="288" height="138" rx="10" fill="#131923" stroke="#a78bfa" stroke-width="1.6" />
+            <!-- DB Cylinder Icon -->
+            <rect x="982" y="312" width="38" height="38" rx="7" fill="#0b0f15" stroke="#222c3a" />
+            <ellipse cx="1001" cy="322" rx="10" ry="4" fill="none" stroke="#a78bfa" stroke-width="1.8" />
+            <path d="M 991 322 v16 c0 2.2 4.5 4 10 4 s10-1.8 10-4 v-16" fill="none" stroke="#a78bfa" stroke-width="1.8" />
+            <path d="M 991 330 c0 2.2 4.5 4 10 4 s10-1.8 10-4" fill="none" stroke="#a78bfa" stroke-width="1.5" />
+            <text x="1032" y="328" fill="#f1f5f9" font-size="16" font-weight="700">IndexedDB</text>
+            <text x="1032" y="346" fill="#a78bfa" font-size="12" font-weight="700" font-family="var(--mono)">fingerboard-db v1</text>
+
+            <!-- 5 Store Chips -->
+            <g font-family="var(--mono)" font-size="10" fill="#f1f5f9">
+              <rect x="982" y="366" width="62" height="22" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+              <text x="1013" y="381" text-anchor="middle">grips</text>
+              <rect x="1050" y="366" width="114" height="22" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+              <text x="1107" y="381" text-anchor="middle">workoutTemplates</text>
+              <rect x="1170" y="366" width="64" height="22" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+              <text x="1202" y="381" text-anchor="middle">sessions</text>
+
+              <rect x="982" y="396" width="62" height="22" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+              <text x="1013" y="411" text-anchor="middle">sets</text>
+              <rect x="1050" y="396" width="62" height="22" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.4" />
+              <text x="1081" y="411" text-anchor="middle">pulls</text>
+            </g>
+          </g>
+
+          <!-- FLOW ARROWS -->
+          <!-- Cyan: Simulator -> Signal Service (/ws/source) -->
+          <g class="topo-el" data-flows="cyan">
+            <path d="M 304 82 L 462 82" fill="none" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#m-cyan)" />
+            <rect x="328" y="60" width="114" height="20" rx="4" fill="#0b0f15" stroke="#22d3ee" stroke-opacity="0.6" />
+            <text x="385" y="74" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="700" font-family="var(--mono)">/ws/source 10B</text>
+          </g>
+
+          <!-- Amber: Signal Service -> Simulator (1B cmd) -->
+          <g class="topo-el" data-flows="amber">
+            <path d="M 468 130 L 310 130" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#m-amber)" />
+            <rect x="330" y="138" width="110" height="20" rx="4" fill="#0b0f15" stroke="#f59e0b" stroke-opacity="0.6" />
+            <text x="385" y="152" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700" font-family="var(--mono)">1B 0x64-0x6E</text>
+          </g>
+
+          <!-- Cyan: Signal Service -> Web App (/ws/client samples) -->
+          <g class="topo-el" data-flows="cyan">
+            <path d="M 800 72 L 958 72" fill="none" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#m-cyan)" />
+            <rect x="822" y="50" width="118" height="20" rx="4" fill="#0b0f15" stroke="#22d3ee" stroke-opacity="0.6" />
+            <text x="881" y="64" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="700" font-family="var(--mono)">/ws/client JSON</text>
+          </g>
+
+          <!-- Emerald: Signal Service -> Web App (Pull Events) -->
+          <g class="topo-el" data-flows="emerald">
+            <path d="M 800 112 L 958 112" fill="none" stroke="#10b981" stroke-width="2.2" marker-end="url(#m-emerald)" />
+            <rect x="822" y="90" width="118" height="20" rx="4" fill="#0b0f15" stroke="#10b981" stroke-opacity="0.6" />
+            <text x="881" y="104" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700" font-family="var(--mono)">PullEvents + Peak</text>
+          </g>
+
+          <!-- Amber: Web App -> Signal Service (JSON command) -->
+          <g class="topo-el" data-flows="amber">
+            <path d="M 964 156 L 806 156" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#m-amber)" />
+            <rect x="822" y="164" width="118" height="20" rx="4" fill="#0b0f15" stroke="#f59e0b" stroke-opacity="0.6" />
+            <text x="881" y="178" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700" font-family="var(--mono)">JSON cmd / cfg</text>
+          </g>
+
+          <!-- Violet: ESP32-C3 -> Web App (Direct BLE NOTIFY) -->
+          <g class="topo-el" data-flows="violet">
+            <path d="M 304 334 L 908 334 L 908 216 L 958 216" fill="none" stroke="#a78bfa" stroke-width="2.6" marker-end="url(#m-violet)" />
+            <rect x="524" y="312" width="218" height="20" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.65" />
+            <text x="633" y="326" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700" font-family="var(--mono)">BLE NOTIFY 7e4e1702 (10B)</text>
+          </g>
+
+          <!-- Amber: Web App -> ESP32-C3 (Direct BLE WRITE) -->
+          <g class="topo-el" data-flows="amber">
+            <path d="M 964 234 L 928 234 L 928 384 L 310 384" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-amber)" />
+            <rect x="524" y="392" width="218" height="20" rx="4" fill="#0b0f15" stroke="#f59e0b" stroke-opacity="0.65" />
+            <text x="633" y="406" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700" font-family="var(--mono)">BLE WRITE 7e4e1703 (0x64-0x6E)</text>
+          </g>
+
+          <!-- Violet: Web App -> IndexedDB -->
+          <g class="topo-el" data-flows="violet">
+            <path d="M 1108 242 L 1108 288" fill="none" stroke="#a78bfa" stroke-width="2.4" marker-end="url(#m-violet)" />
+            <rect x="1120" y="256" width="76" height="20" rx="4" fill="#0b0f15" stroke="#a78bfa" stroke-opacity="0.6" />
+            <text x="1158" y="270" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700" font-family="var(--mono)">IDB Write</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- DIAGRAM 2: VISUAL DSP PIPELINE -->
+    <section class="diagram-section" id="dsp">
+      <div class="section-bar">
+        <h2>Real-Time DSP &amp; Pull Detection Pipeline</h2>
+        <div class="spec-chips">
+          <span class="chip">tryDecodeForceSample()</span>
+          <span class="chip">SignalFilter (EMA 0.3)</span>
+          <span class="chip">PullDetector (2kg / 1kg / 150ms)</span>
+        </div>
+      </div>
+
+      <div class="frame">
+        <svg viewBox="0 0 1280 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DSP signal processing pipeline diagram">
+          <defs>
+            <marker id="d-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+            </marker>
+            <marker id="d-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+            </marker>
+          </defs>
+
+          <rect width="1280" height="230" rx="6" fill="#0b0f15" />
+
+          <!-- Stage 1: Raw 10B Frame (Cyan) -->
+          <rect x="20" y="24" width="212" height="182" rx="8" fill="#131923" stroke="#22d3ee" stroke-width="1.5" />
+          <text x="36" y="48" fill="#22d3ee" font-size="12" font-weight="700" font-family="var(--mono)">1. INGEST (40/80 Hz)</text>
+          <text x="36" y="68" fill="#f1f5f9" font-size="14" font-weight="700">10B Binary Frame</text>
+          <!-- Mini packet graphic -->
+          <rect x="36" y="84" width="32" height="28" rx="4" fill="#0b0f15" stroke="#f59e0b" />
+          <text x="52" y="102" text-anchor="middle" fill="#f59e0b" font-size="10" font-family="var(--mono)">01</text>
+          <rect x="72" y="84" width="32" height="28" rx="4" fill="#0b0f15" stroke="#10b981" />
+          <text x="88" y="102" text-anchor="middle" fill="#10b981" font-size="10" font-family="var(--mono)">08</text>
+          <rect x="108" y="84" width="50" height="28" rx="4" fill="#0b0f15" stroke="#22d3ee" />
+          <text x="133" y="102" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="var(--mono)">f32</text>
+          <rect x="162" y="84" width="54" height="28" rx="4" fill="#0b0f15" stroke="#a78bfa" />
+          <text x="189" y="102" text-anchor="middle" fill="#a78bfa" font-size="10" font-family="var(--mono)">u32</text>
+          <text x="36" y="140" fill="#94a3b8" font-size="11" font-family="var(--mono)">tryDecodeForceSample()</text>
+          <text x="36" y="162" fill="#8a9bb0" font-size="11" font-family="var(--mono)">→ { kg, timestampUs }</text>
+          <text x="36" y="188" fill="#22d3ee" font-size="10" font-family="var(--mono)">/ws/source</text>
+
+          <path d="M 232 115 L 260 115" stroke="#22d3ee" stroke-width="2.2" marker-end="url(#d-cyan)" />
+
+          <!-- Stage 2: SignalFilter (Emerald) -->
+          <rect x="266" y="24" width="224" height="182" rx="8" fill="#131923" stroke="#10b981" stroke-width="1.5" />
+          <text x="282" y="48" fill="#10b981" font-size="12" font-weight="700" font-family="var(--mono)">2. SIGNAL FILTER</text>
+          <text x="282" y="68" fill="#f1f5f9" font-size="14" font-weight="700">SignalFilter</text>
+          <!-- Mini noisy vs smooth curve -->
+          <rect x="282" y="82" width="192" height="50" rx="6" fill="#0b0f15" stroke="#222c3a" />
+          <path d="M 292 118 L 306 108 L 318 122 L 332 96 L 346 112 L 360 92 L 374 106 L 388 94 L 404 102 L 420 96 L 440 100 L 462 98" fill="none" stroke="#64748b" stroke-width="1.4" />
+          <path d="M 292 116 C 324 112, 344 102, 378 99 C 410 97, 436 98, 462 98" fill="none" stroke="#10b981" stroke-width="2.4" />
+          <text x="282" y="154" fill="#94a3b8" font-size="11" font-family="var(--mono)">mode: ema (α = 0.3)</text>
+          <text x="282" y="174" fill="#8a9bb0" font-size="11" font-family="var(--mono)">none | ema | moving-avg</text>
+          <text x="282" y="192" fill="#10b981" font-size="10" font-family="var(--mono)">→ filteredKg</text>
+
+          <path d="M 490 115 L 518 115" stroke="#10b981" stroke-width="2.2" marker-end="url(#d-emerald)" />
+
+          <!-- Stage 3: PullDetector (Emerald) -->
+          <rect x="524" y="24" width="246" height="182" rx="8" fill="#131923" stroke="#10b981" stroke-width="1.5" />
+          <text x="540" y="48" fill="#10b981" font-size="12" font-weight="700" font-family="var(--mono)">3. PULL DETECTOR</text>
+          <text x="540" y="68" fill="#f1f5f9" font-size="14" font-weight="700">Hysteresis FSM</text>
+          <!-- Mini threshold pull curve -->
+          <rect x="540" y="82" width="214" height="56" rx="6" fill="#0b0f15" stroke="#222c3a" />
+          <line x1="548" y1="104" x2="746" y2="104" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="548" y1="124" x2="746" y2="124" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 3" />
+          <path d="M 550 130 L 574 128 L 594 92 L 664 90 L 686 126 L 742 130" fill="none" stroke="#10b981" stroke-width="2.4" />
+          <text x="742" y="100" text-anchor="end" fill="#f59e0b" font-size="9" font-family="var(--mono)">&gt;2.0kg</text>
+          <text x="742" y="120" text-anchor="end" fill="#a78bfa" font-size="9" font-family="var(--mono)">&lt;1.0kg</text>
+          <text x="540" y="158" fill="#94a3b8" font-size="11" font-family="var(--mono)">IDLE ↔ PULLING</text>
+          <text x="540" y="176" fill="#8a9bb0" font-size="11" font-family="var(--mono)">debounce 150ms · min 300ms</text>
+          <text x="540" y="194" fill="#10b981" font-size="10" font-family="var(--mono)">start | update | end | discard</text>
+
+          <path d="M 770 115 L 798 115" stroke="#10b981" stroke-width="2.2" marker-end="url(#d-emerald)" />
+
+          <!-- Stage 4: Peak & Metrics (Emerald) -->
+          <rect x="804" y="24" width="218" height="182" rx="8" fill="#131923" stroke="#10b981" stroke-width="1.5" />
+          <text x="820" y="48" fill="#10b981" font-size="12" font-weight="700" font-family="var(--mono)">4. METRICS</text>
+          <text x="820" y="68" fill="#f1f5f9" font-size="14" font-weight="700">Peak &amp; Sequencing</text>
+          <!-- Mini metric bars -->
+          <rect x="820" y="86" width="186" height="22" rx="4" fill="#0b0f15" stroke="#222c3a" />
+          <rect x="824" y="90" width="132" height="14" rx="2" fill="rgba(16,185,129,0.28)" />
+          <text x="830" y="101" fill="#f1f5f9" font-size="10" font-family="var(--mono)">activePeakKg</text>
+          <rect x="820" y="114" width="186" height="22" rx="4" fill="#0b0f15" stroke="#222c3a" />
+          <rect x="824" y="118" width="94" height="14" rx="2" fill="rgba(34,211,238,0.25)" />
+          <text x="830" y="129" fill="#f1f5f9" font-size="10" font-family="var(--mono)">rfdKgPerSec / TUT</text>
+          <text x="820" y="160" fill="#94a3b8" font-size="11" font-family="var(--mono)">seq: ++sampleSeq</text>
+          <text x="820" y="182" fill="#8a9bb0" font-size="11" font-family="var(--mono)">receivedAtMs</text>
+
+          <path d="M 1022 115 L 1050 115" stroke="#22d3ee" stroke-width="2.2" marker-end="url(#d-cyan)" />
+
+          <!-- Stage 5: Broadcast (Cyan) -->
+          <rect x="1056" y="24" width="204" height="182" rx="8" fill="#131923" stroke="#22d3ee" stroke-width="1.5" />
+          <text x="1072" y="48" fill="#22d3ee" font-size="12" font-weight="700" font-family="var(--mono)">5. BROADCAST</text>
+          <text x="1072" y="68" fill="#f1f5f9" font-size="14" font-weight="700">/ws/client JSON</text>
+          <rect x="1072" y="84" width="172" height="68" rx="6" fill="#0b0f15" stroke="#222c3a" />
+          <text x="1082" y="103" fill="#22d3ee" font-size="10" font-family="var(--mono)">{ type: "sample",</text>
+          <text x="1082" y="119" fill="#f1f5f9" font-size="10" font-family="var(--mono)">  rawKg, filteredKg,</text>
+          <text x="1082" y="135" fill="#10b981" font-size="10" font-family="var(--mono)">  peakKg, seq }</text>
+          <text x="1072" y="174" fill="#10b981" font-size="11" font-family="var(--mono)">+ PullDetectorEvent</text>
+          <text x="1072" y="192" fill="#94a3b8" font-size="10" font-family="var(--mono)">→ apps/web :5173</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- DIAGRAM 3: 10-BYTE FRAME + 4-OPCODE STRIP -->
+    <section class="diagram-section" id="frame">
+      <div class="section-bar">
+        <h2>10-Byte Little-Endian Frame &amp; Control Opcodes</h2>
+        <div class="spec-chips">
+          <span class="chip">encodeForceSample()</span>
+          <span class="chip">encodeControlCommand()</span>
+        </div>
+      </div>
+
+      <div class="packet-wrap">
+        <div class="packet-bar">
+          <div class="scrubber-inputs">
+            <label class="mini-field">
+              <span>kg (f32 LE)</span>
+              <input id="input-kg" type="number" step="0.25" value="42.5" />
+            </label>
+            <label class="mini-field">
+              <span>timestampUs (u32 LE)</span>
+              <input id="input-ts" type="number" min="0" step="25000" value="1250000" />
+            </label>
+          </div>
+
+          <div class="preset-group" role="group" aria-label="Sample presets">
+            <button type="button" class="preset-btn" data-kg="0" data-ts="0">0 kg · Idle</button>
+            <button type="button" class="preset-btn" data-kg="42.5" data-ts="1250000">42.5 kg · Crimp</button>
+            <button type="button" class="preset-btn" data-kg="88.25" data-ts="4500000">88.25 kg · Max</button>
+          </div>
+        </div>
+
+        <!-- Live 10-Byte Strip -->
+        <div class="byte-strip" id="byte-strip" aria-label="10-byte wire frame"></div>
+
+        <!-- 4-Opcode Control Strip -->
+        <div class="opcode-strip">
+          <div class="opcode-pill">
+            <span class="op-code">0x64</span>
+            <span class="op-name">TARE</span>
+            <span class="op-act">scale.tare(10)</span>
+          </div>
+          <div class="opcode-pill">
+            <span class="op-code">0x65</span>
+            <span class="op-name">START</span>
+            <span class="op-act">stream = true</span>
+          </div>
+          <div class="opcode-pill">
+            <span class="op-code">0x66</span>
+            <span class="op-name">STOP</span>
+            <span class="op-act">stream = false</span>
+          </div>
+          <div class="opcode-pill">
+            <span class="op-code">0x6E</span>
+            <span class="op-name">SLEEP</span>
+            <span class="op-act">Deep Sleep GPIO1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // 1. Flow Color Filter
+      const flowButtons = document.querySelectorAll('.flow-btn[data-flow]');
+      const topoEls = document.querySelectorAll('.topo-el');
+
+      flowButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const flow = btn.getAttribute('data-flow');
+          flowButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          topoEls.forEach((el) => {
+            if (flow === 'all') {
+              el.classList.remove('is-dimmed');
+              return;
+            }
+            const flows = (el.getAttribute('data-flows') || '').split(/\s+/);
+            el.classList.toggle('is-dimmed', !flows.includes(flow));
+          });
+        });
+      });
+
+      // 2. Live 10-Byte Little-Endian Frame Strip
+      const inputKg = document.getElementById('input-kg');
+      const inputTs = document.getElementById('input-ts');
+      const strip = document.getElementById('byte-strip');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      const META = [
+        { off: '[0]', tag: 'HDR 0x01', seg: 'hdr' },
+        { off: '[1]', tag: 'LEN 0x08', seg: 'len' },
+        { off: '[2]', tag: 'kg[0]', seg: 'kg' },
+        { off: '[3]', tag: 'kg[1]', seg: 'kg' },
+        { off: '[4]', tag: 'kg[2]', seg: 'kg' },
+        { off: '[5]', tag: 'kg[3]', seg: 'kg' },
+        { off: '[6]', tag: 'ts[0]', seg: 'ts' },
+        { off: '[7]', tag: 'ts[1]', seg: 'ts' },
+        { off: '[8]', tag: 'ts[2]', seg: 'ts' },
+        { off: '[9]', tag: 'ts[3]', seg: 'ts' },
+      ];
+
+      let activeSeg = 'kg';
+
+      function renderStrip() {
+        const kg = parseFloat(inputKg.value);
+        const ts = parseInt(inputTs.value, 10);
+        const buf = new ArrayBuffer(10);
+        const view = new DataView(buf);
+        view.setUint8(0, 0x01);
+        view.setUint8(1, 0x08);
+        view.setFloat32(2, Number.isFinite(kg) ? kg : 0, true);
+        view.setUint32(6, Number.isFinite(ts) && ts >= 0 ? ts >>> 0 : 0, true);
+
+        const bytes = new Uint8Array(buf);
+        strip.replaceChildren();
+
+        bytes.forEach((b, i) => {
+          const meta = META[i];
+          const hex = b.toString(16).toUpperCase().padStart(2, '0');
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'byte-cell' + (meta.seg === activeSeg ? ' is-active' : '');
+          cell.setAttribute('data-seg', meta.seg);
+
+          const offEl = document.createElement('span');
+          offEl.className = 'b-off mono';
+          offEl.textContent = meta.off;
+
+          const hexEl = document.createElement('span');
+          hexEl.className = 'b-hex mono';
+          hexEl.textContent = hex;
+
+          const tagEl = document.createElement('span');
+          tagEl.className = 'b-tag mono';
+          tagEl.textContent = meta.tag;
+
+          cell.append(offEl, hexEl, tagEl);
+          cell.addEventListener('click', () => {
+            activeSeg = meta.seg;
+            renderStrip();
+          });
+          strip.appendChild(cell);
+        });
+      }
+
+      inputKg.addEventListener('input', renderStrip);
+      inputTs.addEventListener('input', renderStrip);
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inputKg.value = btn.getAttribute('data-kg') || '0';
+          inputTs.value = btn.getAttribute('data-ts') || '0';
+          renderStrip();
+        });
+      });
+
+      renderStrip();
+    })();
+  </script>
+</body>
+</html>
