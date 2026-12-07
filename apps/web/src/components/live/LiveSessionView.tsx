@@ -149,20 +149,20 @@ export function LiveSessionView({ grips }: LiveSessionViewProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-4">
+      <section className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)]">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-sm font-semibold tracking-tight text-[var(--ink-chalk)]">
               Monitor de Força em Tempo Real (60 fps)
             </h2>
-            <p className="text-xs text-slate-400">
-              Curva filtrada em tempo real via Signal Service ({wsState.sampleRateHz} Hz)
+            <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+              Signal Service DSP · {wsState.sampleRateHz} Hz
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <label className="flex items-center gap-1.5 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
               <span>Meta (kg):</span>
               <input
                 type="number"
@@ -171,24 +171,24 @@ export function LiveSessionView({ grips }: LiveSessionViewProps) {
                 step={0.5}
                 value={targetKg}
                 onChange={(e) => setTargetKg(Math.max(0, Number(e.target.value) || 0))}
-                className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                className="w-20 rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2.5 py-1 font-mono text-xs tabular-nums text-[var(--ink-chalk)]"
               />
             </label>
 
             <div
               role="group"
               aria-label="Janela de tempo"
-              className="inline-flex rounded-lg border border-slate-700 bg-slate-950/80 p-0.5 text-xs"
+              className="inline-flex rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5 text-xs"
             >
               {([10, 30, 60] as const).map((sec) => (
                 <button
                   key={sec}
                   type="button"
                   onClick={() => setWindowSeconds(sec)}
-                  className={`rounded-md px-2.5 py-1 font-mono transition-colors ${
+                  className={`cursor-pointer rounded px-2.5 py-1 font-mono tabular-nums transition ${
                     windowSeconds === sec
-                      ? 'bg-sky-600 text-white'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-cyan-500/15 text-[var(--signal-cyan)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
                   }`}
                 >
                   {sec}s
@@ -196,12 +196,12 @@ export function LiveSessionView({ grips }: LiveSessionViewProps) {
               ))}
             </div>
 
-            <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 text-xs text-[var(--ink-secondary)]">
               <input
                 type="checkbox"
                 checked={showRaw}
                 onChange={(e) => setShowRaw(e.target.checked)}
-                className="accent-sky-500"
+                className="accent-cyan-400"
               />
               <span>Curva bruta</span>
             </label>
@@ -209,35 +209,37 @@ export function LiveSessionView({ grips }: LiveSessionViewProps) {
             <button
               type="button"
               onClick={handleStartStreaming}
-              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+              className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/12 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-cyan-200 transition hover:bg-cyan-500/20"
             >
-              Start (0x65)
+              Start 0x65
             </button>
 
             <button
               type="button"
               disabled={!isConnected}
               onClick={handleStopStreaming}
-              className="rounded-lg border border-rose-700/80 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-900/70 disabled:opacity-40"
+              className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/12 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Stop (0x66)
+              Stop 0x66
             </button>
           </div>
         </div>
 
-        <LiveMetricsCards
-          telemetry={telemetry}
-          pullsCount={pulls.length}
-          targetKg={targetKg}
-        />
+        <div className="space-y-4 p-5">
+          <LiveMetricsCards
+            telemetry={telemetry}
+            pullsCount={pulls.length}
+            targetKg={targetKg}
+          />
 
-        <ForceChart
-          samplesRef={samplesRef}
-          targetKg={targetKg}
-          windowSeconds={windowSeconds}
-          showRaw={showRaw}
-          isStreaming={isStreaming}
-        />
+          <ForceChart
+            samplesRef={samplesRef}
+            targetKg={targetKg}
+            windowSeconds={windowSeconds}
+            showRaw={showRaw}
+            isStreaming={isStreaming}
+          />
+        </div>
       </section>
 
       <LivePullsList

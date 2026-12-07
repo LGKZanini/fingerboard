@@ -93,21 +93,23 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)]">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">Backup Local (JSON)</h2>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Exporte ou restaure todos os dados do IndexedDB (`fingerboard-db`) em formato JSON versionado.
+          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+            Backup Local (JSON)
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+            Exporte ou restaure todos os dados do IndexedDB (<span className="font-mono text-[var(--ble-violet)]">fingerboard-db</span>) em formato JSON versionado.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={busy}
             onClick={() => void handleExport()}
-            className="rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-500 disabled:opacity-50"
+            className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-50"
           >
             Exportar Backup (.json)
           </button>
@@ -123,33 +125,37 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
             type="button"
             disabled={busy}
             onClick={() => fileInputRef.current?.click()}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:bg-slate-700 disabled:opacity-50"
+            className="cursor-pointer rounded border border-[var(--border-bezel)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-chalk)] transition hover:border-[var(--ink-muted)] disabled:opacity-50"
           >
             Importar Backup (.json)
           </button>
         </div>
       </div>
 
-      {statusMessage && (
-        <div
-          role="status"
-          className="rounded-lg border border-emerald-800/70 bg-emerald-950/40 px-3.5 py-2 text-xs text-emerald-200"
-        >
-          {statusMessage}
-        </div>
-      )}
+      {(statusMessage || validationErrors.length > 0) && (
+        <div className="space-y-3 p-5">
+          {statusMessage && (
+            <div
+              role="status"
+              className="rounded border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-200"
+            >
+              {statusMessage}
+            </div>
+          )}
 
-      {validationErrors.length > 0 && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-800/80 bg-rose-950/50 p-3.5 text-xs text-rose-200 space-y-1"
-        >
-          <p className="font-semibold">Arquivo de backup inválido:</p>
-          <ul className="list-disc pl-4 space-y-0.5">
-            {validationErrors.map((err, i) => (
-              <li key={i}>{err}</li>
-            ))}
-          </ul>
+          {validationErrors.length > 0 && (
+            <div
+              role="alert"
+              className="space-y-1 rounded border border-rose-500/45 bg-rose-500/10 p-3.5 text-xs text-rose-200"
+            >
+              <p className="font-semibold">Arquivo de backup inválido:</p>
+              <ul className="list-disc space-y-0.5 pl-4">
+                {validationErrors.map((err, i) => (
+                  <li key={i}>{err}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
@@ -158,17 +164,17 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="restore-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl space-y-4">
-            <h3 id="restore-modal-title" className="text-base font-semibold text-slate-100">
+          <div className="w-full max-w-md space-y-4 rounded-lg border border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-6 shadow-2xl">
+            <h3 id="restore-modal-title" className="text-base font-semibold text-[var(--ink-chalk)]">
               Confirmar restauração de backup
             </h3>
-            <p className="text-xs leading-relaxed text-slate-300">
+            <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
               Esta ação substituirá todos os dados locais atuais no IndexedDB pelos registros deste arquivo exportado em{' '}
-              <span className="font-mono text-slate-100">{pendingRestore.exportedAt}</span>:
+              <span className="font-mono tabular-nums text-[var(--ink-chalk)]">{pendingRestore.exportedAt}</span>:
             </p>
-            <ul className="grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-300">
+            <ul className="grid grid-cols-2 gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] p-3 font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
               <li>Grips: {pendingRestore.data.grips.length}</li>
               <li>Treinos: {pendingRestore.data.workoutTemplates.length}</li>
               <li>Sessões: {pendingRestore.data.sessions.length}</li>
@@ -180,7 +186,7 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
                 type="button"
                 disabled={busy}
                 onClick={() => setPendingRestore(null)}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
               >
                 Cancelar
               </button>
@@ -188,7 +194,7 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
                 type="button"
                 disabled={busy}
                 onClick={() => void handleConfirmRestore()}
-                className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 disabled:opacity-50"
               >
                 {busy ? 'Restaurando...' : 'Confirmar Restauração'}
               </button>

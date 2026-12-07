@@ -122,14 +122,13 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header & Demo Controls */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-5 py-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">
-            Progresso & Consistência
+          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+            Progresso &amp; Consistência
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
             Calendário estilo GymRats, evolução por pega/treino, PRs e simetria E/D — 100% local no IndexedDB.
           </p>
         </div>
@@ -139,7 +138,7 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
             type="button"
             disabled={busyAction !== null || state.status === 'loading'}
             onClick={handleGenerateDemo}
-            className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busyAction === 'generate'
               ? 'Gerando…'
@@ -151,7 +150,7 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
               type="button"
               disabled={busyAction !== null}
               onClick={handleClearDemo}
-              className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/12 px-3.5 py-2 font-mono text-xs font-semibold tabular-nums text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busyAction === 'clear'
                 ? 'Limpando…'
@@ -164,14 +163,14 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
       {bannerMessage && (
         <div
           role="status"
-          className="rounded-xl border border-sky-500/30 bg-sky-950/40 px-4 py-2.5 text-xs text-sky-200"
+          className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-xs text-cyan-200"
         >
           {bannerMessage}
         </div>
       )}
 
       {state.status === 'loading' && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-sm text-[var(--ink-secondary)]">
           Carregando histórico local…
         </div>
       )}
@@ -179,18 +178,18 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
       {state.status === 'error' && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-800 bg-rose-950/50 p-5 text-sm text-rose-200"
+          className="rounded-lg border border-rose-500/45 bg-rose-500/10 p-5 text-sm text-rose-200"
         >
           {state.errorMessage}
         </div>
       )}
 
       {state.status === 'ready' && state.sessions.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-8 text-center">
-          <h3 className="text-base font-semibold text-slate-100">
+        <div className="rounded-lg border border-dashed border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-8 text-center">
+          <h3 className="text-base font-semibold text-[var(--ink-chalk)]">
             Nenhuma sessão registrada ainda
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--ink-secondary)]">
             Complete um treino na aba de sessão ou gere 5 semanas de histórico simulado
             (Treino A e Treino B com sobrecarga progressiva) para explorar o calendário,
             gráficos e simetria E/D.
@@ -199,7 +198,7 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
             type="button"
             disabled={busyAction !== null}
             onClick={handleGenerateDemo}
-            className="mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+            className="mt-4 cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
           >
             Gerar Dados Demo (5 semanas)
           </button>

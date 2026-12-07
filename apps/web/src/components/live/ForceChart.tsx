@@ -61,8 +61,8 @@ export function ForceChart({
         const plotWidth = Math.max(10, width - PADDING.left - PADDING.right);
         const plotHeight = Math.max(10, height - PADDING.top - PADDING.bottom);
 
-        // Clear background
-        ctx.fillStyle = '#020617';
+        // Recessed instrument well background
+        ctx.fillStyle = '#090c11';
         ctx.fillRect(0, 0, width, height);
 
         const nowMs = Date.now();
@@ -83,7 +83,6 @@ export function ForceChart({
         const yForKg = (kg: number) =>
           PADDING.top + plotHeight - (Math.max(0, kg) / maxKg) * plotHeight;
 
-        // Horizontal grid & Y labels
         const ySteps = 4;
         ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.textAlign = 'right';
@@ -91,18 +90,17 @@ export function ForceChart({
         for (let i = 0; i <= ySteps; i++) {
           const kgVal = (maxKg / ySteps) * i;
           const y = yForKg(kgVal);
-          ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+          ctx.strokeStyle = 'rgba(30, 39, 54, 0.9)';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(PADDING.left, y);
           ctx.lineTo(PADDING.left + plotWidth, y);
           ctx.stroke();
 
-          ctx.fillStyle = '#64748b';
+          ctx.fillStyle = '#8a99ad';
           ctx.fillText(`${kgVal.toFixed(0)}`, PADDING.left - 8, y);
         }
 
-        // X-axis time ticks
         const xTicks = 5;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
@@ -110,11 +108,10 @@ export function ForceChart({
           const ratio = i / xTicks;
           const x = PADDING.left + ratio * plotWidth;
           const secAgo = Math.round((1 - ratio) * windowSeconds);
-          ctx.fillStyle = '#64748b';
+          ctx.fillStyle = '#8a99ad';
           ctx.fillText(secAgo === 0 ? '0s' : `-${secAgo}s`, x, PADDING.top + plotHeight + 8);
         }
 
-        // Target line (Meta kg)
         if (targetKg > 0 && targetKg <= maxKg) {
           const targetY = yForKg(targetKg);
           ctx.save();
@@ -127,15 +124,14 @@ export function ForceChart({
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = '#f59e0b';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
           ctx.fillText(`Meta ${targetKg.toFixed(1)} kg`, PADDING.left + 6, targetY - 4);
         }
 
-        // Raw curve overlay
         if (showRaw && visible.length > 1) {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.strokeStyle = 'rgba(154, 167, 184, 0.45)';
           ctx.lineWidth = 1.25;
           ctx.beginPath();
           visible.forEach((point, idx) => {
@@ -147,7 +143,6 @@ export function ForceChart({
           ctx.stroke();
         }
 
-        // Filtered curve + gradient fill + peak marker
         if (visible.length > 1) {
           let peakPoint = visible[0];
           for (const p of visible) {
@@ -163,11 +158,10 @@ export function ForceChart({
             if (idx === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = '#38bdf8';
+          ctx.strokeStyle = '#22d3ee';
           ctx.lineWidth = 2.25;
           ctx.stroke();
 
-          // Area fill under curve
           const lastX = xForTime(visible[visible.length - 1].timeMs);
           const firstX = xForTime(visible[0].timeMs);
           const baseY = yForKg(0);
@@ -175,20 +169,19 @@ export function ForceChart({
           ctx.lineTo(firstX, baseY);
           ctx.closePath();
           const grad = ctx.createLinearGradient(0, PADDING.top, 0, baseY);
-          grad.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
-          grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+          grad.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
+          grad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
           ctx.fillStyle = grad;
           ctx.fill();
 
-          // Peak marker
           if (peakPoint.filteredKg > 0.5) {
             const px = xForTime(peakPoint.timeMs);
             const py = yForKg(peakPoint.filteredKg);
-            ctx.fillStyle = '#34d399';
+            ctx.fillStyle = '#10b981';
             ctx.beginPath();
             ctx.arc(px, py, 4.5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = '#020617';
+            ctx.strokeStyle = '#090c11';
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
@@ -201,18 +194,18 @@ export function ForceChart({
             );
             const labelY = Math.max(PADDING.top + 2, py - 24);
 
-            ctx.fillStyle = 'rgba(6, 78, 59, 0.9)';
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
             ctx.beginPath();
             ctx.roundRect(labelX, labelY, labelW, 18, 4);
             ctx.fill();
 
-            ctx.fillStyle = '#a7f3d0';
+            ctx.fillStyle = '#6ee7b7';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(label, labelX + labelW / 2, labelY + 9);
           }
         } else {
-          ctx.fillStyle = '#475569';
+          ctx.fillStyle = '#8a99ad';
           ctx.font = '12px system-ui, -apple-system, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -240,7 +233,7 @@ export function ForceChart({
   return (
     <div
       ref={containerRef}
-      className="relative h-72 w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950"
+      className="relative h-72 w-full overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
     </div>

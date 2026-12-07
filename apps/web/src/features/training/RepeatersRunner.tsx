@@ -304,12 +304,12 @@ export function RepeatersRunner({
 
   if (!currentExercise) {
     return (
-      <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-6">
-        <p className="text-sm text-slate-300">Este treino não possui exercícios configurados.</p>
+      <div className="space-y-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-6">
+        <p className="text-sm text-[var(--ink-secondary)]">Este treino não possui exercícios configurados.</p>
         <button
           type="button"
           onClick={onExit}
-          className="rounded-lg border border-slate-700 px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800"
+          className="cursor-pointer rounded border border-[var(--border-bezel)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--ink-muted)]"
         >
           Voltar aos Treinos
         </button>
@@ -318,35 +318,37 @@ export function RepeatersRunner({
   }
 
   return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-5 py-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
+            <span className="rounded border border-cyan-500/40 bg-cyan-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">
               Repeaters Runner
             </span>
-            <span className="text-xs text-slate-400">
-              Exercício {exerciseIdx + 1} de {exercises.length}
+            <span className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
+              Exercício {exerciseIdx + 1} / {exercises.length}
             </span>
           </div>
-          <h2 className="mt-1 text-lg font-semibold text-slate-100">{template.name}</h2>
+          <h2 className="mt-1 text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+            {template.name}
+          </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300">
+          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)]">
             Sinal: {wsState.connectionState}
           </span>
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--border-bezel)]"
           >
             {muted ? 'Mudo' : 'Som Ativo'}
           </button>
           <button
             type="button"
             onClick={onExit}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
           >
             Voltar aos Treinos
           </button>
@@ -356,26 +358,26 @@ export function RepeatersRunner({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-800 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
         >
           {error}
         </div>
       )}
 
       {savedBanner && (
-        <div className="rounded-xl border border-emerald-700/70 bg-emerald-950/40 px-4 py-3 text-xs text-emerald-200">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
           {savedBanner}
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-2">
+      <div className="grid overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] lg:grid-cols-3">
+        <div className="space-y-5 p-5 lg:col-span-2 lg:border-r lg:border-[var(--border-hairline)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-xl font-semibold text-slate-100">
+              <h3 className="text-xl font-bold tracking-tight text-[var(--ink-chalk)]">
                 {currentGrip?.name ?? currentExercise.gripId}
               </h3>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
                 Série {machine.currentSet}/{machine.config.sets} · Rep {machine.currentRep}/
                 {machine.config.repsPerSet} · Mão {HAND_LABELS[machine.currentHand]}
               </p>
@@ -384,12 +386,12 @@ export function RepeatersRunner({
             <div className="flex items-center gap-2">
               {targetKg !== undefined && (
                 <span
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                  className={`rounded border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
                     machine.phase === 'pull'
                       ? inTargetZone
-                        ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/50'
-                        : 'bg-amber-500/20 text-amber-300'
-                      : 'bg-slate-800 text-slate-300'
+                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                        : 'border-amber-500/45 bg-amber-500/12 text-amber-300'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-well)] text-[var(--ink-secondary)]'
                   }`}
                 >
                   {machine.phase === 'pull'
@@ -402,47 +404,55 @@ export function RepeatersRunner({
             </div>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-5">
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm font-semibold uppercase tracking-wider text-sky-300">
+          {/* 2-meter-readable phase & timer well */}
+          <div className="space-y-4 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] p-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <span
+                className={`text-base font-bold uppercase tracking-wider ${
+                  machine.phase === 'pull'
+                    ? 'text-[var(--dsp-emerald)]'
+                    : machine.phase === 'switch-hand'
+                      ? 'text-[var(--signal-cyan)]'
+                      : 'text-[var(--telemetry-amber)]'
+                }`}
+              >
                 {PHASE_LABELS[machine.phase]}
               </span>
-              <span className="font-mono text-4xl font-bold tabular-nums text-slate-100">
+              <span className="font-mono text-5xl font-bold tracking-tight tabular-nums text-[var(--ink-chalk)]">
                 {remainingSec.toFixed(1)}s
               </span>
             </div>
 
-            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-2.5 w-full overflow-hidden rounded-sm bg-[var(--bg-control)]">
               <div
                 className={`h-full transition-all duration-100 ${
                   machine.phase === 'pull'
-                    ? 'bg-emerald-500'
+                    ? 'bg-[var(--dsp-emerald)]'
                     : machine.phase === 'switch-hand'
-                      ? 'bg-sky-500'
-                      : 'bg-amber-500'
+                      ? 'bg-[var(--signal-cyan)]'
+                      : 'bg-[var(--telemetry-amber)]'
                 }`}
                 style={{ width: `${progressPct}%` }}
               />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
               <span>
-                Protocolo: {machine.config.workSeconds}s pull / {machine.config.restRepSeconds}s
-                desc.
+                Protocolo: {machine.config.workSeconds}s pull / {machine.config.restRepSeconds}s desc.
               </span>
-              <span className="font-mono tabular-nums">
+              <span className="text-[var(--signal-cyan)]">
                 Força: {telemetry.currentKg.toFixed(1)} kg
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleStartOrPause}
                 disabled={machine.phase === 'completed'}
-                className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-40"
+                className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {machine.phase === 'idle' ? 'Iniciar Timer' : running ? 'Pausar' : 'Retomar'}
               </button>
@@ -450,21 +460,21 @@ export function RepeatersRunner({
                 type="button"
                 onClick={handleSkipPhase}
                 disabled={machine.phase === 'idle' || machine.phase === 'completed'}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-2 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--border-bezel)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Avançar Fase
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
               >
                 Reiniciar
               </button>
               <button
                 type="button"
                 onClick={handleSimulateRepPull}
-                className="rounded-lg border border-sky-500/50 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-500/25"
+                className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/12 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
               >
                 Simular Puxada (demo/teste)
               </button>
@@ -476,7 +486,7 @@ export function RepeatersRunner({
                   type="button"
                   disabled={exerciseIdx === 0}
                   onClick={() => setExerciseIdx((i) => Math.max(0, i - 1))}
-                  className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 disabled:opacity-40"
+                  className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
                 >
                   Ex. Anterior
                 </button>
@@ -484,7 +494,7 @@ export function RepeatersRunner({
                   type="button"
                   disabled={exerciseIdx === exercises.length - 1}
                   onClick={() => setExerciseIdx((i) => Math.min(exercises.length - 1, i + 1))}
-                  className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 disabled:opacity-40"
+                  className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
                 >
                   Próx. Exercício
                 </button>
@@ -493,29 +503,31 @@ export function RepeatersRunner({
           </div>
         </div>
 
-        <aside className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-            Resumo da Sessão
-          </h4>
+        <aside className="flex flex-col justify-between gap-4 p-5">
+          <div className="space-y-4">
+            <h4 className="border-b border-[var(--border-hairline)] pb-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
+              Resumo da Sessão
+            </h4>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg bg-slate-950/70 p-3">
-              <span className="block text-slate-400">Reps válidas</span>
-              <span className="font-mono text-lg font-semibold tabular-nums text-emerald-300">
-                {validReps}/{recordedPulls.length}
-              </span>
-            </div>
-            <div className="rounded-lg bg-slate-950/70 p-3">
-              <span className="block text-slate-400">Pico médio</span>
-              <span className="font-mono text-lg font-semibold tabular-nums text-slate-100">
-                {avgPeakKg.toFixed(1)} kg
-              </span>
-            </div>
-            <div className="col-span-2 rounded-lg bg-slate-950/70 p-3">
-              <span className="block text-slate-400">TUT total acumulado</span>
-              <span className="font-mono text-lg font-semibold tabular-nums text-sky-300">
-                {machine.totalTutSeconds.toFixed(1)} s
-              </span>
+            <div className="grid grid-cols-2 divide-x divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] text-xs">
+              <div className="p-3">
+                <span className="block text-[11px] text-[var(--ink-secondary)]">Reps válidas</span>
+                <span className="mt-0.5 block font-mono text-lg font-bold tabular-nums text-[var(--dsp-emerald)]">
+                  {validReps}/{recordedPulls.length}
+                </span>
+              </div>
+              <div className="p-3">
+                <span className="block text-[11px] text-[var(--ink-secondary)]">Pico médio</span>
+                <span className="mt-0.5 block font-mono text-lg font-bold tabular-nums text-[var(--ink-chalk)]">
+                  {avgPeakKg.toFixed(1)} kg
+                </span>
+              </div>
+              <div className="col-span-2 p-3">
+                <span className="block text-[11px] text-[var(--ink-secondary)]">TUT total acumulado</span>
+                <span className="mt-0.5 block font-mono text-lg font-bold tabular-nums text-[var(--signal-cyan)]">
+                  {machine.totalTutSeconds.toFixed(1)} s
+                </span>
+              </div>
             </div>
           </div>
 
@@ -523,7 +535,7 @@ export function RepeatersRunner({
             type="button"
             disabled={saving || recordedPulls.length === 0}
             onClick={() => void handleFinishAndSave()}
-            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-40"
+            className="w-full cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {saving ? 'Salvando...' : 'Finalizar & Salvar Sessão'}
           </button>

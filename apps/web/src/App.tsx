@@ -85,43 +85,46 @@ export function App() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-chalk)]">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
         <ConnectionHeader />
 
         <nav
           aria-label="Navegação principal"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-3 py-2"
         >
           <div className="flex flex-wrap gap-1.5">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleSelectTab(tab.id)}
-                className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-sky-600 text-white'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    isActive
+                      ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-2 px-2 text-xs font-medium">
+          <div className="flex items-center gap-2 px-1.5 font-mono text-[11px] font-medium tabular-nums">
             <span
               className={`h-2 w-2 rounded-full ${
                 dbState.status === 'ready'
-                  ? 'bg-emerald-400'
+                  ? 'bg-[var(--ble-violet)]'
                   : dbState.status === 'error'
-                    ? 'bg-rose-400'
-                    : 'bg-amber-400 animate-pulse'
+                    ? 'bg-[var(--fault-coral)]'
+                    : 'bg-[var(--telemetry-amber)] animate-pulse'
               }`}
             />
-            <span className="text-slate-300">
-              {dbState.status === 'ready' && 'IndexedDB Ready (fingerboard-db)'}
+            <span className="text-[var(--ink-secondary)]">
+              {dbState.status === 'ready' && 'IndexedDB: fingerboard-db'}
               {dbState.status === 'loading' && 'Initializing IndexedDB…'}
               {dbState.status === 'error' && 'IndexedDB Error'}
             </span>
@@ -131,7 +134,7 @@ export function App() {
         {dbState.status === 'error' && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-800 bg-rose-950/50 p-4 text-sm text-rose-200"
+            className="rounded-lg border border-rose-500/45 bg-rose-500/10 p-4 text-sm text-rose-200"
           >
             {dbState.errorMessage}
           </div>

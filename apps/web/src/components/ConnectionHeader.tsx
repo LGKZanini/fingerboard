@@ -23,21 +23,21 @@ function getStatusDisplay(state: ConnectionState): StatusDisplay {
   if (state === 'connected' || state === 'streaming') {
     return {
       label: 'Conectado',
-      dotClass: 'bg-emerald-400',
-      badgeClass: 'border-emerald-700/70 bg-emerald-950/60 text-emerald-200',
+      dotClass: 'bg-[var(--dsp-emerald)]',
+      badgeClass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
     };
   }
   if (state === 'connecting') {
     return {
       label: 'Conectando',
-      dotClass: 'bg-amber-400 animate-pulse',
-      badgeClass: 'border-amber-700/70 bg-amber-950/60 text-amber-200',
+      dotClass: 'bg-[var(--telemetry-amber)] animate-pulse',
+      badgeClass: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
     };
   }
   return {
     label: 'Desconectado',
-    dotClass: 'bg-slate-400',
-    badgeClass: 'border-slate-700 bg-slate-950/70 text-slate-300',
+    dotClass: 'bg-[var(--ink-muted)]',
+    badgeClass: 'border-[var(--border-hairline)] bg-[var(--bg-well)] text-[var(--ink-secondary)]',
   };
 }
 
@@ -116,38 +116,57 @@ export function ConnectionHeader() {
   const currentKg = signalState.latestSample?.filteredKg;
 
   return (
-    <header className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-lg">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-50">
-              Fingerboard Monitor
-            </h1>
-            <span className="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-0.5 text-[11px] font-mono text-slate-400">
-              v{PROTOCOL_VERSION}
-            </span>
+    <header className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-4 py-3.5 sm:px-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-start gap-3">
+          <div
+            aria-hidden="true"
+            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] text-[var(--signal-cyan)]"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 12h4l3-7 4 14 3-7h4" />
+            </svg>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Target: {BLE_DEVICE_NAME} · Fonte ativa:{' '}
-            <span className="text-slate-200">
-              {sourceMode === 'simulator' ? 'Simulador (WS)' : 'BLE Real'}
-            </span>
-          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+                Fingerboard Monitor
+              </h1>
+              <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
+                {BLE_DEVICE_NAME} · v{PROTOCOL_VERSION}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              Fonte ativa:{' '}
+              <span className="font-medium text-[var(--ink-chalk)]">
+                {sourceMode === 'simulator' ? 'Simulador (WS)' : 'BLE Real'}
+              </span>
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="Fonte de sinal"
-            className="inline-flex rounded-lg border border-slate-700 bg-slate-950/80 p-0.5 text-xs"
+            className="inline-flex rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5 text-xs"
           >
             <button
               type="button"
               onClick={() => handleSourceChange('simulator')}
-              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+              className={`cursor-pointer rounded px-2.5 py-1 font-semibold transition ${
                 sourceMode === 'simulator'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-cyan-500/15 text-[var(--signal-cyan)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
               }`}
             >
               Simulador (WS)
@@ -155,10 +174,10 @@ export function ConnectionHeader() {
             <button
               type="button"
               onClick={() => handleSourceChange('ble')}
-              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+              className={`cursor-pointer rounded px-2.5 py-1 font-semibold transition ${
                 sourceMode === 'ble'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-violet-500/15 text-[var(--ble-violet)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
               }`}
             >
               BLE Real ({BLE_DEVICE_NAME})
@@ -166,16 +185,16 @@ export function ConnectionHeader() {
           </div>
 
           <div
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${statusDisplay.badgeClass}`}
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium ${statusDisplay.badgeClass}`}
           >
-            <span className={`h-2 w-2 rounded-full ${statusDisplay.dotClass}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${statusDisplay.dotClass}`} />
             <span>{statusDisplay.label}</span>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1.5 text-xs font-mono text-slate-300">
+          <div className="inline-flex items-center gap-2 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 font-mono text-xs tabular-nums text-[var(--ink-chalk)]">
             <span>{isConnected ? `${signalState.sampleRateHz} Hz` : '-- Hz'}</span>
-            <span className="text-slate-600">·</span>
-            <span>
+            <span className="text-[var(--ink-muted)]">·</span>
+            <span className="text-[var(--signal-cyan)]">
               {currentKg !== undefined && isConnected ? `${currentKg.toFixed(1)} kg` : '-- kg'}
             </span>
           </div>
@@ -183,10 +202,10 @@ export function ConnectionHeader() {
           <button
             type="button"
             onClick={handleConnectToggle}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition active:translate-y-px ${
               isConnected || isConnecting
-                ? 'border border-rose-700/80 bg-rose-950/60 text-rose-200 hover:bg-rose-900/70'
-                : 'bg-emerald-600 text-white hover:bg-emerald-500'
+                ? 'border-rose-500/45 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
+                : 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
             }`}
           >
             {isConnected || isConnecting ? 'Desconectar' : 'Conectar'}
@@ -197,9 +216,9 @@ export function ConnectionHeader() {
             onClick={handleTare}
             disabled={!isConnected}
             title="Enviar comando Tara (0x64)"
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded border border-amber-500/45 bg-amber-500/12 px-3 py-1.5 font-mono text-xs font-semibold tabular-nums text-amber-200 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Tara (0x64)
+            Tara 0x64
           </button>
         </div>
       </div>
@@ -207,7 +226,7 @@ export function ConnectionHeader() {
       {(bleNotice || signalState.lastError) && (
         <div
           role="status"
-          className="mt-3 rounded-lg border border-amber-800/70 bg-amber-950/40 px-3.5 py-2 text-xs text-amber-200"
+          className="mt-3 rounded border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200"
         >
           {bleNotice ?? signalState.lastError}
         </div>

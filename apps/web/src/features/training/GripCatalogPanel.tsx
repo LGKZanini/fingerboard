@@ -154,12 +154,17 @@ export function GripCatalogPanel({
     }
   }
 
+  const inputClass =
+    'w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-2 text-sm text-[var(--ink-chalk)] placeholder:text-[var(--ink-muted)] focus:border-[var(--dsp-emerald)] focus:outline-none';
+
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">Catálogo de Pegas</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+            Catálogo de Pegas
+          </h2>
+          <p className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
             {counts.active} ativas · {counts.archived} arquivadas
           </p>
         </div>
@@ -167,13 +172,13 @@ export function GripCatalogPanel({
         <button
           type="button"
           onClick={openCreate}
-          className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+          className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
         >
           + Nova Pega
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/50 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-3">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por categoria">
           {GRIP_FILTER_OPTIONS.map((option) => {
             const active = categoryFilter === option.value;
@@ -182,10 +187,10 @@ export function GripCatalogPanel({
                 key={option.value}
                 type="button"
                 onClick={() => setCategoryFilter(option.value)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`cursor-pointer rounded border px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
                 }`}
               >
                 {option.label}
@@ -194,7 +199,7 @@ export function GripCatalogPanel({
           })}
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg bg-slate-950/70 p-1 text-xs">
+        <div className="flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5 text-xs">
           {(
             [
               { value: 'active', label: `Ativas (${counts.active})` },
@@ -206,10 +211,10 @@ export function GripCatalogPanel({
               key={tab.value}
               type="button"
               onClick={() => setArchiveFilter(tab.value)}
-              className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+              className={`cursor-pointer rounded px-2.5 py-1 font-mono tabular-nums font-medium transition ${
                 archiveFilter === tab.value
-                  ? 'bg-slate-800 text-slate-100'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[var(--bg-control)] text-[var(--ink-chalk)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
               }`}
             >
               {tab.label}
@@ -221,7 +226,7 @@ export function GripCatalogPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-800 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
         >
           {error}
         </div>
@@ -230,16 +235,16 @@ export function GripCatalogPanel({
       {isEditorOpen && (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="space-y-4 rounded-xl border border-slate-700 bg-slate-900/90 p-5"
+          className="space-y-4 rounded-lg border border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-5"
         >
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-100">
+          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+            <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
               {form.id ? 'Editar Pega' : 'Nova Pega'}
             </h3>
             <button
               type="button"
               onClick={closeEditor}
-              className="text-xs text-slate-400 hover:text-slate-200"
+              className="cursor-pointer text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]"
             >
               Cancelar
             </button>
@@ -247,7 +252,7 @@ export function GripCatalogPanel({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="grip-name" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="grip-name" className="block text-xs font-medium text-[var(--ink-secondary)]">
                 Nome da pega *
               </label>
               <input
@@ -257,12 +262,12 @@ export function GripCatalogPanel({
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Ex: 15mm Half Crimp"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="grip-category" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="grip-category" className="block text-xs font-medium text-[var(--ink-secondary)]">
                 Categoria
               </label>
               <select
@@ -271,7 +276,7 @@ export function GripCatalogPanel({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, category: e.target.value as GripCategory }))
                 }
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+                className={inputClass}
               >
                 {(Object.keys(GRIP_CATEGORY_LABELS) as GripCategory[]).map((cat) => (
                   <option key={cat} value={cat}>
@@ -282,7 +287,7 @@ export function GripCatalogPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="grip-mode" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="grip-mode" className="block text-xs font-medium text-[var(--ink-secondary)]">
                 Modo
               </label>
               <select
@@ -291,7 +296,7 @@ export function GripCatalogPanel({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, mode: e.target.value as GripMode }))
                 }
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+                className={inputClass}
               >
                 <option value="bilateral">Bilateral</option>
                 <option value="unilateral">Unilateral</option>
@@ -300,7 +305,7 @@ export function GripCatalogPanel({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label htmlFor="grip-edge-mm" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="grip-edge-mm" className="block text-xs font-medium text-[var(--ink-secondary)]">
                   Profundidade (mm)
                 </label>
                 <input
@@ -311,12 +316,12 @@ export function GripCatalogPanel({
                   value={form.edgeMm}
                   onChange={(e) => setForm((prev) => ({ ...prev, edgeMm: e.target.value }))}
                   placeholder="20"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                  className={`${inputClass} font-mono tabular-nums`}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="grip-target-kg" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="grip-target-kg" className="block text-xs font-medium text-[var(--ink-secondary)]">
                   Carga alvo (kg)
                 </label>
                 <input
@@ -329,14 +334,14 @@ export function GripCatalogPanel({
                     setForm((prev) => ({ ...prev, defaultTargetKg: e.target.value }))
                   }
                   placeholder="40"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                  className={`${inputClass} font-mono tabular-nums`}
                 />
               </div>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="grip-description" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="grip-description" className="block text-xs font-medium text-[var(--ink-secondary)]">
               Descrição
             </label>
             <textarea
@@ -345,22 +350,22 @@ export function GripCatalogPanel({
               value={form.description}
               onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
               placeholder="Detalhes de posicionamento dos dedos, ângulo ou equipamento..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-3">
             <button
               type="button"
               onClick={closeEditor}
-              className="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
             >
               {saving ? 'Salvando...' : form.id ? 'Salvar Alterações' : 'Criar Pega'}
             </button>
@@ -369,51 +374,53 @@ export function GripCatalogPanel({
       )}
 
       {filteredGrips.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-8 text-center text-xs text-slate-400">
+        <div className="rounded-lg border border-dashed border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-xs text-[var(--ink-muted)]">
           Nenhuma pega encontrada para os filtros selecionados.
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filteredGrips.map((grip) => {
             const archived = isGripArchived(grip);
             const mode = inferGripMode(grip);
             return (
               <article
                 key={grip.id}
-                className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
+                className={`flex flex-col justify-between rounded-lg border p-4 transition ${
                   archived
-                    ? 'border-slate-800/60 bg-slate-900/30 opacity-75'
-                    : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+                    ? 'border-[var(--border-hairline)] bg-[var(--bg-well)] opacity-75'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-instrument)] hover:border-[var(--border-bezel)]'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-medium text-slate-100">{grip.name}</h3>
-                    <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-300">
+                    <h3 className="font-semibold text-[var(--ink-chalk)]">{grip.name}</h3>
+                    <span className="shrink-0 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
                       {GRIP_CATEGORY_LABELS[grip.category]}
                     </span>
                   </div>
 
-                  <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {grip.description || 'Sem descrição.'}
                   </p>
                 </div>
 
-                <div className="mt-4 space-y-3 border-t border-slate-800/80 pt-3">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
-                    <span className="rounded bg-slate-800/80 px-2 py-0.5">
+                <div className="mt-4 space-y-3 border-t border-[var(--border-hairline)] pt-3">
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
+                    <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5">
                       {mode === 'unilateral' ? 'Unilateral' : 'Bilateral'}
                     </span>
                     {grip.edgeMm !== undefined && (
-                      <span className="rounded bg-slate-800/80 px-2 py-0.5">{grip.edgeMm} mm</span>
+                      <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5">
+                        {grip.edgeMm} mm
+                      </span>
                     )}
                     {grip.defaultTargetKg !== undefined && (
-                      <span className="rounded bg-slate-800/80 px-2 py-0.5">
+                      <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-amber-300">
                         Alvo: {grip.defaultTargetKg} kg
                       </span>
                     )}
                     {archived && (
-                      <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300">
+                      <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-amber-300">
                         Arquivada
                       </span>
                     )}
@@ -423,17 +430,17 @@ export function GripCatalogPanel({
                     <button
                       type="button"
                       onClick={() => openEdit(grip)}
-                      className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                      className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
                     >
                       Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleToggleArchive(grip)}
-                      className={`rounded-md border px-2.5 py-1 text-xs ${
+                      className={`cursor-pointer rounded border px-2.5 py-1 text-xs ${
                         archived
-                          ? 'border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/50'
-                          : 'border-amber-700/60 text-amber-300 hover:bg-amber-950/40'
+                          ? 'border-emerald-500/45 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                          : 'border-amber-500/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
                       }`}
                     >
                       {archived ? 'Restaurar' : 'Arquivar'}

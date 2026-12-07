@@ -211,12 +211,12 @@ export function MaxPullRunner({
 
   if (!currentStep) {
     return (
-      <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-6">
-        <p className="text-sm text-slate-300">Este treino não possui exercícios configurados.</p>
+      <div className="space-y-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-6">
+        <p className="text-sm text-[var(--ink-secondary)]">Este treino não possui exercícios configurados.</p>
         <button
           type="button"
           onClick={onExit}
-          className="rounded-lg border border-slate-700 px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800"
+          className="cursor-pointer rounded border border-[var(--border-bezel)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--ink-muted)]"
         >
           Voltar aos Treinos
         </button>
@@ -225,28 +225,30 @@ export function MaxPullRunner({
   }
 
   return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-5 py-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+            <span className="rounded border border-emerald-500/40 bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
               Max Pull Runner
             </span>
-            <span className="text-xs text-slate-400">
-              Etapa {currentStepIdx + 1} de {steps.length}
+            <span className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
+              Etapa {currentStepIdx + 1} / {steps.length}
             </span>
           </div>
-          <h2 className="mt-1 text-lg font-semibold text-slate-100">{template.name}</h2>
+          <h2 className="mt-1 text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+            {template.name}
+          </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300">
+          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)]">
             Sinal: {wsState.connectionState}
           </span>
           <button
             type="button"
             onClick={onExit}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
           >
             Voltar aos Treinos
           </button>
@@ -256,35 +258,34 @@ export function MaxPullRunner({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-800 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
         >
           {error}
         </div>
       )}
 
       {savedBanner && (
-        <div className="rounded-xl border border-emerald-700/70 bg-emerald-950/40 px-4 py-3 text-xs text-emerald-200">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
           {savedBanner}
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-2">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="grid overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] lg:grid-cols-3">
+        <div className="space-y-5 p-5 lg:col-span-2 lg:border-r lg:border-[var(--border-hairline)]">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">Pega atual</p>
-              <h3 className="text-xl font-semibold text-slate-100">
+              <h3 className="text-xl font-bold tracking-tight text-[var(--ink-chalk)]">
                 {currentStep.grip?.name ?? currentStep.exercise.gripId}
               </h3>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-md bg-sky-500/20 px-2.5 py-1 font-medium text-sky-300">
+              <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
+                <span className="rounded border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 font-semibold text-cyan-300">
                   Mão: {HAND_LABELS[currentStep.hand]}
                 </span>
-                <span className="rounded-md bg-slate-800 px-2.5 py-1 font-medium text-slate-200">
+                <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 font-semibold text-[var(--ink-chalk)]">
                   Série {currentStep.setNumber}/{currentStep.totalSetsForExercise}
                 </span>
                 {targetKg !== undefined && (
-                  <span className="rounded-md bg-amber-500/20 px-2.5 py-1 font-medium text-amber-300">
+                  <span className="rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-300">
                     Alvo: {targetKg} kg
                     {currentStep.exercise.targetMode === 'percent-pr' &&
                     currentStep.exercise.targetPercentPr !== undefined
@@ -295,19 +296,20 @@ export function MaxPullRunner({
               </div>
             </div>
 
-            <div className="text-right">
-              <p className="text-xs text-slate-400">Força ao vivo</p>
-              <p className="font-mono text-3xl font-bold tabular-nums text-emerald-400">
-                {telemetry.currentKg.toFixed(1)} <span className="text-base text-slate-400">kg</span>
+            <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] px-4 py-2.5 text-right">
+              <p className="text-[11px] font-medium text-[var(--ink-secondary)]">Força ao vivo</p>
+              <p className="font-mono text-4xl font-bold tracking-tight tabular-nums text-[var(--dsp-emerald)]">
+                {telemetry.currentKg.toFixed(1)}{' '}
+                <span className="text-base font-medium text-[var(--ink-secondary)]">kg</span>
               </p>
               {deltaSummary && (
                 <p
-                  className={`mt-1 text-xs font-medium ${
+                  className={`mt-0.5 font-mono text-xs font-semibold tabular-nums ${
                     deltaSummary.direction === 'up'
-                      ? 'text-emerald-300'
+                      ? 'text-[var(--dsp-emerald)]'
                       : deltaSummary.direction === 'down'
-                        ? 'text-rose-300'
-                        : 'text-slate-300'
+                        ? 'text-[var(--fault-coral)]'
+                        : 'text-[var(--ink-secondary)]'
                   }`}
                 >
                   {deltaSummary.label}
@@ -316,32 +318,32 @@ export function MaxPullRunner({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 rounded-lg border border-slate-800/80 bg-slate-950/60 p-3 text-xs">
-            <div>
-              <span className="block text-slate-400">PR histórico</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-100">
+          <div className="grid grid-cols-3 divide-x divide-[var(--border-hairline)] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] text-xs">
+            <div className="px-3.5 py-3">
+              <span className="block text-[11px] text-[var(--ink-secondary)]">PR histórico</span>
+              <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-[var(--ink-chalk)]">
                 {historyStats.bestPrKg !== undefined ? `${historyStats.bestPrKg} kg` : '—'}
               </span>
             </div>
-            <div>
-              <span className="block text-slate-400">Última sessão</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-100">
+            <div className="px-3.5 py-3">
+              <span className="block text-[11px] text-[var(--ink-secondary)]">Última sessão</span>
+              <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-[var(--ink-chalk)]">
                 {historyStats.lastSessionPeakKg !== undefined
                   ? `${historyStats.lastSessionPeakKg} kg`
                   : '—'}
               </span>
             </div>
-            <div>
-              <span className="block text-slate-400">Descanso</span>
-              <span className="font-mono font-semibold tabular-nums text-amber-300">
+            <div className="px-3.5 py-3">
+              <span className="block text-[11px] text-[var(--ink-secondary)]">Descanso</span>
+              <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-[var(--telemetry-amber)]">
                 {restRemainingSec > 0 ? `${restRemainingSec}s` : 'Pronto'}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="demo-peak-kg" className="text-xs text-slate-400">
+              <label htmlFor="demo-peak-kg" className="text-xs text-[var(--ink-secondary)]">
                 Pico demo (kg):
               </label>
               <input
@@ -351,12 +353,12 @@ export function MaxPullRunner({
                 step="0.5"
                 value={demoPeakKg}
                 onChange={(e) => setDemoPeakKg(e.target.value)}
-                className="w-20 rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-100"
+                className="w-20 rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2 py-1 font-mono text-xs tabular-nums text-[var(--ink-chalk)]"
               />
               <button
                 type="button"
                 onClick={handleRecordDemoPull}
-                className="rounded-lg border border-sky-500/50 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25"
+                className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/12 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
               >
                 Registrar Puxada (demo/teste)
               </button>
@@ -364,7 +366,7 @@ export function MaxPullRunner({
                 <button
                   type="button"
                   onClick={() => setRestRemainingSec(0)}
-                  className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                  className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
                 >
                   Pular Descanso
                 </button>
@@ -376,7 +378,7 @@ export function MaxPullRunner({
                 type="button"
                 disabled={currentStepIdx === 0}
                 onClick={() => setCurrentStepIdx((i) => Math.max(0, i - 1))}
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Anterior
               </button>
@@ -384,7 +386,7 @@ export function MaxPullRunner({
                 <button
                   type="button"
                   onClick={() => setCurrentStepIdx((i) => Math.min(steps.length - 1, i + 1))}
-                  className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-white"
+                  className="cursor-pointer rounded border border-[var(--ink-chalk)] bg-[var(--ink-chalk)] px-3.5 py-1.5 text-xs font-semibold text-[#080a0e] hover:bg-white"
                 >
                   Próxima Série
                 </button>
@@ -393,7 +395,7 @@ export function MaxPullRunner({
                   type="button"
                   disabled={saving}
                   onClick={() => void handleFinishAndSave()}
-                  className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                  className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
                 >
                   {saving ? 'Salvando...' : 'Finalizar & Salvar Sessão'}
                 </button>
@@ -402,9 +404,9 @@ export function MaxPullRunner({
           </div>
         </div>
 
-        <aside className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+        <aside className="flex flex-col gap-3 p-5">
+          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5">
+            <h4 className="font-mono text-xs font-semibold tabular-nums text-[var(--ink-chalk)]">
               Puxadas da Sessão ({recordedPulls.length})
             </h4>
             {recordedPulls.length > 0 && currentStepIdx < steps.length - 1 && (
@@ -412,7 +414,7 @@ export function MaxPullRunner({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleFinishAndSave()}
-                className="text-xs font-semibold text-emerald-400 hover:text-emerald-300"
+                className="cursor-pointer text-xs font-semibold text-[var(--dsp-emerald)] hover:underline"
               >
                 Salvar Agora
               </button>
@@ -420,20 +422,20 @@ export function MaxPullRunner({
           </div>
 
           {recordedPulls.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--ink-muted)]">
               Nenhuma puxada registrada ainda. Puxe no fingerboard ou use o botão demo.
             </p>
           ) : (
-            <ul className="max-h-72 space-y-2 overflow-y-auto">
+            <ul className="max-h-72 divide-y divide-[var(--border-hairline)] overflow-y-auto rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]">
               {recordedPulls.map((item, idx) => (
                 <li
                   key={`${item.pull.id}-${idx}`}
-                  className="flex items-center justify-between rounded-lg bg-slate-950/70 px-3 py-2 text-xs"
+                  className="flex items-center justify-between px-3 py-2 text-xs"
                 >
-                  <span className="text-slate-300">
+                  <span className="font-mono tabular-nums text-[var(--ink-secondary)]">
                     S{item.setOrder} · {HAND_LABELS[item.hand]}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums text-emerald-300">
+                  <span className="font-mono font-semibold tabular-nums text-[var(--dsp-emerald)]">
                     {item.pull.peakKg.toFixed(1)} kg
                   </span>
                 </li>
