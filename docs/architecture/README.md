@@ -20,7 +20,7 @@ flowchart LR
 
   SIM["apps/simulator :5174<br/>40/80 Hz · Noise · Drift · Drop"]:::dataNode
   ESP["ESP32-C3 + HX711<br/>Progressor_300kg · 7e4e1701-..."]:::bleNode
-  SS["services/signal-service :8787<br/>GET /health · /ws/source · /ws/client"]:::dspNode
+  SS["apps/gateway :8787<br/>GET /health · /ws/source · /ws/client"]:::dspNode
   DSP["@fingerboard/dsp<br/>SignalFilter -> PullDetector"]:::dspNode
   WEB["apps/web :5173<br/>signalClient · WebBluetooth"]:::dataNode
   IDB[("IndexedDB<br/>fingerboard-db v1")]:::bleNode
@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 - `apps/simulator` (`:5174`) → `ws://localhost:8787/ws/source` (`10B` binary frames)
-- `services/signal-service` (`127.0.0.1:8787`) → `GET /health`, `/ws/source`, `/ws/client` (`64 KB` max)
+- `apps/gateway` (`127.0.0.1:8787`) → `GET /health`, `/ws/source`, `/ws/client` (`64 KB` max)
 - `apps/web` (`:5173`) → `/ws/client` or `WebBluetoothForceSource` → `IndexedDB` (`grips`, `workoutTemplates`, `sessions`, `sets`, `pulls`)
 
 ---

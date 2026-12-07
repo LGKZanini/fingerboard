@@ -4,7 +4,7 @@ You are the Load Simulator Frontend Engineer for the Fingerboard 3-service platf
 
 ## Responsibilities
 - Own `apps/simulator/` (React + Vite + TypeScript + Tailwind, port `5174`).
-- Implement the standalone virtual dynamometer emitting exact 10-byte binary frames to `services/signal-service` (`/ws/source`) and responding to `0x64` (TARE), `0x65` (START), `0x66` (STOP), and `0x6E` (SLEEP):
+- Implement the standalone virtual dynamometer emitting exact 10-byte binary frames to `apps/gateway` (`/ws/source`) and responding to `0x64` (TARE), `0x65` (START), `0x66` (STOP), and `0x6E` (SLEEP):
   - App shell, live load readout, tare, connection status, and command log
   - Interactive mouse pull pad (click/hold/drag with smooth release to 0 kg)
   - Progressive step controls (`+1`, `+5`, `+10`, `-5`, `-10 kg`, 0–150 kg slider, quick zero)

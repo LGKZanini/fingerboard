@@ -123,11 +123,11 @@ export function createSignalServer(options: SignalServerOptions = {}): SignalSer
   });
 
   sourceWss.on('error', (err) => {
-    console.error('[signal-service] sourceWss error:', err.message);
+    console.error('[gateway] sourceWss error:', err.message);
   });
 
   clientWss.on('error', (err) => {
-    console.error('[signal-service] clientWss error:', err.message);
+    console.error('[gateway] clientWss error:', err.message);
   });
 
   function computeSampleRateHz(nowMs: number = Date.now()): number {
@@ -447,7 +447,7 @@ export function createSignalServer(options: SignalServerOptions = {}): SignalSer
 
   sourceWss.on('connection', (ws) => {
     ws.on('error', (err) => {
-      console.error('[signal-service] source socket error:', err.message);
+      console.error('[gateway] source socket error:', err.message);
     });
 
     if (activeSource && activeSource !== ws) {
@@ -493,7 +493,7 @@ export function createSignalServer(options: SignalServerOptions = {}): SignalSer
 
   clientWss.on('connection', (ws) => {
     ws.on('error', (err) => {
-      console.error('[signal-service] client socket error:', err.message);
+      console.error('[gateway] client socket error:', err.message);
     });
 
     sendJson(ws, getStatus());
@@ -524,7 +524,7 @@ export function createSignalServer(options: SignalServerOptions = {}): SignalSer
       const status = getStatus();
       writeHttpJson(res, 200, {
         status: 'ok',
-        service: 'signal-service',
+        service: 'gateway',
         sourceConnected: activeSource !== null && activeSource.readyState === WebSocket.OPEN,
         sourceKind: status.sourceKind,
         state: status.state,
@@ -541,7 +541,7 @@ export function createSignalServer(options: SignalServerOptions = {}): SignalSer
 
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', (err) => {
-      console.error('[signal-service] upgrade socket error:', err.message);
+      console.error('[gateway] upgrade socket error:', err.message);
     });
 
     let pathname: string;

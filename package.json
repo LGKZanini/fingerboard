@@ -5,17 +5,17 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "services/*",
     "apps/*"
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace=@fingerboard/web",
     "dev:simulator": "npm run dev --workspace=@fingerboard/simulator",
-    "dev:service": "npm run dev --workspace=@fingerboard/signal-service",
-    "dev:all": "concurrently -n web,sim,svc -c cyan,magenta,green \"npm run dev:web\" \"npm run dev:simulator\" \"npm run dev:service\"",
+    "dev:gateway": "npm run dev --workspace=@fingerboard/gateway",
+    "dev:service": "npm run dev:gateway",
+    "dev:all": "concurrently -n web,sim,gw -c cyan,magenta,green \"npm run dev:web\" \"npm run dev:simulator\" \"npm run dev:gateway\"",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "build": "npm run build --workspace=@fingerboard/protocol --workspace=@fingerboard/dsp && npm run build --workspace=@fingerboard/signal-service --workspace=@fingerboard/web --workspace=@fingerboard/simulator"
+    "build": "npm run build --workspace=@fingerboard/protocol --workspace=@fingerboard/dsp && npm run build --workspace=@fingerboard/gateway --workspace=@fingerboard/web --workspace=@fingerboard/simulator"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

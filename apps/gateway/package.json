@@ -1,5 +1,5 @@
 {
-  "name": "@fingerboard/signal-service",
+  "name": "@fingerboard/gateway",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "dev": "tsx watch --conditions=source src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc",
-    "test": "vitest run --root ../.. services/signal-service",
+    "test": "vitest run --root ../.. apps/gateway",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
