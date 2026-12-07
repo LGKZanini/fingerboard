@@ -63,6 +63,17 @@ describe('signalClient', () => {
     ws.open();
     expect(client.getState().connectionState).toBe('connected');
 
+    // Gateway initial status when no source is connected yet must keep client connected
+    ws.emitJson({
+      type: 'status',
+      state: 'disconnected',
+      source: null,
+      protocolVersion: '0.1.0',
+      dspVersion: '0.1.0',
+    });
+    expect(client.getState().connectionState).toBe('connected');
+    expect(client.getState().source).toBeNull();
+
     ws.emitJson({
       type: 'status',
       state: 'streaming',

@@ -8,7 +8,7 @@ import {
   type WsServiceToClientMessage,
 } from '@fingerboard/protocol';
 
-export const DEFAULT_SIGNAL_WS_URL = `ws://localhost:8787${WS_CLIENT_PATH}`;
+export const DEFAULT_SIGNAL_WS_URL = `ws://127.0.0.1:8787${WS_CLIENT_PATH}`;
 
 export interface SignalClientState {
   connectionState: ConnectionState;
@@ -80,8 +80,15 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
     }
 
     if (msg.type === 'status') {
+      const socketOpen = socket !== null && socket.readyState === 1;
+      const nextConnectionState: ConnectionState =
+        msg.state === 'streaming'
+          ? 'streaming'
+          : socketOpen
+            ? 'connected'
+            : msg.state;
       emit({
-        connectionState: msg.state,
+        connectionState: nextConnectionState,
         source: msg.source,
         protocolVersion: msg.protocolVersion,
         dspVersion: msg.dspVersion,

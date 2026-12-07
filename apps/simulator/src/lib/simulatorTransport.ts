@@ -8,7 +8,7 @@ import {
   type SampleRateHz,
 } from './realism';
 
-export const DEFAULT_WS_URL = 'ws://localhost:8787/ws/source';
+export const DEFAULT_WS_URL = 'ws://127.0.0.1:8787/ws/source';
 export const SAMPLE_RATE_HZ = 40;
 const MAX_COMMAND_LOG_ENTRIES = 100;
 
@@ -253,6 +253,17 @@ export function useSimulatorTransport(
       if (wsRef.current !== socket) return;
       setConnectionStatus('connected');
       setStatusMessage(`Connected to ${wsUrl}`);
+      try {
+        socket.send(
+          JSON.stringify({
+            type: 'source:hello',
+            kind: 'simulator',
+            deviceName: 'Progressor_300kg (Sim)',
+          }),
+        );
+      } catch {
+        // Ignore if socket closed immediately after open
+      }
     };
 
     socket.onmessage = async (event: MessageEvent) => {
