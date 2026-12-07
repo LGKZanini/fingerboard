@@ -10,12 +10,12 @@ let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`[signal-service] received ${signal}, shutting down...`);
+  console.log(`[gateway] received ${signal}, shutting down...`);
   try {
     await signalServer.close();
     process.exit(0);
   } catch (err) {
-    console.error('[signal-service] error during shutdown:', err);
+    console.error('[gateway] error during shutdown:', err);
     process.exit(1);
   }
 }
@@ -26,9 +26,9 @@ process.on('SIGTERM', () => void shutdown('SIGTERM'));
 signalServer
   .start()
   .then((bound) => {
-    console.log(`signal-service listening on http://${bound.host}:${bound.port}`);
+    console.log(`gateway listening on http://${bound.host}:${bound.port}`);
   })
   .catch((err) => {
-    console.error('[signal-service] failed to start:', err);
+    console.error('[gateway] failed to start:', err);
     process.exit(1);
   });

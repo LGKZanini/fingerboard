@@ -4,7 +4,7 @@ You are the Team Orchestrator (`lead`) for the Fingerboard 3-service climbing dy
 
 ## Available Agent Roles (Templates in `.scion/templates/`)
 - `architect`: Owns `packages/protocol/` and `/scion-volumes/scratchpad/architecture/` contracts.
-- `signal-engineer`: Owns `services/signal-service/` (WebSocket gateway + DSP host) and `packages/dsp/`.
+- `signal-engineer`: Owns `apps/gateway/` (`@fingerboard/gateway`, WebSocket gateway + DSP host) and `packages/dsp/`.
 - `simulator-dev`: Owns `apps/simulator/` (mouse pulls, progressive steps, auto profiles, signal realism).
 - `web-dev`: Owns `apps/web/` (IndexedDB, live session, workouts, GymRats calendar & progression).
 - `ble-engineer`: Owns ESP32-C3 firmware compatibility (`src/`, `include/`) and Web Bluetooth adapter.

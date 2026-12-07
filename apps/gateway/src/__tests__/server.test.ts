@@ -82,7 +82,7 @@ function connectWs(url: string): Promise<{ ws: WebSocket; queue: MessageQueue }>
   });
 }
 
-describe('signal-service gateway', () => {
+describe('gateway server', () => {
   const servers: SignalServerHandle[] = [];
   const sockets: WebSocket[] = [];
 
@@ -119,7 +119,7 @@ describe('signal-service gateway', () => {
 
     const body = (await res.json()) as Record<string, unknown>;
     expect(body.status).toBe('ok');
-    expect(body.service).toBe('signal-service');
+    expect(body.service).toBe('gateway');
     expect(body.sourceConnected).toBe(false);
     expect(body.sourceKind).toBeNull();
     expect(typeof body.protocolVersion).toBe('string');
