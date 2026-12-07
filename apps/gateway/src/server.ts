@@ -540,7 +540,8 @@ export function createSignalServer(options: SignalServerOptions = {}): SignalSer
   });
 
   server.on('upgrade', (req, socket, head) => {
-    socket.on('error', (err) => {
+    socket.on('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EPIPE' || err.code === 'ECONNRESET') return;
       console.error('[gateway] upgrade socket error:', err.message);
     });
 

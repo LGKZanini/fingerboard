@@ -119,4 +119,22 @@ describe('signalClient', () => {
     expect(client.getState().connectionState).toBe('disconnected');
     expect(client.getState().lastError).toContain('offline fallback');
   });
+
+  it('reconnects cleanly after dispose() (React StrictMode mount -> cleanup -> remount)', () => {
+    MockWebSocket.instances = [];
+    const client = createSignalClient({
+      WebSocketImpl: MockWebSocket as unknown as typeof WebSocket,
+    });
+
+    client.connect();
+    expect(MockWebSocket.instances).toHaveLength(1);
+    client.dispose();
+    expect(MockWebSocket.instances[0].readyState).toBe(MockWebSocket.CLOSED);
+
+    // StrictMode remounts useEffect on the same memoized client
+    client.connect();
+    expect(MockWebSocket.instances).toHaveLength(2);
+    MockWebSocket.instances[1].open();
+    expect(client.getState().connectionState).toBe('connected');
+  });
 });
