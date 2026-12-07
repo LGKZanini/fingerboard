@@ -27,52 +27,50 @@ export function SignalRealismPanel({
   onDropBurst,
 }: SignalRealismPanelProps) {
   return (
-    <div className="space-y-4">
-      <div>
-        <h3 className="text-sm font-semibold text-slate-200">
+    <div className="divide-y divide-[var(--border-hairline)]">
+      <div className="pb-4">
+        <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
           Signal Realism &amp; Impairments
         </h3>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[var(--ink-secondary)]">
           Configure sampling rate, sensor noise, zero drift, and packet drop simulation.
         </p>
       </div>
 
       {/* Sampling rate 40 / 80 Hz */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-medium text-slate-300">Sampling Rate</div>
-            <div className="text-[11px] text-slate-500">
-              Updates live emission interval without reconnecting
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 py-4">
+        <div>
+          <div className="text-xs font-medium text-[var(--ink-chalk)]">Sampling Rate</div>
+          <div className="text-[11px] text-[var(--ink-muted)]">
+            Updates live emission interval without reconnecting
           </div>
+        </div>
 
-          <div className="flex gap-2">
-            {SAMPLE_RATES.map((opt) => (
-              <button
-                key={opt.hz}
-                type="button"
-                onClick={() => onSampleRateChange(opt.hz)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-mono font-semibold transition cursor-pointer ${
-                  realism.sampleRateHz === opt.hz
-                    ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {opt.hz} Hz ({opt.intervalLabel})
-              </button>
-            ))}
-          </div>
+        <div className="flex gap-2">
+          {SAMPLE_RATES.map((opt) => (
+            <button
+              key={opt.hz}
+              type="button"
+              onClick={() => onSampleRateChange(opt.hz)}
+              className={`cursor-pointer rounded border px-3 py-1.5 font-mono text-xs font-semibold tabular-nums transition ${
+                realism.sampleRateHz === opt.hz
+                  ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
+              }`}
+            >
+              {opt.hz} Hz ({opt.intervalLabel})
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Gaussian Noise */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+      <div className="py-4">
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="realism-noise-slider" className="font-medium text-slate-300">
+          <label htmlFor="realism-noise-slider" className="font-medium text-[var(--ink-chalk)]">
             Gaussian Noise (σ)
           </label>
-          <span className="font-mono font-semibold text-slate-100">
+          <span className="font-mono font-semibold tabular-nums text-[var(--signal-cyan)]">
             ±{realism.noiseStdKg.toFixed(2)} kg
           </span>
         </div>
@@ -87,9 +85,9 @@ export function SignalRealismPanel({
             const val = Number(e.target.value);
             onRealismChange((prev) => ({ ...prev, noiseStdKg: val }));
           }}
-          className="mt-2.5 w-full accent-cyan-400 cursor-pointer"
+          className="mt-2.5 w-full cursor-pointer accent-cyan-400"
         />
-        <div className="mt-1 flex justify-between text-[11px] font-mono text-slate-500">
+        <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
           <span>±0.00 kg (Clean)</span>
           <span>±1.00 kg</span>
           <span>±2.00 kg</span>
@@ -97,9 +95,9 @@ export function SignalRealismPanel({
       </div>
 
       {/* Zero Drift */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
+      <div className="space-y-3 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink-chalk)]">
             <input
               type="checkbox"
               checked={realism.driftEnabled}
@@ -107,20 +105,20 @@ export function SignalRealismPanel({
                 const enabled = e.target.checked;
                 onRealismChange((prev) => ({ ...prev, driftEnabled: enabled }));
               }}
-              className="h-4 w-4 rounded border-slate-700 accent-amber-400"
+              className="h-4 w-4 rounded border-[var(--border-bezel)] accent-amber-400"
             />
             Enable Zero Drift (test Tara 0x64)
           </label>
 
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-amber-300">
+            <span className="font-mono text-xs tabular-nums text-[var(--telemetry-amber)]">
               Accumulated: {driftKg >= 0 ? '+' : ''}
               {driftKg.toFixed(2)} kg
             </span>
             <button
               type="button"
               onClick={onResetDrift}
-              className="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 cursor-pointer"
+              className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
             >
               Reset Drift
             </button>
@@ -129,10 +127,10 @@ export function SignalRealismPanel({
 
         <div>
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="realism-drift-rate" className="text-slate-400">
+            <label htmlFor="realism-drift-rate" className="text-[var(--ink-secondary)]">
               Drift Rate
             </label>
-            <span className="font-mono text-slate-200">
+            <span className="font-mono tabular-nums text-[var(--ink-chalk)]">
               {realism.driftRateKgPerMin >= 0 ? '+' : ''}
               {realism.driftRateKgPerMin.toFixed(1)} kg/min
             </span>
@@ -148,19 +146,19 @@ export function SignalRealismPanel({
               const rate = Number(e.target.value);
               onRealismChange((prev) => ({ ...prev, driftRateKgPerMin: rate }));
             }}
-            className="mt-2 w-full accent-amber-400 cursor-pointer"
+            className="mt-2 w-full cursor-pointer accent-amber-400"
           />
         </div>
       </div>
 
       {/* Packet Drop Simulation */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
+      <div className="space-y-3 pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-medium text-slate-300">
+            <div className="text-xs font-medium text-[var(--ink-chalk)]">
               Packet Drop Simulation
             </div>
-            <div className="text-[11px] font-mono text-slate-500">
+            <div className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
               Dropped frames: {framesDropped.toLocaleString()}
             </div>
           </div>
@@ -168,7 +166,7 @@ export function SignalRealismPanel({
           <button
             type="button"
             onClick={() => onDropBurst(5)}
-            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 cursor-pointer"
+            className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/12 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
           >
             Drop Burst (5 frames)
           </button>
@@ -176,10 +174,10 @@ export function SignalRealismPanel({
 
         <div>
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="realism-drop-rate" className="text-slate-400">
+            <label htmlFor="realism-drop-rate" className="text-[var(--ink-secondary)]">
               Random Drop Rate
             </label>
-            <span className="font-mono text-slate-200">
+            <span className="font-mono tabular-nums text-[var(--ink-chalk)]">
               {realism.packetDropPercent}%
             </span>
           </div>
@@ -194,7 +192,7 @@ export function SignalRealismPanel({
               const pct = Number(e.target.value);
               onRealismChange((prev) => ({ ...prev, packetDropPercent: pct }));
             }}
-            className="mt-2 w-full accent-rose-400 cursor-pointer"
+            className="mt-2 w-full cursor-pointer accent-rose-400"
           />
         </div>
       </div>

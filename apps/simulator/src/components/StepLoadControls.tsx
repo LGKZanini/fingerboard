@@ -40,33 +40,32 @@ export function StepLoadControls({ rawKg, onRawKgChange }: StepLoadControlsProps
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-200">
+          <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
             Progressive Step Controls
           </h3>
-          <p className="text-xs text-slate-400">
-            Dial in steady loads from 0 to 150 kg with step increments or presets.
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Dial steady loads (0–150 kg) with step increments or presets.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => applyExact(0)}
-          className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 active:scale-[0.99] cursor-pointer"
+          className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/12 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 active:translate-y-px"
         >
           Zerar (0 kg)
         </button>
       </div>
 
-      {/* Continuous slider */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] p-4">
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="step-load-slider" className="font-medium text-slate-300">
+          <label htmlFor="step-load-slider" className="font-medium text-[var(--ink-secondary)]">
             Continuous Load
           </label>
-          <span className="font-mono text-sm font-semibold text-cyan-300">
+          <span className="font-mono text-sm font-semibold tabular-nums text-[var(--signal-cyan)]">
             {rawKg.toFixed(1)} kg
           </span>
         </div>
@@ -78,9 +77,9 @@ export function StepLoadControls({ rawKg, onRawKgChange }: StepLoadControlsProps
           step={0.5}
           value={rawKg}
           onChange={(e) => applyExact(Number(e.target.value))}
-          className="mt-3 w-full accent-cyan-400 cursor-pointer"
+          className="mt-3 w-full cursor-pointer accent-cyan-400"
         />
-        <div className="mt-1 flex justify-between text-[11px] font-mono text-slate-500">
+        <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
           <span>0 kg</span>
           <span>50 kg</span>
           <span>100 kg</span>
@@ -88,9 +87,8 @@ export function StepLoadControls({ rawKg, onRawKgChange }: StepLoadControlsProps
         </div>
       </div>
 
-      {/* Quick step buttons */}
       <div>
-        <div className="mb-2 text-xs font-medium text-slate-400">
+        <div className="mb-2 text-xs font-medium text-[var(--ink-secondary)]">
           Step Increments
         </div>
         <div className="grid grid-cols-5 gap-2">
@@ -101,10 +99,10 @@ export function StepLoadControls({ rawKg, onRawKgChange }: StepLoadControlsProps
                 key={delta}
                 type="button"
                 onClick={() => applyDelta(delta)}
-                className={`rounded-lg border px-2 py-2 text-xs font-mono font-semibold transition active:scale-[0.98] cursor-pointer ${
+                className={`cursor-pointer rounded border px-2 py-2 font-mono text-xs font-semibold tabular-nums transition active:translate-y-px ${
                   isPositive
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                    : 'border-amber-500/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                    ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200 hover:bg-emerald-500/20'
+                    : 'border-amber-500/45 bg-amber-500/12 text-amber-200 hover:bg-amber-500/20'
                 }`}
               >
                 {isPositive ? `+${delta}` : delta} kg
@@ -114,15 +112,11 @@ export function StepLoadControls({ rawKg, onRawKgChange }: StepLoadControlsProps
         </div>
       </div>
 
-      {/* Exact target + presets */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <form
-          onSubmit={handleTargetSubmit}
-          className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5"
-        >
+      <div className="grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2">
+        <form onSubmit={handleTargetSubmit}>
           <label
             htmlFor="exact-target-kg"
-            className="block text-xs font-medium text-slate-300"
+            className="block text-xs font-medium text-[var(--ink-secondary)]"
           >
             Exact Target (kg)
           </label>
@@ -135,29 +129,31 @@ export function StepLoadControls({ rawKg, onRawKgChange }: StepLoadControlsProps
               step={0.5}
               value={targetInput}
               onChange={(e) => setTargetInput(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-sm text-slate-100 focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-1.5 font-mono text-sm tabular-nums text-[var(--ink-chalk)] focus:border-[var(--signal-cyan)] focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 cursor-pointer"
+              className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/12 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
             >
               Apply
             </button>
           </div>
         </form>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-          <div className="text-xs font-medium text-slate-300">Quick Presets</div>
+        <div>
+          <div className="text-xs font-medium text-[var(--ink-secondary)]">
+            Quick Presets
+          </div>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {PRESET_KG.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 onClick={() => applyExact(preset)}
-                className={`rounded-lg border px-2 py-1.5 text-xs font-mono font-semibold transition cursor-pointer ${
+                className={`cursor-pointer rounded border px-2 py-1.5 font-mono text-xs font-semibold tabular-nums transition ${
                   Math.abs(rawKg - preset) < 0.01
-                    ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
                 }`}
               >
                 {preset} kg

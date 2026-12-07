@@ -73,14 +73,12 @@ export function MousePullPad({ rawKg, onRawKgChange }: MousePullPadProps) {
     decayRafRef.current = window.requestAnimationFrame(tick);
   }, [onRawKgChange, stopDecay]);
 
-  // Clean up animation frame on unmount
   useEffect(() => {
     return () => {
       stopDecay();
     };
   }, [stopDecay]);
 
-  // Sample last ~10 seconds for the live mini-chart
   useEffect(() => {
     const now = performance.now();
     setSamples([{ t: now, kg: rawKgRef.current }]);
@@ -172,25 +170,27 @@ export function MousePullPad({ rawKg, onRawKgChange }: MousePullPadProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-200">
+          <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
             Interactive Mouse Pull Pad
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[var(--ink-secondary)]">
             Click &amp; drag vertically to pull; release for smooth decay to 0 kg.
           </p>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-medium text-slate-400">Max Scale:</span>
+          <span className="text-[11px] font-medium text-[var(--ink-secondary)]">
+            Scale:
+          </span>
           {SCALE_OPTIONS.map((scale) => (
             <button
               key={scale}
               type="button"
               onClick={() => setMaxScaleKg(scale)}
-              className={`rounded-md border px-2 py-1 text-xs font-mono transition cursor-pointer ${
+              className={`cursor-pointer rounded border px-2 py-1 font-mono text-xs tabular-nums transition ${
                 maxScaleKg === scale
-                  ? 'border-cyan-500/60 bg-cyan-500/20 text-cyan-200'
-                  : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800'
+                  ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
               }`}
             >
               {scale} kg
@@ -211,25 +211,23 @@ export function MousePullPad({ rawKg, onRawKgChange }: MousePullPadProps) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerRelease}
         onPointerCancel={handlePointerRelease}
-        className={`relative h-52 w-full select-none overflow-hidden rounded-xl border touch-none transition ${
+        className={`relative h-52 w-full select-none overflow-hidden rounded-md border touch-none transition ${
           isPulling
-            ? 'border-cyan-400/70 bg-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.12)] cursor-grabbing'
-            : 'border-slate-700/80 bg-slate-950/90 hover:border-slate-600 cursor-grab'
+            ? 'cursor-grabbing border-[var(--signal-cyan)] bg-[var(--bg-well)]'
+            : 'cursor-grab border-[var(--border-bezel)] bg-[var(--bg-well)] hover:border-[var(--ink-muted)]'
         }`}
       >
-        {/* Vertical fill */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-cyan-500/35 via-cyan-400/20 to-emerald-400/25 transition-[height] duration-75"
+          className="pointer-events-none absolute inset-x-0 bottom-0 bg-cyan-500/20 transition-[height] duration-75"
           style={{ height: `${fillPercent}%` }}
         />
 
-        {/* Horizontal guide lines */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 text-[10px] font-mono text-slate-500">
-          <div className="flex justify-between border-b border-dashed border-slate-800/80 pb-1">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 font-mono text-[10px] tabular-nums text-[var(--ink-muted)]">
+          <div className="flex justify-between border-b border-dashed border-[var(--border-hairline)] pb-1">
             <span>{maxScaleKg} kg</span>
             <span>100%</span>
           </div>
-          <div className="flex justify-between border-b border-dashed border-slate-800/80 pb-1">
+          <div className="flex justify-between border-b border-dashed border-[var(--border-hairline)] pb-1">
             <span>{(maxScaleKg / 2).toFixed(0)} kg</span>
             <span>50%</span>
           </div>
@@ -239,21 +237,19 @@ export function MousePullPad({ rawKg, onRawKgChange }: MousePullPadProps) {
           </div>
         </div>
 
-        {/* Center live readout overlay */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono text-3xl font-bold tabular-nums text-slate-100 drop-shadow">
+          <span className="font-mono text-3xl font-bold tabular-nums text-[var(--ink-chalk)]">
             {rawKg.toFixed(1)} kg
           </span>
-          <span className="mt-1 text-xs font-medium text-slate-400">
+          <span className="mt-1 text-xs font-medium text-[var(--ink-secondary)]">
             {isPulling ? 'Pulling — drag up/down' : 'Press & hold anywhere to pull'}
           </span>
         </div>
       </div>
 
-      {/* Live 10-second mini-chart */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
-        <div className="mb-1.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
-          <span>Force Curve (last 10s)</span>
+      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] p-3">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
+          <span>Force Curve (10s window)</span>
           <span>Ceiling: {chartCeiling.toFixed(0)} kg</span>
         </div>
         <svg
@@ -267,7 +263,7 @@ export function MousePullPad({ rawKg, onRawKgChange }: MousePullPadProps) {
             y1={svgHeight / 2}
             x2={svgWidth}
             y2={svgHeight / 2}
-            stroke="rgba(148, 163, 184, 0.15)"
+            stroke="rgba(148, 163, 184, 0.18)"
             strokeDasharray="4 4"
           />
           <polygon points={areaPoints} fill="rgba(34, 211, 238, 0.12)" />
