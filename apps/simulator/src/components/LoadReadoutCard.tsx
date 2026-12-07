@@ -1,4 +1,4 @@
-import { BLE_CONTROL_COMMANDS } from '@fingerboard/protocol';
+import { BLE_CONTROL_COMMANDS, MAX_RATED_KG } from '@fingerboard/protocol';
 import type { ControlCommandCode } from '../lib/simulatorTransport';
 
 interface LoadReadoutCardProps {
@@ -18,60 +18,92 @@ export function LoadReadoutCard({
   sleeping,
   onCommand,
 }: LoadReadoutCardProps) {
+  const gaugePct = Math.min(100, Math.max(0, (Math.abs(netKg) / 150) * 100));
+
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-lg">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Live Load Readout
+    <section className="p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold tracking-tight text-[var(--ink-chalk)]">
+          Dynamometer Readout
         </h2>
-        <span className="text-xs font-mono text-slate-500">
-          10-byte LE · [0x01, 0x08, f32, u32]
+        <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+          10B LE · [0x01, 0x08, f32, u32] · max {MAX_RATED_KG} kg
         </span>
       </div>
 
-      <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-slate-800/80 bg-slate-950/70 px-6 py-7">
-        <div className="flex items-baseline gap-2.5">
-          <span className="font-mono text-5xl font-bold tracking-tight tabular-nums text-slate-50 sm:text-6xl">
-            {netKg.toFixed(2)}
-          </span>
-          <span className="text-xl font-medium text-slate-400">kg</span>
-        </div>
+      {/* Recessed digital instrument well */}
+      <div className="mt-3.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] px-5 py-6">
+        <div className="flex flex-col items-center justify-center">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-mono text-5xl font-bold tracking-tight tabular-nums text-[var(--ink-chalk)] sm:text-6xl">
+              {netKg.toFixed(2)}
+            </span>
+            <span className="font-mono text-lg font-medium text-[var(--ink-secondary)]">
+              kg
+            </span>
+          </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs font-mono">
-          <span className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300">
-            Raw: <strong className="text-slate-100">{rawKg.toFixed(2)} kg</strong>
-          </span>
-          <span className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300">
-            Tare offset:{' '}
-            <strong className="text-amber-300">{tareOffsetKg.toFixed(2)} kg</strong>
-          </span>
+          {/* Precision load bar */}
+          <div className="mt-4 w-full max-w-md">
+            <div className="h-1.5 w-full overflow-hidden rounded-sm bg-[var(--bg-control)]">
+              <div
+                className="h-full bg-[var(--signal-cyan)] transition-[width] duration-75"
+                style={{ width: `${gaugePct}%` }}
+              />
+            </div>
+            <div className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-[var(--ink-muted)]">
+              <span>0 kg</span>
+              <span>50 kg</span>
+              <span>100 kg</span>
+              <span>150 kg</span>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 font-mono text-xs tabular-nums">
+            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-2.5 py-1 text-[var(--ink-secondary)]">
+              Raw:{' '}
+              <strong className="text-[var(--ink-chalk)]">
+                {rawKg.toFixed(2)} kg
+              </strong>
+            </span>
+            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-2.5 py-1 text-[var(--ink-secondary)]">
+              Tare:{' '}
+              <strong className="text-[var(--telemetry-amber)]">
+                {tareOffsetKg.toFixed(2)} kg
+              </strong>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      {/* Hardware control keycaps */}
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <button
           type="button"
           onClick={() => onCommand(BLE_CONTROL_COMMANDS.TARE)}
-          className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/25 active:scale-[0.99] cursor-pointer"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded border border-amber-500/45 bg-amber-500/12 px-3 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 active:translate-y-px"
         >
-          Tara <span className="font-mono text-xs opacity-80">(0x64)</span>
+          <span>Tara</span>
+          <span className="font-mono text-xs tabular-nums opacity-80">0x64</span>
         </button>
 
         {streaming ? (
           <button
             type="button"
             onClick={() => onCommand(BLE_CONTROL_COMMANDS.STOP)}
-            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2.5 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 active:scale-[0.99] cursor-pointer"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded border border-rose-500/45 bg-rose-500/12 px-3 py-2.5 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/20 active:translate-y-px"
           >
-            Stop <span className="font-mono text-xs opacity-80">(0x66)</span>
+            <span>Stop</span>
+            <span className="font-mono text-xs tabular-nums opacity-80">0x66</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={() => onCommand(BLE_CONTROL_COMMANDS.START)}
-            className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-2.5 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-500/25 active:scale-[0.99] cursor-pointer"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded border border-cyan-500/45 bg-cyan-500/12 px-3 py-2.5 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-500/20 active:translate-y-px"
           >
-            Start <span className="font-mono text-xs opacity-80">(0x65)</span>
+            <span>Start</span>
+            <span className="font-mono text-xs tabular-nums opacity-80">0x65</span>
           </button>
         )}
 
@@ -79,9 +111,10 @@ export function LoadReadoutCard({
           type="button"
           onClick={() => onCommand(BLE_CONTROL_COMMANDS.SLEEP)}
           disabled={sleeping}
-          className="col-span-2 rounded-lg border border-violet-500/40 bg-violet-500/15 px-3 py-2.5 text-sm font-semibold text-violet-200 transition hover:bg-violet-500/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1 cursor-pointer"
+          className="col-span-2 flex cursor-pointer items-center justify-center gap-2 rounded border border-violet-500/45 bg-violet-500/12 px-3 py-2.5 text-sm font-semibold text-violet-200 transition hover:bg-violet-500/20 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-1"
         >
-          Sleep <span className="font-mono text-xs opacity-80">(0x6E)</span>
+          <span>Sleep</span>
+          <span className="font-mono text-xs tabular-nums opacity-80">0x6E</span>
         </button>
       </div>
     </section>

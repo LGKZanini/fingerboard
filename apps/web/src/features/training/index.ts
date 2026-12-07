@@ -1,4 +1,31 @@
 export { GripCatalogPanel, type GripCatalogPanelProps } from './GripCatalogPanel.js';
+export { MaxPullRunner, type MaxPullRunnerProps } from './MaxPullRunner.js';
+export { RepeatersRunner, type RepeatersRunnerProps } from './RepeatersRunner.js';
+export {
+  createInitialRepeatersState,
+  PHASE_LABELS,
+  type RepeatersConfig,
+  type RepeatersPhase,
+  type RepeatersState,
+  type RepeatersTickResult,
+  skipRepeatersPhase,
+  startRepeaters,
+  tickRepeatersState,
+} from './repeatersMachine.js';
+export {
+  buildWorkoutSteps,
+  computeGripHistoryStats,
+  type DeltaSummary,
+  formatDeltaVsLastSession,
+  type GripHistoryStats,
+  persistWorkoutSession,
+  type PersistWorkoutInput,
+  type RecordedWorkoutPull,
+  resolveTargetKg,
+  type RunnerPersistenceRepos,
+  type WorkoutStep,
+} from './runnerService.js';
+export { playCueSound, type SoundCue } from './sound.js';
 export {
   TrainingWorkspace,
   type TrainingTab,

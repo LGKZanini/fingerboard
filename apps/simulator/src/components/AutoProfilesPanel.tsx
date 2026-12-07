@@ -105,14 +105,17 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
   const totalDurationSec = getProfileDurationSec(activeConfig);
   const progressPct = Math.round(sample.progress * 100);
 
+  const inputClass =
+    'mt-1 w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)] disabled:opacity-50';
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-200">
+          <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
             Automated Load Profiles
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
             Deterministic force curves ({totalDurationSec.toFixed(1)}s total)
           </p>
         </div>
@@ -122,7 +125,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
             <button
               type="button"
               onClick={() => stopPlayback(true)}
-              className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 cursor-pointer"
+              className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/12 px-4 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
             >
               Stop
             </button>
@@ -130,7 +133,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
             <button
               type="button"
               onClick={startPlayback}
-              className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 cursor-pointer"
+              className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/12 px-4 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
             >
               Play Profile
             </button>
@@ -138,17 +141,16 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
         </div>
       </div>
 
-      {/* Preset selector */}
       <div className="grid grid-cols-3 gap-2">
         {PRESET_TABS.map((preset) => (
           <button
             key={preset.id}
             type="button"
             onClick={() => handleSelectType(preset.id)}
-            className={`rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+            className={`cursor-pointer rounded border px-3 py-2 text-xs font-semibold transition ${
               selectedType === preset.id
-                ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-                : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:bg-slate-800/80'
+                ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
             }`}
           >
             {preset.label}
@@ -156,11 +158,10 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
         ))}
       </div>
 
-      {/* Preset-specific configuration */}
-      <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 border-y border-[var(--border-hairline)] py-4 sm:grid-cols-3">
         {selectedType === 'peak-pull' && (
           <>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Peak (kg)
               <input
                 type="number"
@@ -175,10 +176,10 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                     peakKg: Math.max(1, Number(e.target.value) || 0),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                className={inputClass}
               />
             </label>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Rise (s)
               <input
                 type="number"
@@ -193,10 +194,10 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                     riseDurationSec: Math.max(0.1, Number(e.target.value) || 0.1),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                className={inputClass}
               />
             </label>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Hold (s)
               <input
                 type="number"
@@ -211,7 +212,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                     holdDurationSec: Math.max(0, Number(e.target.value) || 0),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                className={inputClass}
               />
             </label>
           </>
@@ -219,7 +220,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
 
         {selectedType === 'linear-ramp' && (
           <>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Target (kg)
               <input
                 type="number"
@@ -234,10 +235,10 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                     targetKg: Math.max(1, Number(e.target.value) || 0),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                className={inputClass}
               />
             </label>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Duration (s)
               <input
                 type="number"
@@ -252,7 +253,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                     durationSec: Math.max(1, Number(e.target.value) || 1),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                className={inputClass}
               />
             </label>
           </>
@@ -260,7 +261,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
 
         {selectedType === 'repeaters' && (
           <>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Target (kg)
               <input
                 type="number"
@@ -275,10 +276,10 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                     targetKg: Math.max(1, Number(e.target.value) || 0),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                className={inputClass}
               />
             </label>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Pull / Rest (s)
               <div className="mt-1 flex gap-1.5">
                 <input
@@ -294,7 +295,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                       pullSec: Math.max(1, Number(e.target.value) || 1),
                     }))
                   }
-                  className="w-1/2 rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                  className="w-1/2 rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)] disabled:opacity-50"
                 />
                 <input
                   type="number"
@@ -309,11 +310,11 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                       restSec: Math.max(0, Number(e.target.value) || 0),
                     }))
                   }
-                  className="w-1/2 rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                  className="w-1/2 rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)] disabled:opacity-50"
                 />
               </div>
             </label>
-            <label className="text-xs text-slate-300">
+            <label className="text-xs text-[var(--ink-secondary)]">
               Reps / Fatigue %
               <div className="mt-1 flex gap-1.5">
                 <input
@@ -329,7 +330,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                       reps: Math.max(1, Number(e.target.value) || 1),
                     }))
                   }
-                  className="w-1/2 rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                  className="w-1/2 rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)] disabled:opacity-50"
                 />
                 <input
                   type="number"
@@ -345,7 +346,7 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
                       fatiguePercentPerRep: Math.max(0, Number(e.target.value) || 0),
                     }))
                   }
-                  className="w-1/2 rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-50"
+                  className="w-1/2 rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)] disabled:opacity-50"
                 />
               </div>
             </label>
@@ -353,27 +354,26 @@ export function AutoProfilesPanel({ onRawKgChange }: AutoProfilesPanelProps) {
         )}
       </div>
 
-      {/* Live Progress & Phase */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] p-3.5">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">
+            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--signal-cyan)]">
               {sample.phase}
             </span>
             {sample.rep !== undefined && sample.totalReps !== undefined && (
-              <span className="font-mono text-slate-400">
+              <span className="font-mono tabular-nums text-[var(--ink-secondary)]">
                 Rep {sample.rep}/{sample.totalReps}
               </span>
             )}
           </div>
-          <span className="font-mono text-slate-300">
+          <span className="font-mono tabular-nums text-[var(--ink-chalk)]">
             {sample.kg.toFixed(1)} kg · {progressPct}%
           </span>
         </div>
 
-        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-sm bg-[var(--bg-control)]">
           <div
-            className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-[width] duration-75"
+            className="h-full bg-[var(--dsp-emerald)] transition-[width] duration-75"
             style={{ width: `${progressPct}%` }}
           />
         </div>

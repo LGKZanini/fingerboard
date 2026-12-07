@@ -56,18 +56,18 @@ export function TrainingWorkspace({
   }, [reloadAll]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2" role="tablist" aria-label="Planejamento de treino">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
+        <div className="flex items-center gap-1.5" role="tablist" aria-label="Planejamento de treino">
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'workouts'}
             onClick={() => setActiveTab('workouts')}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === 'workouts'
-                ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40'
-                : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+                ? 'border-[var(--dsp-emerald)] bg-emerald-500/15 text-[var(--dsp-emerald)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
             }`}
           >
             Treinos (Treino A/B)
@@ -77,10 +77,10 @@ export function TrainingWorkspace({
             role="tab"
             aria-selected={activeTab === 'grips'}
             onClick={() => setActiveTab('grips')}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === 'grips'
-                ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40'
-                : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+                ? 'border-[var(--dsp-emerald)] bg-emerald-500/15 text-[var(--dsp-emerald)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
             }`}
           >
             Catálogo de Pegas
@@ -91,14 +91,14 @@ export function TrainingWorkspace({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-800 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-8 text-center text-xs text-slate-400">
+        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-xs text-[var(--ink-secondary)]">
           Carregando treinos e pegas...
         </div>
       ) : activeTab === 'workouts' ? (

@@ -1,1 +1,52 @@
 @import "tailwindcss";
+
+:root {
+  --bg-canvas: #080a0e;
+  --bg-instrument: #0f131a;
+  --bg-well: #090c11;
+  --bg-control: #161c26;
+  --border-hairline: #1e2736;
+  --border-bezel: #2c384b;
+  --ink-chalk: #f4f6f9;
+  --ink-secondary: #9aa7b8;
+  --ink-muted: #8a99ad;
+  --signal-cyan: #22d3ee;
+  --telemetry-amber: #f59e0b;
+  --dsp-emerald: #10b981;
+  --ble-violet: #a78bfa;
+  --fault-coral: #fb7185;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-chalk);
+}
+
+::selection {
+  background-color: var(--signal-cyan);
+  color: #061018;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal-cyan);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-well);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-bezel);
+  border-radius: 4px;
+}
+
+.tabular-readout {
+  font-variant-numeric: tabular-nums;
+}

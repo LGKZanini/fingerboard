@@ -118,173 +118,177 @@ export function GymRatsCalendar({
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-100">
+          <h3 className="text-sm font-semibold tracking-tight text-[var(--ink-chalk)]">
             Calendário de Consistência (GymRats)
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
             Clique em qualquer dia treinado para inspecionar sessões e picos de força.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={goToPrevMonth}
             aria-label="Mês anterior"
-            className="rounded-lg border border-slate-700 bg-slate-950/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500"
+            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-chalk)] transition hover:border-[var(--border-bezel)]"
           >
             ←
           </button>
-          <span className="min-w-[140px] text-center text-sm font-medium text-slate-100">
+          <span className="min-w-[140px] text-center text-sm font-semibold text-[var(--ink-chalk)]">
             {formatMonthTitle(viewYear, viewMonth)}
           </span>
           <button
             type="button"
             onClick={goToNextMonth}
             aria-label="Próximo mês"
-            className="rounded-lg border border-slate-700 bg-slate-950/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500"
+            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-chalk)] transition hover:border-[var(--border-bezel)]"
           >
             →
           </button>
           <button
             type="button"
             onClick={goToToday}
-            className="ml-1 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+            className="ml-1 cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
           >
             Hoje
           </button>
         </div>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-            Sequência Atual
-          </div>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-amber-400">
-              {stats.currentStreakDays}
-            </span>
-            <span className="text-xs text-slate-400">
-              {stats.currentStreakDays === 1 ? 'dia' : 'dias'}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-            Melhor Sequência
-          </div>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-emerald-400">
-              {stats.bestStreakDays}
-            </span>
-            <span className="text-xs text-slate-400">
-              {stats.bestStreakDays === 1 ? 'dia' : 'dias'}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-            Sessões no Mês
-          </div>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-sky-400">
-              {stats.monthSessionCount}
-            </span>
-            <span className="text-xs text-slate-400">
-              ({stats.monthTrainedDays} {stats.monthTrainedDays === 1 ? 'dia' : 'dias'})
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-            TUT / Séries no Mês
-          </div>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-slate-100">
-              {formatTut(stats.monthTutSec)}
-            </span>
-            <span className="text-xs text-slate-400">· {stats.monthSetCount} séries</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Calendar Grid */}
-      <div>
-        <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-slate-500">
-          {WEEKDAY_LABELS.map((day) => (
-            <div key={day} className="py-1">
-              {day}
+      <div className="space-y-4 p-5">
+        {/* Unified KPI Strip */}
+        <div className="grid grid-cols-2 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-3">
+            <div className="text-[11px] font-medium text-[var(--ink-secondary)]">
+              Sequência Atual
             </div>
-          ))}
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold tabular-nums text-[var(--telemetry-amber)]">
+                {stats.currentStreakDays}
+              </span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                {stats.currentStreakDays === 1 ? 'dia' : 'dias'}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-4 py-3">
+            <div className="text-[11px] font-medium text-[var(--ink-secondary)]">
+              Melhor Sequência
+            </div>
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold tabular-nums text-[var(--dsp-emerald)]">
+                {stats.bestStreakDays}
+              </span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                {stats.bestStreakDays === 1 ? 'dia' : 'dias'}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-4 py-3">
+            <div className="text-[11px] font-medium text-[var(--ink-secondary)]">
+              Sessões no Mês
+            </div>
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold tabular-nums text-[var(--signal-cyan)]">
+                {stats.monthSessionCount}
+              </span>
+              <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                ({stats.monthTrainedDays} {stats.monthTrainedDays === 1 ? 'dia' : 'dias'})
+              </span>
+            </div>
+          </div>
+
+          <div className="px-4 py-3">
+            <div className="text-[11px] font-medium text-[var(--ink-secondary)]">
+              TUT / Séries no Mês
+            </div>
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold tabular-nums text-[var(--ink-chalk)]">
+                {formatTut(stats.monthTutSec)}
+              </span>
+              <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                · {stats.monthSetCount}s
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5">
-          {cells.map((cell) => {
-            const trained = cell.summary !== null;
-            const isSelected = selectedDayKey === cell.dateKey;
-            const multiSession = (cell.summary?.sessionCount ?? 0) > 1;
+        {/* Calendar Grid */}
+        <div>
+          <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+            {WEEKDAY_LABELS.map((day) => (
+              <div key={day} className="py-1">
+                {day}
+              </div>
+            ))}
+          </div>
 
-            return (
-              <button
-                key={cell.dateKey}
-                type="button"
-                disabled={!trained}
-                onClick={() => trained && setSelectedDayKey(cell.dateKey)}
-                className={[
-                  'relative flex min-h-[64px] flex-col justify-between rounded-xl border p-2 text-left transition',
-                  cell.inCurrentMonth ? 'opacity-100' : 'opacity-35',
-                  trained
-                    ? 'cursor-pointer border-emerald-500/40 bg-emerald-950/40 hover:border-emerald-400 hover:bg-emerald-900/40'
-                    : 'cursor-default border-slate-800/70 bg-slate-950/40',
-                  cell.isToday ? 'ring-1 ring-sky-400/80' : '',
-                  isSelected ? 'ring-2 ring-emerald-400' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`text-xs font-semibold ${
-                      cell.isToday
-                        ? 'text-sky-300'
-                        : trained
-                          ? 'text-emerald-200'
-                          : 'text-slate-400'
-                    }`}
-                  >
-                    {cell.dayOfMonth}
-                  </span>
+          <div className="grid grid-cols-7 gap-1.5">
+            {cells.map((cell) => {
+              const trained = cell.summary !== null;
+              const isSelected = selectedDayKey === cell.dateKey;
+              const multiSession = (cell.summary?.sessionCount ?? 0) > 1;
 
-                  {trained && (
+              return (
+                <button
+                  key={cell.dateKey}
+                  type="button"
+                  disabled={!trained}
+                  onClick={() => trained && setSelectedDayKey(cell.dateKey)}
+                  className={[
+                    'relative flex min-h-[62px] flex-col justify-between rounded border p-2 text-left transition',
+                    cell.inCurrentMonth ? 'opacity-100' : 'opacity-35',
+                    trained
+                      ? 'cursor-pointer border-emerald-500/45 bg-emerald-500/10 hover:border-[var(--dsp-emerald)] hover:bg-emerald-500/18'
+                      : 'cursor-default border-[var(--border-hairline)] bg-[var(--bg-well)]',
+                    cell.isToday ? 'ring-1 ring-[var(--signal-cyan)]' : '',
+                    isSelected ? 'ring-2 ring-[var(--dsp-emerald)]' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <div className="flex items-center justify-between">
                     <span
-                      title={`${cell.summary!.sessionCount} sessão(ões)`}
-                      className={`inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                        multiSession
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'bg-emerald-400 text-slate-950'
+                      className={`font-mono text-xs font-semibold tabular-nums ${
+                        cell.isToday
+                          ? 'text-[var(--signal-cyan)]'
+                          : trained
+                            ? 'text-emerald-200'
+                            : 'text-[var(--ink-secondary)]'
                       }`}
                     >
-                      {multiSession ? `${cell.summary!.sessionCount}×` : '✓'}
+                      {cell.dayOfMonth}
                     </span>
-                  )}
-                </div>
 
-                {trained && cell.summary && (
-                  <div className="mt-1 truncate font-mono text-[10px] font-medium text-emerald-300">
-                    {cell.summary.bestPeakKg > 0 ? `${cell.summary.bestPeakKg} kg` : `${cell.summary.setCount}s`}
+                    {trained && (
+                      <span
+                        title={`${cell.summary!.sessionCount} sessão(ões)`}
+                        className={`inline-flex h-4 min-w-[16px] items-center justify-center rounded-sm px-1 font-mono text-[10px] font-bold tabular-nums ${
+                          multiSession
+                            ? 'bg-[var(--telemetry-amber)] text-[#080a0e]'
+                            : 'bg-[var(--dsp-emerald)] text-[#080a0e]'
+                        }`}
+                      >
+                        {multiSession ? `${cell.summary!.sessionCount}×` : '✓'}
+                      </span>
+                    )}
                   </div>
-                )}
-              </button>
-            );
-          })}
+
+                  {trained && cell.summary && (
+                    <div className="mt-1 truncate font-mono text-[10px] font-medium tabular-nums text-emerald-300">
+                      {cell.summary.bestPeakKg > 0 ? `${cell.summary.bestPeakKg} kg` : `${cell.summary.setCount}s`}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -294,19 +298,16 @@ export function GymRatsCalendar({
           role="dialog"
           aria-modal="true"
           aria-label={`Detalhes do dia ${selectedDay.dateKey}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           onClick={() => setSelectedDayKey(null)}
         >
           <div
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-lg border border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-400">
-                  Resumo do Dia
-                </p>
-                <h4 className="mt-0.5 text-base font-semibold capitalize text-slate-100">
+                <h4 className="text-base font-semibold capitalize text-[var(--ink-chalk)]">
                   {formatFullDate(selectedDay.dateKey)}
                 </h4>
               </div>
@@ -314,45 +315,42 @@ export function GymRatsCalendar({
                 type="button"
                 onClick={() => setSelectedDayKey(null)}
                 aria-label="Fechar detalhes"
-                className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
               >
                 Fechar
               </button>
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-slate-950/70 p-2">
-                <div className="text-[11px] text-slate-400">Sessões</div>
-                <div className="text-sm font-bold text-slate-100">
+            <div className="mt-3 grid grid-cols-3 divide-x divide-[var(--border-hairline)] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] text-center">
+              <div className="p-2.5">
+                <div className="text-[11px] text-[var(--ink-secondary)]">Sessões</div>
+                <div className="font-mono text-sm font-bold tabular-nums text-[var(--ink-chalk)]">
                   {selectedDay.sessionCount}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-950/70 p-2">
-                <div className="text-[11px] text-slate-400">Melhor Pico</div>
-                <div className="text-sm font-bold text-emerald-400">
+              <div className="p-2.5">
+                <div className="text-[11px] text-[var(--ink-secondary)]">Melhor Pico</div>
+                <div className="font-mono text-sm font-bold tabular-nums text-[var(--dsp-emerald)]">
                   {selectedDay.bestPeakKg} kg
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-950/70 p-2">
-                <div className="text-[11px] text-slate-400">TUT Total</div>
-                <div className="text-sm font-bold text-sky-400">
+              <div className="p-2.5">
+                <div className="text-[11px] text-[var(--ink-secondary)]">TUT Total</div>
+                <div className="font-mono text-sm font-bold tabular-nums text-[var(--signal-cyan)]">
                   {formatTut(selectedDay.tutSec)}
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]">
               {selectedDay.sessions.map((detail) => (
-                <div
-                  key={detail.session.id}
-                  className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5"
-                >
+                <div key={detail.session.id} className="p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h5 className="text-sm font-semibold text-slate-100">
+                      <h5 className="text-sm font-semibold text-[var(--ink-chalk)]">
                         {detail.session.title}
                       </h5>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
                         {new Date(detail.session.startedAt).toLocaleTimeString('pt-BR', {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -361,20 +359,20 @@ export function GymRatsCalendar({
                         {formatTut(detail.tutSec)}
                       </p>
                     </div>
-                    <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">
+                    <span className="rounded border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-emerald-300">
                       {detail.bestPeakKg} kg
                     </span>
                   </div>
 
                   {detail.grips.length > 0 && (
-                    <ul className="mt-2.5 space-y-1 border-t border-slate-800/80 pt-2">
+                    <ul className="mt-2.5 space-y-1 border-t border-[var(--border-hairline)] pt-2">
                       {detail.grips.map((g) => (
                         <li
                           key={g.gripId}
-                          className="flex items-center justify-between text-xs text-slate-300"
+                          className="flex items-center justify-between text-xs text-[var(--ink-secondary)]"
                         >
                           <span>{g.gripName}</span>
-                          <span className="font-mono text-slate-400">
+                          <span className="font-mono tabular-nums text-[var(--ink-chalk)]">
                             {g.bestPeakKg} kg ({g.pullCount}×)
                           </span>
                         </li>

@@ -165,12 +165,17 @@ export function WorkoutBuilderPanel({
     }
   }
 
+  const inputClass =
+    'w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--ink-chalk)] focus:border-[var(--dsp-emerald)] focus:outline-none';
+
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">Treinos (Treino A / B)</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
+            Treinos (Treino A / B)
+          </h2>
+          <p className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
             {templates.length} modelos salvos localmente
           </p>
         </div>
@@ -179,7 +184,7 @@ export function WorkoutBuilderPanel({
           <button
             type="button"
             onClick={startNewTemplate}
-            className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+            className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
           >
             + Novo Treino
           </button>
@@ -189,7 +194,7 @@ export function WorkoutBuilderPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-800 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
         >
           {error}
         </div>
@@ -198,16 +203,16 @@ export function WorkoutBuilderPanel({
       {editing ? (
         <form
           onSubmit={(e) => void handleSave(e)}
-          className="space-y-5 rounded-xl border border-slate-700 bg-slate-900/90 p-5"
+          className="space-y-5 rounded-lg border border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-5"
         >
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-100">
+          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+            <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
               {editing.id ? 'Editar Treino' : 'Novo Treino'}
             </h3>
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="text-xs text-slate-400 hover:text-slate-200"
+              className="cursor-pointer text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]"
             >
               Cancelar
             </button>
@@ -215,7 +220,7 @@ export function WorkoutBuilderPanel({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="template-name" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="template-name" className="block text-xs font-medium text-[var(--ink-secondary)]">
                 Nome do treino *
               </label>
               <input
@@ -227,14 +232,14 @@ export function WorkoutBuilderPanel({
                   setEditing((prev) => (prev ? { ...prev, name: e.target.value } : prev))
                 }
                 placeholder="Ex: Treino C — Unilateral"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-2 text-sm text-[var(--ink-chalk)] placeholder:text-[var(--ink-muted)] focus:border-[var(--dsp-emerald)] focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="template-description"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
               >
                 Descrição
               </label>
@@ -246,43 +251,40 @@ export function WorkoutBuilderPanel({
                   setEditing((prev) => (prev ? { ...prev, description: e.target.value } : prev))
                 }
                 placeholder="Objetivo da sessão..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-2 text-sm text-[var(--ink-chalk)] placeholder:text-[var(--ink-muted)] focus:border-[var(--dsp-emerald)] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+              <h4 className="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
                 Exercícios ({editing.exercises.length})
               </h4>
               <button
                 type="button"
                 onClick={handleAddExercise}
-                className="rounded-md border border-emerald-600/60 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-950/50"
+                className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/12 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
               >
                 + Adicionar Exercício
               </button>
             </div>
 
             {editing.exercises.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
-                Nenhum exercício adicionado. Clique em "+ Adicionar Exercício".
+              <div className="rounded-md border border-dashed border-[var(--border-hairline)] bg-[var(--bg-well)] p-6 text-center text-xs text-[var(--ink-muted)]">
+                Nenhum exercício adicionado. Clique em &quot;+ Adicionar Exercício&quot;.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]">
                 {editing.exercises.map((ex, index) => {
                   const targetMode: TargetLoadMode = ex.targetMode ?? 'fixed-kg';
                   const gripOptions = activeGrips.some((g) => g.id === ex.gripId)
                     ? activeGrips
                     : grips;
                   return (
-                    <div
-                      key={ex.id}
-                      className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4"
-                    >
+                    <div key={ex.id} className="space-y-3 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-sky-300">
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[var(--signal-cyan)]">
                           Exercício #{index + 1}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -291,7 +293,7 @@ export function WorkoutBuilderPanel({
                             aria-label={`Mover exercício ${index + 1} para cima`}
                             disabled={index === 0}
                             onClick={() => handleMoveExercise(index, 'up')}
-                            className="rounded border border-slate-700 px-2 py-0.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] disabled:opacity-40"
                           >
                             ↑
                           </button>
@@ -300,14 +302,14 @@ export function WorkoutBuilderPanel({
                             aria-label={`Mover exercício ${index + 1} para baixo`}
                             disabled={index === editing.exercises.length - 1}
                             onClick={() => handleMoveExercise(index, 'down')}
-                            className="rounded border border-slate-700 px-2 py-0.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] disabled:opacity-40"
                           >
                             ↓
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRemoveExercise(index)}
-                            className="rounded border border-rose-800/70 px-2 py-0.5 text-xs text-rose-300 hover:bg-rose-950/50"
+                            className="cursor-pointer rounded border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-xs text-rose-300 hover:bg-rose-500/20"
                           >
                             Remover
                           </button>
@@ -316,17 +318,14 @@ export function WorkoutBuilderPanel({
 
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-grip-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-grip-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Pega
                           </label>
                           <select
                             id={`ex-grip-${ex.id}`}
                             value={ex.gripId}
                             onChange={(e) => updateExercise(index, { gripId: e.target.value })}
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={inputClass}
                           >
                             {gripOptions.map((g) => (
                               <option key={g.id} value={g.id}>
@@ -337,10 +336,7 @@ export function WorkoutBuilderPanel({
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-mode-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-mode-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Protocolo
                           </label>
                           <select
@@ -349,7 +345,7 @@ export function WorkoutBuilderPanel({
                             onChange={(e) =>
                               updateExercise(index, { mode: e.target.value as WorkoutMode })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={inputClass}
                           >
                             <option value="max-pull">Max Pull</option>
                             <option value="repeaters">Repeaters</option>
@@ -358,10 +354,7 @@ export function WorkoutBuilderPanel({
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-hand-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-hand-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Mão
                           </label>
                           <select
@@ -370,7 +363,7 @@ export function WorkoutBuilderPanel({
                             onChange={(e) =>
                               updateExercise(index, { hand: e.target.value as HandSide })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={inputClass}
                           >
                             <option value="both">Ambas</option>
                             <option value="left">Esquerda (E)</option>
@@ -381,10 +374,7 @@ export function WorkoutBuilderPanel({
 
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-sets-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-sets-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Séries
                           </label>
                           <input
@@ -395,15 +385,12 @@ export function WorkoutBuilderPanel({
                             onChange={(e) =>
                               updateExercise(index, { sets: Math.max(1, Number(e.target.value)) })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-reps-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-reps-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Reps / série
                           </label>
                           <input
@@ -416,15 +403,12 @@ export function WorkoutBuilderPanel({
                                 repsPerSet: Math.max(1, Number(e.target.value)),
                               })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-work-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-work-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Pull (s)
                           </label>
                           <input
@@ -437,15 +421,12 @@ export function WorkoutBuilderPanel({
                                 workSeconds: Math.max(1, Number(e.target.value)),
                               })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-rest-rep-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-rest-rep-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Desc. rep (s)
                           </label>
                           <input
@@ -458,15 +439,12 @@ export function WorkoutBuilderPanel({
                                 restRepSeconds: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-rest-set-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-rest-set-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Desc. série (s)
                           </label>
                           <input
@@ -479,17 +457,14 @@ export function WorkoutBuilderPanel({
                                 restSetSeconds: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                         </div>
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-target-mode-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-target-mode-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Tipo de carga alvo
                           </label>
                           <select
@@ -500,7 +475,7 @@ export function WorkoutBuilderPanel({
                                 targetMode: e.target.value as TargetLoadMode,
                               })
                             }
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={inputClass}
                           >
                             <option value="fixed-kg">Carga fixa (kg)</option>
                             <option value="percent-pr">% do PR</option>
@@ -508,10 +483,7 @@ export function WorkoutBuilderPanel({
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-target-val-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-target-val-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             {targetMode === 'percent-pr' ? 'Alvo (% PR)' : 'Alvo (kg)'}
                           </label>
                           <input
@@ -534,15 +506,12 @@ export function WorkoutBuilderPanel({
                               );
                             }}
                             placeholder={targetMode === 'percent-pr' ? '80' : '35'}
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label
-                            htmlFor={`ex-notes-${ex.id}`}
-                            className="block text-[11px] text-slate-400"
-                          >
+                          <label htmlFor={`ex-notes-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
                             Notas
                           </label>
                           <input
@@ -551,7 +520,7 @@ export function WorkoutBuilderPanel({
                             value={ex.notes ?? ''}
                             onChange={(e) => updateExercise(index, { notes: e.target.value })}
                             placeholder="Observações..."
-                            className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                            className={inputClass}
                           />
                         </div>
                       </div>
@@ -562,26 +531,26 @@ export function WorkoutBuilderPanel({
             )}
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-3">
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
             >
               {saving ? 'Salvando...' : 'Salvar Treino'}
             </button>
           </div>
         </form>
       ) : sortedTemplates.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-8 text-center text-xs text-slate-400">
-          Nenhum treino cadastrado ainda. Clique em "+ Novo Treino" para começar.
+        <div className="rounded-lg border border-dashed border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-xs text-[var(--ink-muted)]">
+          Nenhum treino cadastrado ainda. Clique em &quot;+ Novo Treino&quot; para começar.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -592,20 +561,20 @@ export function WorkoutBuilderPanel({
             return (
               <article
                 key={template.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+                className="flex flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)]"
               >
-                <div>
+                <div className="p-5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-medium text-slate-100">{template.name}</h3>
-                    <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                    <h3 className="font-semibold text-[var(--ink-chalk)]">{template.name}</h3>
+                    <span className="shrink-0 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
                       {exercises.length} {exercises.length === 1 ? 'exercício' : 'exercícios'}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-slate-400">
+                  <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
                     {template.description || 'Sem descrição.'}
                   </p>
 
-                  <ol className="mt-4 space-y-2">
+                  <ol className="mt-4 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]">
                     {exercises.map((ex) => {
                       const gripName = gripMap.get(ex.gripId)?.name ?? ex.gripId;
                       const handLabel = HAND_LABELS[ex.hand ?? 'both'];
@@ -618,20 +587,20 @@ export function WorkoutBuilderPanel({
                       return (
                         <li
                           key={ex.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950/70 px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
                         >
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium text-slate-200">
+                            <span className="font-medium text-[var(--ink-chalk)]">
                               {ex.order}. {gripName}
                             </span>
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
                               {PROTOCOL_LABELS[ex.mode]}
                             </span>
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-sky-300">
+                            <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
                               {handLabel}
                             </span>
                           </div>
-                          <span className="text-slate-400">
+                          <span className="font-mono tabular-nums text-[var(--ink-secondary)]">
                             {ex.sets}×{ex.repsPerSet} ({ex.workSeconds}s/{ex.restRepSeconds}s) ·{' '}
                             {targetText}
                           </span>
@@ -641,12 +610,12 @@ export function WorkoutBuilderPanel({
                   </ol>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-well)] px-5 py-3">
                   <button
                     type="button"
                     onClick={() => onStartWorkout?.(template)}
                     disabled={!onStartWorkout}
-                    className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Iniciar Treino
                   </button>
@@ -655,21 +624,21 @@ export function WorkoutBuilderPanel({
                     <button
                       type="button"
                       onClick={() => startEditTemplate(template)}
-                      className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                      className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
                     >
                       Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDuplicate(template)}
-                      className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                      className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
                     >
                       Duplicar
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDelete(template.id)}
-                      className="rounded-md border border-rose-800/70 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-950/50"
+                      className="cursor-pointer rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20"
                     >
                       Excluir
                     </button>

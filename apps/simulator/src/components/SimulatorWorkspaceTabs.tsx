@@ -10,14 +10,13 @@ export type SimulatorTabId = 'mouse-pad' | 'step-controls' | 'auto-profiles' | '
 interface TabDefinition {
   id: SimulatorTabId;
   label: string;
-  issue: string;
 }
 
 const TABS: TabDefinition[] = [
-  { id: 'mouse-pad', label: 'Mouse Pull Pad', issue: 'Issue #6' },
-  { id: 'step-controls', label: 'Step Controls', issue: 'Issue #7' },
-  { id: 'auto-profiles', label: 'Auto Profiles', issue: 'Issue #8' },
-  { id: 'realism', label: 'Noise & Realism', issue: 'Issue #9' },
+  { id: 'mouse-pad', label: 'Mouse Pull Pad' },
+  { id: 'step-controls', label: 'Step Controls' },
+  { id: 'auto-profiles', label: 'Auto Profiles' },
+  { id: 'realism', label: 'Noise & Realism' },
 ];
 
 interface SimulatorWorkspaceTabsProps {
@@ -46,11 +45,10 @@ export function SimulatorWorkspaceTabs({
   onDropBurst,
 }: SimulatorWorkspaceTabsProps) {
   const [activeTab, setActiveTab] = useState<SimulatorTabId>('mouse-pad');
-  const currentTab = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-lg">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <section className="p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Simulator controls">
           {TABS.map((tab) => {
             const isActive = tab.id === activeTab;
@@ -61,10 +59,10 @@ export function SimulatorWorkspaceTabs({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`cursor-pointer rounded border px-3 py-1.5 text-xs font-semibold transition ${
                   isActive
-                    ? 'bg-slate-100 text-slate-950 shadow-sm'
-                    : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-slate-100'
+                    ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
                 }`}
               >
                 {tab.label}
@@ -72,10 +70,6 @@ export function SimulatorWorkspaceTabs({
             );
           })}
         </div>
-
-        <span className="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-[11px] font-mono text-slate-400">
-          {currentTab.issue}
-        </span>
       </div>
 
       <div role="tabpanel" className="mt-4">

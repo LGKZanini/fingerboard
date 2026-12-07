@@ -9,58 +9,53 @@ interface LiveMetricsCardsProps {
 export function LiveMetricsCards({ telemetry, pullsCount, targetKg }: LiveMetricsCardsProps) {
   const reachedTarget = targetKg > 0 && telemetry.currentKg >= targetKg;
 
-  const cards = [
+  const metrics = [
     {
       label: 'Carga Atual',
       value: telemetry.currentKg.toFixed(1),
       unit: 'kg',
-      accent: reachedTarget
-        ? 'border-emerald-700/80 bg-emerald-950/30 text-emerald-300'
-        : 'border-slate-800 bg-slate-900/70 text-sky-300',
+      valueColor: reachedTarget ? 'text-[var(--dsp-emerald)]' : 'text-[var(--signal-cyan)]',
     },
     {
       label: 'Pico da Puxada',
       value: telemetry.activePullPeakKg.toFixed(1),
       unit: 'kg',
-      accent: 'border-slate-800 bg-slate-900/70 text-slate-100',
+      valueColor: 'text-[var(--ink-chalk)]',
     },
     {
       label: 'RFD',
       value: telemetry.currentRfdKgPerSec.toFixed(1),
       unit: 'kg/s',
-      accent: 'border-slate-800 bg-slate-900/70 text-amber-300',
+      valueColor: 'text-[var(--telemetry-amber)]',
     },
     {
       label: 'TUT',
       value: telemetry.activeTutSeconds.toFixed(1),
       unit: 's',
-      accent: telemetry.isPulling
-        ? 'border-sky-700/80 bg-sky-950/30 text-sky-200'
-        : 'border-slate-800 bg-slate-900/70 text-slate-100',
+      valueColor: telemetry.isPulling ? 'text-[var(--signal-cyan)]' : 'text-[var(--ink-chalk)]',
     },
     {
-      label: 'Puxadas Detectadas',
+      label: 'Puxadas',
       value: String(pullsCount),
-      unit: '',
-      accent: 'border-slate-800 bg-slate-900/70 text-emerald-300',
+      unit: 'det',
+      valueColor: 'text-[var(--dsp-emerald)]',
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {cards.map((card) => (
-        <div
-          key={card.label}
-          className={`rounded-xl border p-4 transition-colors ${card.accent}`}
-        >
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            {card.label}
+    <div className="grid grid-cols-2 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+      {metrics.map((metric) => (
+        <div key={metric.label} className="px-4 py-3.5">
+          <p className="text-[11px] font-medium text-[var(--ink-secondary)]">
+            {metric.label}
           </p>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold tabular-nums tracking-tight">
-              {card.value}
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span
+              className={`font-mono text-2xl font-bold tracking-tight tabular-nums ${metric.valueColor}`}
+            >
+              {metric.value}
             </span>
-            {card.unit && <span className="text-xs font-medium text-slate-400">{card.unit}</span>}
+            <span className="font-mono text-xs text-[var(--ink-muted)]">{metric.unit}</span>
           </div>
         </div>
       ))}

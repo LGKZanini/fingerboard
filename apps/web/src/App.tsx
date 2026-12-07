@@ -9,8 +9,14 @@ import {
   templatesRepo,
   type WorkoutTemplate,
 } from './db/index.js';
+import { ProgressWorkspace } from './features/progress/index.js';
+import {
+  MaxPullRunner,
+  RepeatersRunner,
+  TrainingWorkspace,
+} from './features/training/index.js';
 
-type AppTab = 'live' | 'training' | 'backup';
+type AppTab = 'live' | 'training' | 'progress' | 'backup';
 
 interface DbState {
   status: 'loading' | 'ready' | 'error';
@@ -19,8 +25,14 @@ interface DbState {
   errorMessage?: string;
 }
 
+function isRepeatersWorkout(template: WorkoutTemplate): boolean {
+  if (template.exercises.length === 0) return false;
+  return template.exercises[0].mode === 'repeaters';
+}
+
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('live');
+  const [activeWorkout, setActiveWorkout] = useState<WorkoutTemplate | null>(null);
   const [dbState, setDbState] = useState<DbState>({
     status: 'loading',
     grips: [],
@@ -53,52 +65,66 @@ export function App() {
     void loadLocalData();
   }, [loadLocalData]);
 
-  const gripNameById = new Map(dbState.grips.map((grip) => [grip.id, grip.name]));
-
   const tabs: Array<{ id: AppTab; label: string }> = [
     { id: 'live', label: 'Ao Vivo' },
-    { id: 'training', label: 'Pegas & Treinos' },
+    { id: 'training', label: 'Treinos' },
+    { id: 'progress', label: 'Progresso' },
     { id: 'backup', label: 'Backup / Dados' },
   ];
 
+  function handleSelectTab(tabId: AppTab) {
+    setActiveTab(tabId);
+    if (tabId !== 'training') {
+      setActiveWorkout(null);
+    }
+  }
+
+  function handleStartWorkout(template: WorkoutTemplate) {
+    setActiveWorkout(template);
+    setActiveTab('training');
+  }
+
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-chalk)]">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
         <ConnectionHeader />
 
         <nav
           aria-label="Navegação principal"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-3 py-2"
         >
           <div className="flex flex-wrap gap-1.5">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-sky-600 text-white'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    isActive
+                      ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-2 px-2 text-xs font-medium">
+          <div className="flex items-center gap-2 px-1.5 font-mono text-[11px] font-medium tabular-nums">
             <span
               className={`h-2 w-2 rounded-full ${
                 dbState.status === 'ready'
-                  ? 'bg-emerald-400'
+                  ? 'bg-[var(--ble-violet)]'
                   : dbState.status === 'error'
-                    ? 'bg-rose-400'
-                    : 'bg-amber-400 animate-pulse'
+                    ? 'bg-[var(--fault-coral)]'
+                    : 'bg-[var(--telemetry-amber)] animate-pulse'
               }`}
             />
-            <span className="text-slate-300">
-              {dbState.status === 'ready' && 'IndexedDB Ready (fingerboard-db)'}
+            <span className="text-[var(--ink-secondary)]">
+              {dbState.status === 'ready' && 'IndexedDB: fingerboard-db'}
               {dbState.status === 'loading' && 'Initializing IndexedDB…'}
               {dbState.status === 'error' && 'IndexedDB Error'}
             </span>
@@ -108,7 +134,7 @@ export function App() {
         {dbState.status === 'error' && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-800 bg-rose-950/50 p-4 text-sm text-rose-200"
+            className="rounded-lg border border-rose-500/45 bg-rose-500/10 p-4 text-sm text-rose-200"
           >
             {dbState.errorMessage}
           </div>
@@ -116,83 +142,28 @@ export function App() {
 
         {activeTab === 'live' && <LiveSessionView grips={dbState.grips} />}
 
-        {activeTab === 'training' && (
-          <div className="space-y-8">
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-semibold text-slate-100">Grips Catalog</h2>
-                <span className="text-xs text-slate-400">{dbState.grips.length} saved locally</span>
-              </div>
+        {activeTab === 'training' &&
+          (activeWorkout ? (
+            isRepeatersWorkout(activeWorkout) ? (
+              <RepeatersRunner
+                template={activeWorkout}
+                grips={dbState.grips}
+                onExit={() => setActiveWorkout(null)}
+                onSessionSaved={loadLocalData}
+              />
+            ) : (
+              <MaxPullRunner
+                template={activeWorkout}
+                grips={dbState.grips}
+                onExit={() => setActiveWorkout(null)}
+                onSessionSaved={loadLocalData}
+              />
+            )
+          ) : (
+            <TrainingWorkspace onStartWorkout={handleStartWorkout} />
+          ))}
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {dbState.grips.map((grip) => (
-                  <article
-                    key={grip.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-slate-700"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-medium text-slate-100">{grip.name}</h3>
-                        <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-300">
-                          {grip.category}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                        {grip.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-3 border-t border-slate-800/80 pt-3 text-xs text-slate-400">
-                      {grip.edgeMm !== undefined && <span>Edge: {grip.edgeMm} mm</span>}
-                      {grip.defaultTargetKg !== undefined && (
-                        <span>Target: {grip.defaultTargetKg} kg</span>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-semibold text-slate-100">Workout Templates</h2>
-                <span className="text-xs text-slate-400">{dbState.templates.length} templates</span>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {dbState.templates.map((template) => (
-                  <article
-                    key={template.id}
-                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-5"
-                  >
-                    <h3 className="font-medium text-slate-100">{template.name}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      {template.description}
-                    </p>
-
-                    <ul className="mt-4 space-y-2">
-                      {template.exercises.map((exercise) => (
-                        <li
-                          key={exercise.id}
-                          className="flex items-center justify-between rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-xs"
-                        >
-                          <span className="font-medium text-slate-200">
-                            {gripNameById.get(exercise.gripId) ?? exercise.gripId}
-                          </span>
-                          <span className="font-mono text-slate-400">
-                            {exercise.sets}×{exercise.repsPerSet} · {exercise.workSeconds}s
-                            {exercise.restRepSeconds > 0 ? `/${exercise.restRepSeconds}s` : ''}
-                            {exercise.targetKg !== undefined ? ` · ${exercise.targetKg}kg` : ''}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-            </section>
-          </div>
-        )}
+        {activeTab === 'progress' && <ProgressWorkspace onDataChanged={loadLocalData} />}
 
         {activeTab === 'backup' && <BackupPanel onRestored={loadLocalData} />}
       </div>
