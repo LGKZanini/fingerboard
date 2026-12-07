@@ -1,6 +1,8 @@
-.PHONY: help install gateway simulator web dev all test typecheck build
+.PHONY: help install gateway simulator web dev all stop restart test typecheck build
 
 .DEFAULT_GOAL := help
+
+PORTS := 5173 5174 8787
 
 help: ## Show available targets
 	@echo "Fingerboard 3-Service Platform"
@@ -25,6 +27,22 @@ dev: ## Run all 3 services concurrently (web + simulator + gateway)
 	npm run dev:all
 
 all: dev ## Alias for dev
+
+stop: ## Kill any running processes on ports 5173, 5174, and 8787
+	@for port in $(PORTS); do \
+		if command -v lsof >/dev/null 2>&1; then \
+			pids=$$(lsof -ti :$$port 2>/dev/null || true); \
+			if [ -n "$$pids" ]; then \
+				echo "Stopping process(es) on port $$port (PID: $$pids)..."; \
+				kill -9 $$pids 2>/dev/null || true; \
+			fi; \
+		elif command -v fuser >/dev/null 2>&1; then \
+			fuser -k $$port/tcp 2>/dev/null || true; \
+		fi; \
+	done
+	@echo "Ports $(PORTS) are clear."
+
+restart: stop dev ## Stop any running processes on 5173/5174/8787 and start all 3 services
 
 test: ## Run all workspace Vitest suites
 	npm test
