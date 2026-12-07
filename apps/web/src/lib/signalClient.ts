@@ -127,7 +127,7 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
   }
 
   function connect(): void {
-    if (disposed) return;
+    disposed = false;
     if (!WsCtor) {
       emit({
         connectionState: 'disconnected',
