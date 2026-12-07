@@ -9,8 +9,14 @@ import {
   templatesRepo,
   type WorkoutTemplate,
 } from './db/index.js';
+import { ProgressWorkspace } from './features/progress/index.js';
+import {
+  MaxPullRunner,
+  RepeatersRunner,
+  TrainingWorkspace,
+} from './features/training/index.js';
 
-type AppTab = 'live' | 'training' | 'backup';
+type AppTab = 'live' | 'training' | 'progress' | 'backup';
 
 interface DbState {
   status: 'loading' | 'ready' | 'error';
@@ -19,8 +25,14 @@ interface DbState {
   errorMessage?: string;
 }
 
+function isRepeatersWorkout(template: WorkoutTemplate): boolean {
+  if (template.exercises.length === 0) return false;
+  return template.exercises[0].mode === 'repeaters';
+}
+
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('live');
+  const [activeWorkout, setActiveWorkout] = useState<WorkoutTemplate | null>(null);
   const [dbState, setDbState] = useState<DbState>({
     status: 'loading',
     grips: [],
@@ -53,13 +65,24 @@ export function App() {
     void loadLocalData();
   }, [loadLocalData]);
 
-  const gripNameById = new Map(dbState.grips.map((grip) => [grip.id, grip.name]));
-
   const tabs: Array<{ id: AppTab; label: string }> = [
     { id: 'live', label: 'Ao Vivo' },
-    { id: 'training', label: 'Pegas & Treinos' },
+    { id: 'training', label: 'Treinos' },
+    { id: 'progress', label: 'Progresso' },
     { id: 'backup', label: 'Backup / Dados' },
   ];
+
+  function handleSelectTab(tabId: AppTab) {
+    setActiveTab(tabId);
+    if (tabId !== 'training') {
+      setActiveWorkout(null);
+    }
+  }
+
+  function handleStartWorkout(template: WorkoutTemplate) {
+    setActiveWorkout(template);
+    setActiveTab('training');
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
@@ -75,7 +98,7 @@ export function App() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleSelectTab(tab.id)}
                 className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                   activeTab === tab.id
                     ? 'bg-sky-600 text-white'
@@ -116,83 +139,28 @@ export function App() {
 
         {activeTab === 'live' && <LiveSessionView grips={dbState.grips} />}
 
-        {activeTab === 'training' && (
-          <div className="space-y-8">
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-semibold text-slate-100">Grips Catalog</h2>
-                <span className="text-xs text-slate-400">{dbState.grips.length} saved locally</span>
-              </div>
+        {activeTab === 'training' &&
+          (activeWorkout ? (
+            isRepeatersWorkout(activeWorkout) ? (
+              <RepeatersRunner
+                template={activeWorkout}
+                grips={dbState.grips}
+                onExit={() => setActiveWorkout(null)}
+                onSessionSaved={loadLocalData}
+              />
+            ) : (
+              <MaxPullRunner
+                template={activeWorkout}
+                grips={dbState.grips}
+                onExit={() => setActiveWorkout(null)}
+                onSessionSaved={loadLocalData}
+              />
+            )
+          ) : (
+            <TrainingWorkspace onStartWorkout={handleStartWorkout} />
+          ))}
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {dbState.grips.map((grip) => (
-                  <article
-                    key={grip.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-slate-700"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-medium text-slate-100">{grip.name}</h3>
-                        <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-300">
-                          {grip.category}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                        {grip.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-3 border-t border-slate-800/80 pt-3 text-xs text-slate-400">
-                      {grip.edgeMm !== undefined && <span>Edge: {grip.edgeMm} mm</span>}
-                      {grip.defaultTargetKg !== undefined && (
-                        <span>Target: {grip.defaultTargetKg} kg</span>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-semibold text-slate-100">Workout Templates</h2>
-                <span className="text-xs text-slate-400">{dbState.templates.length} templates</span>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {dbState.templates.map((template) => (
-                  <article
-                    key={template.id}
-                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-5"
-                  >
-                    <h3 className="font-medium text-slate-100">{template.name}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      {template.description}
-                    </p>
-
-                    <ul className="mt-4 space-y-2">
-                      {template.exercises.map((exercise) => (
-                        <li
-                          key={exercise.id}
-                          className="flex items-center justify-between rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-xs"
-                        >
-                          <span className="font-medium text-slate-200">
-                            {gripNameById.get(exercise.gripId) ?? exercise.gripId}
-                          </span>
-                          <span className="font-mono text-slate-400">
-                            {exercise.sets}×{exercise.repsPerSet} · {exercise.workSeconds}s
-                            {exercise.restRepSeconds > 0 ? `/${exercise.restRepSeconds}s` : ''}
-                            {exercise.targetKg !== undefined ? ` · ${exercise.targetKg}kg` : ''}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-            </section>
-          </div>
-        )}
+        {activeTab === 'progress' && <ProgressWorkspace onDataChanged={loadLocalData} />}
 
         {activeTab === 'backup' && <BackupPanel onRestored={loadLocalData} />}
       </div>
