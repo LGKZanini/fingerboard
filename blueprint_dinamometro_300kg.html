@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blueprint — Dinamômetro BLE 300 kg (ESP32-C3 + HX711 + LiPo)</title>
+  <title>Blueprint 3D (v3 Real) — Dinamômetro BLE 300 kg</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    .tab-btn { transition: background-color 0.15s, color 0.15s; }
-    canvas#viewport3d { touch-action: none; cursor: grab; }
-    canvas#viewport3d:active { cursor: grabbing; }
+    .tab-btn { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+    #viewport3d-wrap { touch-action: none; cursor: grab; position: relative; }
+    #viewport3d-wrap:active { cursor: grabbing; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-4">
     <!-- Header -->
     <header class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div>
-        <h1 class="text-lg font-bold tracking-tight">Blueprint · Dinamômetro de Escalada BLE (300 kg)</h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg font-bold tracking-tight">Blueprint · Dinamômetro BLE 300 kg (Geometria Real)</h1>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">v3 · Circuito Frente + Bateria Trás</span>
+        </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          Balança laranja 300 kg (OCS-L ~140×80×36 mm) · ESP32-C3 SuperMini · HX711 · LiPo 1800 mAh + TP4056 · Sem impressora 3D
+          Carcaça OCS-L escalonada (86×140 mm) · S-beam 46×134×14 mm · Perfurada 70×30 mm horizontal na frente · LiPo 103450 + TP4056 na caixa traseira 3×AA
         </p>
       </div>
       <div class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-xs gap-1">
@@ -35,20 +38,30 @@
     </header>
 
     <!-- ================================================================ -->
-    <!-- CAMADA 1: MONTAGEM PASSO A PASSO (SEM IMPRESSORA 3D)             -->
+    <!-- CAMADA 1: MONTAGEM PASSO A PASSO (GEOMETRIA REAL DAS FOTOS)      -->
     <!-- ================================================================ -->
     <section id="layer-1" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-xs">
+        <span class="font-medium">Progresso do checklist de montagem</span>
+        <div class="flex items-center gap-3">
+          <div class="w-36 h-2 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--card-border)]">
+            <div id="checklist-bar" class="h-full bg-[var(--primary)] transition-all duration-200" style="width:0%"></div>
+          </div>
+          <span id="checklist-count" class="font-mono tabular-nums text-[var(--muted-foreground)]">0 / 16</span>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs space-y-1">
-          <div class="font-bold text-amber-600 dark:text-amber-400">⚠ Ligação direta sem chave ON/OFF (Deep Sleep)</div>
+        <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-xs space-y-1">
+          <div class="font-bold text-emerald-600 dark:text-emerald-400">✓ Parede metálica + furo original de passagem</div>
           <p class="text-[var(--foreground)] leading-relaxed">
-            Você pode ligar <code class="font-mono">TP4056 OUT+</code> direto no pino <code class="font-mono">5V</code> do ESP32-C3 e desligar via <strong>Deep Sleep</strong> (mantendo <code class="font-mono">SCK=HIGH</code> no <code class="font-mono">GPIO3</code> e acordando no <code class="font-mono">GPIO1</code>). <strong>Regra de ouro:</strong> finalize 100% do código na Etapa 1 (USB-C) <em>antes</em> de soldar a bateria — depois que a LiPo estiver soldada, carregue <strong>somente pelo USB-C do TP4056</strong> e nunca mais plugue USB no ESP32.
+            A carcaça traseira de alumínio já tem uma <strong>parede sólida isolando a caixa 3×AA da célula S-beam</strong> e <strong>2 furos redondos originais</strong>. Os fios <code class="font-mono">OUT+ / OUT-</code> do TP4056 passam exatamente pelo mesmo furo onde já passam os fios vermelho e preto das pilhas — <strong>zero furação</strong> e zero risco de encostar no silicone branco!
           </p>
         </div>
-        <div class="rounded-xl border border-sky-500/40 bg-sky-500/10 p-3.5 text-xs space-y-1">
-          <div class="font-bold text-sky-600 dark:text-sky-400">🔘 Reaproveitando os botões frontais da balança</div>
+        <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs space-y-1">
+          <div class="font-bold text-amber-600 dark:text-amber-400">⚠ Regra de ouro (sem chave ON/OFF · Deep Sleep)</div>
           <p class="text-[var(--foreground)] leading-relaxed">
-            Os botões <code class="font-mono">ON/OFF · TARE · UNIT</code> são uma membrana de borracha que pressiona a placa verde original. Ao remover a placa original, <strong>recorte só a tirinha inferior dos contatos</strong> (soldando 2 fios nela para <code class="font-mono">GPIO1</code> e <code class="font-mono">GND</code>) OU alinhe um <strong>mini tact switch</strong> na perfurada atrás da borracha.
+            Ligue <code class="font-mono">TP4056 OUT+</code> direto no pino <code class="font-mono">5V</code> do ESP32-C3 e desligue via <strong>Deep Sleep</strong> (<code class="font-mono">SCK=HIGH</code> no <code class="font-mono">GPIO3</code>, acordando no botão frontal <code class="font-mono">GPIO1</code>). Grave e teste 100% do firmware via USB-C do ESP32 <em>antes</em> de soldar a LiPo — depois disso, recarregue <strong>somente pelo USB-C do TP4056</strong> na tampa traseira.
           </p>
         </div>
       </div>
@@ -56,53 +69,53 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">Etapa 0 · Desmontagem &amp; Reconhecimento</h2>
+            <h2 class="text-sm font-bold">Etapa 0 · Preparação da Carcaça Real</h2>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">Antes de soldar</span>
           </div>
           <ul class="space-y-2 text-xs">
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Abrir a carcaça laranja (parafusos Phillips) e fotografar tudo por dentro antes de soltar fios.</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Conferir com régua a folga real atrás da frente plástica (~10–12 mm livres) e no compartimento 3× AA (~51×44×15 mm).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Soltar placa verde + LCD original e medir resistência dos <strong>4 fios da célula</strong> com multímetro (confirmar pares <code class="font-mono">E+/E-</code> e <code class="font-mono">A+/A-</code>).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Preparar o botão frontal reaproveitado (tirinha da placa original ou mini tact switch).</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span><strong>NÃO solte</strong> os 2 parafusos Phillips com arruelas vermelhas da célula S-beam nem toque no silicone branco central.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Remover o suporte plástico preto de 3× AA de trás e soltar a placa verde original + LCD da metade laranja frontal.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Medir resistência dos <strong>4 fios da célula S-beam</strong> (Verm, Preto, Verde, Branco) com multímetro para confirmar pares <code class="font-mono">E+/E-</code> e <code class="font-mono">A+/A-</code>.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Preparar o botão frontal reaproveitado (tirinha inferior dos contatos da placa original ou mini tact switch atrás da borracha <code class="font-mono">TARE</code>).</span></li>
           </ul>
         </div>
 
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">Etapa 1 · Bancada via USB-C (Sem Bateria)</h2>
+            <h2 class="text-sm font-bold">Etapa 1 · Circuito Frontal na Perfurada 70×30 mm</h2>
             <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Valida App + BLE</span>
           </div>
           <ul class="space-y-2 text-xs">
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Soldar <strong>ESP32-C3 SuperMini</strong> + <strong>HX711</strong> rentes (sem soquete alto!) na placa perfurada <code class="font-mono">3×7 cm</code>, usando só a fileira direita (<code class="font-mono">3V3, GND, GPIO4→DT, GPIO3→SCK</code>).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Soldar os 4 fios da célula no HX711 (<code class="font-mono">E+, E-, A-, A+</code>) e os 2 fios do botão (<code class="font-mono">GPIO1 ↔ GND</code>).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Gravar <code class="font-mono">src/main.cpp</code> via USB-C no Mac, calibrar com peso de <strong>10 kg</strong> (<code class="font-mono">c10</code> no Serial).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Testar BLE no <strong>Frez / Tindeq</strong> e validar o seu App antes de soldar a bateria!</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Soldar <strong>ESP32-C3 SuperMini (C03–I10, fileira 5V..G0 em CIMA na Linha C!)</strong> + <strong>XFW-HX711 (D13–I21)</strong> rentes na placa perfurada (exatamente na posição da foto / Aba 2).</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Fazer as 4 trilhas planares por baixo (<code class="font-mono">GND, 3V3, DT, SCK</code>) e soldar os 2 fios do botão frontal (<code class="font-mono">GPIO1 ↔ GND</code>).</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Soldar os 4 fios da célula S-beam direto nos pads <code class="font-mono">E+, E-, A-, A+</code> na borda direita do HX711.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Gravar <code class="font-mono">src/main.cpp</code> via USB-C no Mac, calibrar com <strong>10 kg</strong> (<code class="font-mono">c10</code>) e testar BLE no App antes da bateria!</span></li>
           </ul>
         </div>
 
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">Etapa 2 · Bateria LiPo + TP4056</h2>
+            <h2 class="text-sm font-bold">Etapa 2 · Bateria LiPo + TP4056 na Caixa Traseira</h2>
             <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">Checar curto!</span>
           </div>
           <ul class="space-y-2 text-xs">
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Isolar o <strong>3º fio (amarelo/branco NTC)</strong> da LiPo com termo-retrátil ou fita isolante.</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Soldar LiPo <code class="font-mono">Vermelho → B+</code> e <code class="font-mono">Preto → B-</code> no <strong>TP4056 USB-C (c/ proteção)</strong> e testar carga.</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Testar continuidade com multímetro entre <code class="font-mono">5V</code> e <code class="font-mono">GND</code> na perfurada (zero curto!).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Desconectar USB do Mac e soldar <code class="font-mono">OUT+ → 5V</code> e <code class="font-mono">OUT- → GND</code>. Testar Deep Sleep + wake no <code class="font-mono">GPIO1</code>.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Isolar o <strong>3º fio (amarelo NTC)</strong> da LiPo 103450 com termo-retrátil ou fita isolante dobrado sobre o PCM.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Soldar LiPo <code class="font-mono">Vermelho → B+</code> e <code class="font-mono">Preto → B-</code> na borda curta do <strong>TP4056 USB-C (c/ proteção)</strong> e testar recarga.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Passar 2 fios (<code class="font-mono">OUT+</code> verm. e <code class="font-mono">OUT-</code> preto) pelo <strong>furo redondo original de fábrica</strong> da parede traseira até a frente.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Checar continuidade entre <code class="font-mono">5V↔GND</code> na perfurada (zero curto!), desconectar USB do Mac e soldar <code class="font-mono">OUT+→5V</code> e <code class="font-mono">OUT-→GND</code>.</span></li>
           </ul>
         </div>
 
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">Etapa 3 · Acomodação Final (Sem 3D)</h2>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400">Folgas verificadas</span>
+            <h2 class="text-sm font-bold">Etapa 3 · Fechamento Final (Frente + Trás)</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400">Zero furação</span>
           </div>
           <ul class="space-y-2 text-xs">
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Isolar as soldas da perfurada com <strong>fita isolante + EVA 2 mm</strong> e fixar atrás da <strong>frente plástica</strong> (deslocada ao lado da barra de aço ou no plano da placa antiga, antena BLE p/ o plástico).</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Passar os fios contornando o topo da barra de aço — <strong>NUNCA</strong> encostar no silicone branco central.</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Colar a <strong>LiPo (50×34×10 mm)</strong> no compartimento traseiro 3× AA <strong>somente com dupla face 3M</strong>.</span></li>
-            <li class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 accent-[var(--primary)]" /><span>Fixar o <strong>TP4056 (26×17×4 mm)</strong> logo abaixo ou sobre a LiPo (folga total 14 mm vs 15 mm do compartimento) com USB-C acessível pela tampinha traseira.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Colar <strong>EVA 1,5 mm</strong> no verso soldado da perfurada e fixá-la na <strong>metade frontal laranja</strong> (atrás da janela do LCD, antena BLE p/ o plástico).</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Colar a <strong>LiPo 103450 (50×34×10 mm) na horizontal</strong> no fundo da caixa traseira 3×AA (56×48×17 mm) com <strong>dupla face 3M</strong>.</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Colar <strong>EVA 1 mm</strong> sobre a LiPo e fixar o <strong>TP4056 (26×17×4 mm)</strong> com o USB-C virado para o lado aberto da tampa traseira (10+1+4 = 15 mm ≤ 17 mm!).</span></li>
+            <li class="flex items-start gap-2"><input type="checkbox" class="step-chk mt-0.5 accent-[var(--primary)]" /><span>Fechar os 4 parafusos da carcaça frontal e parafusar a tampinha traseira de pilhas. Testar Deep Sleep + wake no <code class="font-mono">GPIO1</code>.</span></li>
           </ul>
         </div>
       </div>
@@ -115,43 +128,42 @@
       <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-bold">Esquema Elétrico Completo (100% na fileira direita do ESP32-C3 SuperMini)</h2>
-          <span class="text-xs text-[var(--muted-foreground)]">GPIO1 = Wake + Tara · GPIO3 = SCK (RTC hold) · Ligação direta TP4056 → 5V</span>
+          <span class="text-xs text-[var(--muted-foreground)]">GPIO1 = Wake + Tara · GPIO3 = SCK (RTC hold) · OUT+/OUT- passam pelo furo de fábrica</span>
         </div>
         <div class="w-full overflow-x-auto">
-          <svg viewBox="0 0 820 265" class="w-full min-w-[680px] h-auto select-none" role="img" aria-label="Esquema elétrico completo">
-            <path d="M 150 56 H 235" stroke="#ef4444" stroke-width="2.5" />
-            <path d="M 150 80 H 235" stroke="#64748b" stroke-width="2.5" />
+          <svg viewBox="0 0 820 270" class="w-full min-w-[680px] h-auto select-none" role="img" aria-label="Esquema elétrico completo">
+            <path d="M 150 56 H 235" stroke="#64748b" stroke-width="2.5" />
+            <path d="M 150 80 H 235" stroke="#ef4444" stroke-width="2.5" />
             <path d="M 150 104 H 235" stroke="#22c55e" stroke-width="2.5" />
-            <path d="M 150 128 H 235" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 3" />
-            <text x="192" y="51" text-anchor="middle" font-size="12" fill="#ef4444" font-weight="600">Verm</text>
-            <text x="192" y="75" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">Preto</text>
-            <text x="192" y="99" text-anchor="middle" font-size="12" fill="#22c55e" font-weight="600">Verde</text>
-            <text x="192" y="123" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">Branco</text>
+            <path d="M 150 128 H 235" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="5 3" />
+            <text x="192" y="50" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">Preto</text>
+            <text x="192" y="74" text-anchor="middle" font-size="12" fill="#ef4444" font-weight="600">Verm</text>
+            <text x="192" y="98" text-anchor="middle" font-size="12" fill="#22c55e" font-weight="600">Verde</text>
+            <text x="192" y="122" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">Branco</text>
 
             <path d="M 365 56 H 460" stroke="#f97316" stroke-width="2.5" />
             <path d="M 365 80 H 460" stroke="#64748b" stroke-width="2.5" />
             <path d="M 365 104 H 460" stroke="#3b82f6" stroke-width="2.5" />
             <path d="M 365 128 H 460" stroke="#a855f7" stroke-width="2.5" />
-            <text x="412" y="51" text-anchor="middle" font-size="12" fill="#f97316" font-weight="600">3V3</text>
-            <text x="412" y="75" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">GND</text>
-            <text x="412" y="99" text-anchor="middle" font-size="12" fill="#3b82f6" font-weight="600">DT</text>
-            <text x="412" y="123" text-anchor="middle" font-size="12" fill="#a855f7" font-weight="600">SCK</text>
+            <text x="412" y="50" text-anchor="middle" font-size="12" fill="#f97316" font-weight="600">3V3</text>
+            <text x="412" y="74" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">GND</text>
+            <text x="412" y="98" text-anchor="middle" font-size="12" fill="#3b82f6" font-weight="600">DT</text>
+            <text x="412" y="122" text-anchor="middle" font-size="12" fill="#a855f7" font-weight="600">SCK</text>
 
             <path d="M 630 74 H 680" stroke="#06b6d4" stroke-width="2.5" />
             <path d="M 630 104 H 680" stroke="#64748b" stroke-width="2.5" />
 
             <path d="M 150 202 H 235" stroke="#ef4444" stroke-width="2.6" />
             <path d="M 150 226 H 235" stroke="#64748b" stroke-width="2.6" />
-            <path d="M 150 248 H 184" stroke="#eab308" stroke-width="2.2" stroke-dasharray="3 3" />
-            <text x="188" y="252" font-size="12" fill="#eab308" font-weight="600">× isolar</text>
+            <path d="M 150 248 H 180" stroke="#eab308" stroke-width="2.2" stroke-dasharray="3 3" />
+            <text x="184" y="252" font-size="12" fill="#eab308" font-weight="600">× isolar</text>
 
-            <!-- Direct OUT+ -> ESP32 5V & OUT- -> ESP32 GND -->
-            <path d="M 365 202 H 505 V 164" fill="none" stroke="#ef4444" stroke-width="2.6" />
-            <text x="435" y="196" text-anchor="middle" font-size="12" fill="#ef4444" font-weight="600">Direto (só na Fase 2)</text>
-            <path d="M 365 232 H 575 V 164" fill="none" stroke="#64748b" stroke-width="2.6" />
+            <path d="M 385 218 H 505 V 164" fill="none" stroke="#ef4444" stroke-width="2.6" />
+            <text x="445" y="195" text-anchor="middle" font-size="12" fill="#ef4444" font-weight="600">Pelo furo original (Fase 2)</text>
+            <path d="M 385 238 H 575 V 164" fill="none" stroke="#64748b" stroke-width="2.6" />
 
             <rect x="14" y="20" width="136" height="126" rx="10" fill="var(--background)" stroke="#f97316" stroke-width="1.8" />
-            <text x="82" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">Célula 300 kg</text>
+            <text x="82" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">S-Beam 300 kg</text>
             <text x="140" y="60" text-anchor="end" font-size="12" fill="#ef4444" font-family="monospace">E+</text>
             <text x="140" y="84" text-anchor="end" font-size="12" fill="var(--muted-foreground)" font-family="monospace">E-</text>
             <text x="140" y="108" text-anchor="end" font-size="12" fill="#22c55e" font-family="monospace">A+</text>
@@ -184,57 +196,62 @@
             <text x="743" y="92" text-anchor="middle" font-size="12" fill="var(--foreground)">Wake / Tara</text>
             <text x="743" y="112" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">RTC PULLUP</text>
 
-            <rect x="14" y="172" width="136" height="88" rx="10" fill="var(--background)" stroke="#eab308" stroke-width="1.8" />
-            <text x="82" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">LiPo 1800 mAh</text>
+            <rect x="14" y="172" width="136" height="90" rx="10" fill="var(--background)" stroke="#eab308" stroke-width="1.8" />
+            <text x="82" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">LiPo 103450</text>
             <text x="140" y="206" text-anchor="end" font-size="12" fill="#ef4444" font-family="monospace">+ Verm</text>
             <text x="140" y="230" text-anchor="end" font-size="12" fill="var(--muted-foreground)" font-family="monospace">- Preto</text>
             <text x="140" y="252" text-anchor="end" font-size="12" fill="#eab308" font-family="monospace">3º NTC</text>
 
-            <rect x="235" y="172" width="130" height="82" rx="10" fill="var(--background)" stroke="#3b82f6" stroke-width="1.8" />
-            <text x="300" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3b82f6">TP4056 USB-C</text>
-            <text x="245" y="207" font-size="12" fill="#ef4444" font-family="monospace">B+</text>
-            <text x="245" y="235" font-size="12" fill="var(--muted-foreground)" font-family="monospace">B-</text>
-            <text x="355" y="207" text-anchor="end" font-size="12" fill="#ef4444" font-family="monospace">OUT+</text>
-            <text x="355" y="235" text-anchor="end" font-size="12" fill="var(--muted-foreground)" font-family="monospace">OUT-</text>
+            <rect x="235" y="172" width="150" height="90" rx="10" fill="var(--background)" stroke="#3b82f6" stroke-width="1.8" />
+            <text x="310" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3b82f6">TP4056 USB-C</text>
+            <text x="310" y="206" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">c/ proteção (DW01A)</text>
+            <text x="245" y="222" font-size="11.5" fill="#ef4444" font-family="monospace">B+</text>
+            <text x="245" y="242" font-size="11.5" fill="var(--muted-foreground)" font-family="monospace">B-</text>
+            <text x="375" y="222" text-anchor="end" font-size="11.5" fill="#ef4444" font-family="monospace">OUT+</text>
+            <text x="375" y="242" text-anchor="end" font-size="11.5" fill="var(--muted-foreground)" font-family="monospace">OUT-</text>
+            <text x="310" y="256" text-anchor="middle" font-size="10" fill="#60a5fa" font-family="monospace">Placa: OUT- | B- | B+ | OUT+</text>
           </svg>
         </div>
       </div>
 
-      <!-- Hole-by-hole 3x7 cm Perfboard Layout Card -->
+      <!-- Hole-by-hole Perfboard Layout Card MATCHED 1:1 TO REAL 5x7 CM PHENOLIC PHOTO (01-24 / A-K) -->
       <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold">Gabarito Furo-a-Furo · Placa Perfurada 3×7 cm (10 × 24 furos · 2,54 mm)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Trilhas 100% planares (nenhum fio cruza outro por baixo!) — solde os módulos rentes para economizar altura.</p>
+            <h3 class="text-sm font-bold">Gabarito Furo-a-Furo Real · Sua Fenolite 5×7 cm (Cols 01–24 · Linhas A–K)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Calibrado 1:1 com a sua foto: <strong>ESP32 em C03–I10</strong> (fileira ativa <code>5V..G1</code> em CIMA na <strong>Linha C</strong>!) e <strong>XFW-HX711 em D13–I21</strong>. Após testar, corte/quebre as linhas vazias abaixo de <code>K</code>.
+            </p>
           </div>
           <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
             <button id="pb-top-btn" type="button" class="px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Cima (componentes)</button>
-            <button id="pb-bot-btn" type="button" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Baixo (trilhas de solda)</button>
+            <button id="pb-bot-btn" type="button" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Baixo (solda · virar p/ baixo)</button>
           </div>
         </div>
         <div class="w-full overflow-x-auto">
-          <svg id="perfboard-svg" viewBox="0 0 820 260" class="w-full min-w-[680px] h-auto select-none" role="img" aria-label="Mapa furo-a-furo da placa perfurada 3x7 cm"></svg>
+          <svg id="perfboard-svg" viewBox="0 0 920 330" class="w-full min-w-[780px] h-auto select-none" role="img" aria-label="Mapa furo-a-furo exato da placa fenolite 5x7 cm com ESP32-C3 e XFW-HX711"></svg>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
-          <h3 class="text-sm font-bold">Tabela Pino-a-Pino (ESP32-C3 SuperMini)</h3>
+          <h3 class="text-sm font-bold">Tabela Pino-a-Pino Real (Coordenadas da Sua Placa)</h3>
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <th class="py-1.5 pr-2">Origem</th>
                 <th class="py-1.5 pr-2">Destino</th>
-                <th class="py-1.5">Função / Posição</th>
+                <th class="py-1.5">Furo Exato &amp; Trilha</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--card-border)] font-mono">
-              <tr><td class="py-1.5 pr-2">TP4056 OUT+</td><td class="py-1.5 pr-2 text-red-500">ESP32 5V</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">Fileira dir. pino 1 (nunca 3V3!)</td></tr>
-              <tr><td class="py-1.5 pr-2">Terra comum</td><td class="py-1.5 pr-2">ESP32 GND</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">Fileira dir. pino 2 (OUT- + HX + Botão)</td></tr>
-              <tr><td class="py-1.5 pr-2">HX711 VCC</td><td class="py-1.5 pr-2 text-orange-500">ESP32 3V3</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">Fileira dir. pino 3 (lógica 3,3V)</td></tr>
-              <tr><td class="py-1.5 pr-2">HX711 DT</td><td class="py-1.5 pr-2 text-blue-500">ESP32 GPIO4</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">Fileira dir. pino 4 (dados 24-bit)</td></tr>
-              <tr><td class="py-1.5 pr-2">HX711 SCK</td><td class="py-1.5 pr-2 text-purple-500">ESP32 GPIO3</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">Fileira dir. pino 5 (RTC hold sleep)</td></tr>
-              <tr><td class="py-1.5 pr-2">Botão Balança</td><td class="py-1.5 pr-2 text-cyan-500">ESP32 GPIO1</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">Fileira dir. pino 7 (RTC wake + Tara)</td></tr>
+              <tr><td class="py-1.5 pr-2">TP4056 OUT+</td><td class="py-1.5 pr-2 text-red-500">ESP32 5V</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>C03</strong> (soldar só na Fase 2!)</td></tr>
+              <tr><td class="py-1.5 pr-2">GND comum</td><td class="py-1.5 pr-2">HX711 GND</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>C04 → H04 → H13</strong> (+ OUT- + Botão)</td></tr>
+              <tr><td class="py-1.5 pr-2">ESP32 3.3V</td><td class="py-1.5 pr-2 text-orange-500">HX711 VCC</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>C05 → B05 → B12 → E12 → E13</strong></td></tr>
+              <tr><td class="py-1.5 pr-2">ESP32 GPIO4</td><td class="py-1.5 pr-2 text-blue-500">HX711 DT</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>C06 → G06 → G13</strong> (dados 24-bit)</td></tr>
+              <tr><td class="py-1.5 pr-2">ESP32 GPIO3</td><td class="py-1.5 pr-2 text-purple-500">HX711 SCK</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>C07 → F07 → F13</strong> (RTC hold sleep)</td></tr>
+              <tr><td class="py-1.5 pr-2">Botão Balança</td><td class="py-1.5 pr-2 text-cyan-500">ESP32 GPIO1</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>C09 ↔ C04</strong> (RTC wake + Tara)</td></tr>
+              <tr><td class="py-1.5 pr-2">Célula S-Beam</td><td class="py-1.5 pr-2 text-emerald-500">XFW-HX711</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]"><strong>F21</strong> A+ (Vd) · <strong>G21</strong> A- (Br) · <strong>H21</strong> E- (Vm) · <strong>I21</strong> E+ (Pt) — <em>991 Ω confirmado</em></td></tr>
             </tbody>
           </table>
         </div>
@@ -242,222 +259,261 @@
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2 text-xs">
           <h3 class="text-sm font-bold">Testes Obrigatórios com Multímetro</h3>
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <div class="font-semibold">1. Pares da célula (Escala Ω / 2kΩ)</div>
+            <div class="font-semibold">1. Pares da célula S-beam (Escala Ω / 2kΩ)</div>
             <p class="text-[var(--muted-foreground)] mt-0.5">Dois pares de ~1.000 Ω são <code class="font-mono">E+/E-</code> e <code class="font-mono">A+/A-</code>; pares cruzados marcam ~750 Ω.</p>
           </div>
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <div class="font-semibold">2. Anti-curto antes da LiPo (Bipe / Continuidade)</div>
+            <div class="font-semibold">2. Anti-curto antes da LiPo (Continuidade)</div>
             <p class="text-[var(--muted-foreground)] mt-0.5">Entre <code class="font-mono">5V↔GND</code> e <code class="font-mono">3V3↔GND</code> na perfurada <strong>não pode apitar contínuo</strong>.</p>
           </div>
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <div class="font-semibold">3. LiPo (Escala V DC 20V)</div>
-            <p class="text-[var(--muted-foreground)] mt-0.5">Entre 3,6 V e 4,2 V nos fios Vermelho (+) e Preto (-).</p>
+            <div class="font-semibold">3. Isolação do verso da perfurada</div>
+            <p class="text-[var(--muted-foreground)] mt-0.5">Garantir EVA 1,5 mm sobre todas as soldas traseiras para nunca encostar na barra de aço S-beam.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- CAMADA 3: MODELO 3D REALISTA + VISTAS TÉCNICAS COTADAS (MM)      -->
+    <!-- CAMADA 3: MODELO 3D WEBGL REAL + VISTAS TÉCNICAS COTADAS (MM)    -->
     <!-- ================================================================ -->
     <section id="layer-3" class="space-y-3">
-      <!-- Sub-view switch + 3D controls -->
       <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
           <button id="sub-3d" type="button" class="px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">
-            Modelo 3D Realista
+            Modelo 3D Real (WebGL)
           </button>
           <button id="sub-cad" type="button" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            Cotas 1:1 (mm) &amp; Verificação de Folgas
+            Cotas Técnicas (mm) &amp; Folgas
           </button>
         </div>
 
-        <div id="controls-3d" class="flex flex-wrap items-center gap-3">
+        <div id="controls-3d" class="flex flex-wrap items-center gap-2.5">
           <label class="flex items-center gap-2 font-medium">
-            Vista explodida
-            <input id="explode-slider" type="range" min="0" max="100" value="55" class="w-28 accent-[var(--primary)]" />
-            <span id="explode-val" class="font-mono tabular-nums w-9">55%</span>
+            Explodir
+            <input id="explode-slider" type="range" min="0" max="100" value="65" class="w-24 sm:w-28 accent-[var(--primary)]" />
+            <span id="explode-val" class="font-mono tabular-nums w-9">65%</span>
+          </label>
+
+          <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] p-0.5" title="Modo de visualização da carcaça laranja">
+            <button data-shell="solid" type="button" class="shell-btn px-2 py-0.5 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Sólida</button>
+            <button data-shell="xray" type="button" class="shell-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">X-Ray</button>
+            <button data-shell="off" type="button" class="shell-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Oculta</button>
+          </div>
+
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="wires-toggle" type="checkbox" checked class="accent-[var(--primary)]" />
+            Fios
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer select-none">
-            <input id="shell-toggle" type="checkbox" checked class="accent-[var(--primary)]" />
-            Carcaça
+            <input id="hooks-toggle" type="checkbox" class="accent-[var(--primary)]" />
+            Ganchos
           </label>
+
           <div class="inline-flex flex-wrap gap-1">
             <button data-preset="iso" type="button" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Iso</button>
             <button data-preset="front" type="button" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Frente</button>
             <button data-preset="side" type="button" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Lado</button>
-            <button data-preset="back" type="button" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Fundo</button>
+            <button data-preset="back" type="button" class="preset-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Trás (Bat.)</button>
           </div>
         </div>
       </div>
 
-      <!-- SUB-VIEW A: DETAILED 3D RENDERER -->
+      <!-- SUB-VIEW A: HARDWARE-ACCELERATED WEBGL 3D MESH RENDERER -->
       <div id="panel-3d" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div class="lg:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5">
-          <canvas id="viewport3d" class="w-full h-[450px] rounded-lg block"></canvas>
+          <div id="viewport3d-wrap" class="w-full h-[490px] rounded-lg overflow-hidden bg-[var(--background)]">
+            <canvas id="viewport3d-gl" class="w-full h-full block"></canvas>
+            <canvas id="viewport3d-hud" class="absolute inset-0 w-full h-full pointer-events-none block"></canvas>
+          </div>
           <div class="text-xs text-[var(--muted-foreground)] px-1 pt-2 flex flex-wrap items-center justify-between gap-2">
-            <span>Arraste p/ girar 360° · Scroll p/ zoom · Escala real em milímetros (mm)</span>
-            <span id="angle-readout" class="font-mono tabular-nums">Yaw -34° · Pitch 16° · Zoom 1.0×</span>
+            <span>Arraste p/ girar 360° · Scroll p/ zoom · Clique em qualquer peça no 3D · Use <strong>Sólida</strong> p/ comparar com as fotos</span>
+            <span id="angle-readout" class="font-mono tabular-nums">Yaw -34° · Pitch 14° · Zoom 1.0×</span>
           </div>
         </div>
 
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2.5 flex flex-col justify-between">
           <div class="space-y-1.5">
-            <h2 class="text-sm font-bold">Componentes em Escala Real</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Clique para destacar e checar a folga:</p>
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">Componentes (Frente → Trás)</h2>
+              <span id="renderer-badge" class="text-xs font-mono text-[var(--muted-foreground)]">WebGL Z-Buf</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Ordem física real da montagem:</p>
             <div id="part-list" class="space-y-1 pt-1"></div>
           </div>
           <div id="part-detail" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs leading-relaxed space-y-1">
-            <div id="pd-title" class="font-bold text-[var(--primary)]">Célula de Carga (Aço)</div>
-            <div id="pd-dims" class="font-mono text-[var(--muted-foreground)]">24 × 118 × 14 mm · Eixo central</div>
-            <p id="pd-desc" class="text-[var(--foreground)]">Barra usinada com recorte binocular interno e silicone branco no meio. Os pinos da manilha e do gancho entram direto nos furos do aço.</p>
-            <div id="pd-fit" class="pt-1 font-semibold text-emerald-600 dark:text-emerald-400">✓ Folga verificada</div>
+            <div id="pd-title" class="font-bold text-[var(--primary)]"></div>
+            <div id="pd-dims" class="font-mono text-[var(--muted-foreground)]"></div>
+            <p id="pd-desc" class="text-[var(--foreground)]"></p>
+            <div id="pd-fit" class="pt-1 font-semibold text-emerald-600 dark:text-emerald-400"></div>
           </div>
         </div>
       </div>
 
-      <!-- SUB-VIEW B: TRUE-TO-SCALE ORTHOGRAPHIC ENGINEERING BLUEPRINT (MM) -->
+      <!-- SUB-VIEW B: ORTHOGRAPHIC ENGINEERING BLUEPRINT MATCHED TO REAL PHOTOS -->
       <div id="panel-cad" class="hidden space-y-3">
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold">Planta Técnica Cotada em Milímetros (Escala Proporcional Real · 1 mm = 2 px)</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Conferência matemática das 3 dimensões (largura 80 mm × altura 140 mm × espessura 36 mm) com atenção especial aos pontos justos.</p>
-            </div>
+          <div>
+            <h2 class="text-sm font-bold">Planta Técnica Real Cotada (Baseada nas Fotos da Carcaça OCS-L 300 kg)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              <strong>Frente:</strong> Circuito horizontal 70×30 mm na aba central · <strong>Meio:</strong> S-beam 46×134×14 mm + parede alumínio c/ 2 furos · <strong>Trás:</strong> Caixa 3×AA (56×48×17 mm) c/ LiPo + TP4056.
+            </p>
           </div>
 
           <div class="w-full overflow-x-auto">
-            <svg viewBox="0 0 860 365" class="w-full min-w-[740px] h-auto select-none" role="img" aria-label="Vistas técnicas cotadas em milímetros: Frontal, Corte Lateral e Compartimento Traseiro">
-              <!-- ==================== 1. VISTA FRONTAL INTERNA (80 x 140 mm @ 1.8px/mm) ==================== -->
-              <g transform="translate(36, 36)">
-                <text x="72" y="-14" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">1. Vista Frontal (80×140 mm)</text>
-                <!-- Top shackle -->
-                <path d="M 52 0 V -10 A 20 14 0 0 1 92 -10 V 0" fill="none" stroke="#94a3b8" stroke-width="5" />
-                <!-- Outer housing (80x140 * 1.8 = 144x252) -->
-                <rect x="0" y="0" width="144" height="252" rx="18" fill="#f97316" fill-opacity="0.14" stroke="#f97316" stroke-width="2.2" />
-                <!-- Inner wall (74x134 = 133.2x241.2) -->
-                <rect x="5.4" y="5.4" width="133.2" height="241.2" rx="13" fill="var(--background)" stroke="#f97316" stroke-width="1" stroke-dasharray="4 3" />
+            <svg viewBox="0 0 940 400" class="w-full min-w-[800px] h-auto select-none" role="img" aria-label="Vistas técnicas reais: Frontal escalonada, Corte Lateral com caixa 3xAA saliente e Conferência da Caixa Traseira">
+              <!-- ==================== 1. VISTA FRONTAL REAL (86 x 140 mm @ 1.8px/mm) ==================== -->
+              <g transform="translate(46, 60)">
+                <text x="77" y="-36" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">1. Frente · Circuito (86×140 mm)</text>
+                <text x="77" y="-20" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Escala 1,8 px/mm</text>
 
-                <!-- Central steel load cell (24 x 118 mm = 43.2 x 212.4) centered X=72 -->
-                <rect x="50.4" y="19.8" width="43.2" height="212.4" rx="4" fill="#64748b" fill-opacity="0.32" stroke="#64748b" stroke-width="1.6" />
-                <!-- Top & bottom bolt holes -->
-                <circle cx="72" cy="36" r="7" fill="var(--background)" stroke="#475569" stroke-width="1.6" />
-                <circle cx="72" cy="216" r="7" fill="var(--background)" stroke="#475569" stroke-width="1.6" />
-                <!-- Binocular cutout + white silicone center -->
-                <rect x="57" y="102" width="30" height="48" rx="6" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="3 2" />
-                <text x="72" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">24mm</text>
+                <!-- Stepped octagonal real silhouette (86x140 * 1.8 => 154.8 x 252, centered X=77.4) -->
+                <path d="M 31 0 H 124 L 134 62 L 154 70 V 182 L 134 190 L 124 252 H 31 L 21 190 L 1 182 V 70 L 21 62 Z"
+                      fill="#f97316" fill-opacity="0.14" stroke="#f97316" stroke-width="2.2" stroke-linejoin="round" />
 
-                <!-- Perfboard 30 x 70 mm (54 x 126 px) positioned on front plane shifted right (X=+18..+72 inside) -->
-                <rect x="78" y="34" width="54" height="126" rx="4" fill="#16a34a" fill-opacity="0.24" stroke="#16a34a" stroke-width="1.8" />
-                <!-- HX711 (20x34 = 36x61.2) -->
-                <rect x="87" y="42" width="36" height="61" rx="3" fill="#22c55e" fill-opacity="0.45" stroke="#22c55e" stroke-width="1.4" />
-                <text x="105" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">HX</text>
-                <!-- ESP32-C3 (18x22.5 = 32.4x40.5) -->
-                <rect x="89" y="110" width="32.4" height="40.5" rx="3" fill="#a855f7" fill-opacity="0.45" stroke="#a855f7" stroke-width="1.4" />
-                <text x="105" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">ESP</text>
+                <!-- Real 46x134 mm S-beam load cell (82.8 x 241 px, centered X=77.4) -->
+                <rect x="36" y="5" width="82.8" height="241" rx="4" fill="#64748b" fill-opacity="0.28" stroke="#94a3b8" stroke-width="1.5" />
+                <!-- Upper-right horizontal slot & Lower-left horizontal slot -->
+                <rect x="72" y="88" width="47" height="12" rx="4" fill="var(--background)" stroke="#64748b" stroke-width="1.2" />
+                <rect x="36" y="152" width="47" height="12" rx="4" fill="var(--background)" stroke="#64748b" stroke-width="1.2" />
+                <!-- Top & bottom large bores -->
+                <circle cx="77.4" cy="32" r="13" fill="var(--background)" stroke="#64748b" stroke-width="2" />
+                <circle cx="77.4" cy="220" r="13" fill="var(--background)" stroke="#64748b" stroke-width="2" />
+                <!-- 2 red-washer Phillips screws at bottom -->
+                <circle cx="57" cy="189" r="7" fill="#dc2626" fill-opacity="0.75" />
+                <circle cx="57" cy="189" r="3" fill="#e2e8f0" />
+                <circle cx="98" cy="189" r="7" fill="#dc2626" fill-opacity="0.75" />
+                <circle cx="98" cy="189" r="3" fill="#e2e8f0" />
 
-                <!-- Reused front button strip at bottom -->
-                <rect x="24" y="198" width="96" height="24" rx="5" fill="#06b6d4" fill-opacity="0.2" stroke="#06b6d4" stroke-width="1.4" />
-                <circle cx="44" cy="210" r="5" fill="#06b6d4" />
-                <circle cx="72" cy="210" r="5" fill="#06b6d4" />
-                <circle cx="100" cy="210" r="5" fill="#06b6d4" />
+                <!-- 2 Factory round pass-through holes in orange wall -->
+                <circle cx="26" cy="148" r="5" fill="#0f172a" stroke="#ef4444" stroke-width="1.6" />
+                <circle cx="129" cy="148" r="5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2" />
 
-                <!-- Dimension lines -->
-                <line x1="0" y1="268" x2="144" y2="268" stroke="var(--muted-foreground)" stroke-width="1.2" />
-                <text x="72" y="284" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)">80 mm (74 int.)</text>
+                <!-- White silicone center blob (behind perfboard) -->
+                <rect x="52" y="110" width="60" height="32" rx="8" fill="#f8fafc" fill-opacity="0.22" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="3 2" />
+
+                <!-- HORIZONTAL Perfboard 70x30 mm (126 x 54 px) centered in wide central belly! -->
+                <rect x="14.4" y="68" width="126" height="54" rx="4" fill="#16a34a" fill-opacity="0.28" stroke="#16a34a" stroke-width="2" />
+                <!-- ESP32-C3 Left (22.5x18 = 40.5x32.4) -->
+                <rect x="22" y="79" width="40.5" height="32.4" rx="3" fill="#a855f7" fill-opacity="0.55" stroke="#a855f7" stroke-width="1.4" />
+                <text x="42" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">ESP</text>
+                <!-- HX711 Right (34x20 = 61.2x36) -->
+                <rect x="74" y="77" width="61" height="36" rx="3" fill="#22c55e" fill-opacity="0.55" stroke="#22c55e" stroke-width="1.4" />
+                <text x="104" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">HX711</text>
+
+                <!-- Reused front button strip below perfboard -->
+                <rect x="30" y="146" width="95" height="22" rx="5" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4" stroke-width="1.4" />
+                <circle cx="48" cy="157" r="4.5" fill="#06b6d4" />
+                <circle cx="77" cy="157" r="4.5" fill="#06b6d4" />
+                <circle cx="106" cy="157" r="4.5" fill="#06b6d4" />
+
+                <!-- Callouts -->
+                <line x1="1" y1="268" x2="154" y2="268" stroke="var(--muted-foreground)" stroke-width="1.2" />
+                <text x="77" y="286" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)">86 mm aba (78 int.)</text>
+                <text x="77" y="304" text-anchor="middle" font-size="12" font-family="monospace" fill="#ef4444">○ furo esq. = fios bat.</text>
 
                 <line x1="-16" y1="0" x2="-16" y2="252" stroke="var(--muted-foreground)" stroke-width="1.2" />
-                <text x="-22" y="126" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)" transform="rotate(-90 -22 126)">140 mm</text>
+                <text x="-24" y="126" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)" transform="rotate(-90 -24 126)">140 mm</text>
               </g>
 
-              <!-- ==================== 2. CORTE LATERAL REAL (36 mm ESPESSURA @ 4.5px/mm!) ==================== -->
-              <g transform="translate(260, 36)">
-                <text x="81" y="-14" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">2. Corte Lateral (36 mm · Zoom Z)</text>
-                <!-- Outer housing Z=0..36mm => 0..162px; Y=0..140mm => 0..252px -->
-                <rect x="0" y="0" width="162" height="252" rx="14" fill="#f97316" fill-opacity="0.12" stroke="#f97316" stroke-width="2.2" />
+              <!-- ==================== 2. CORTE LATERAL REAL (FRENTE + S-BEAM + CAIXA TRASEIRA SALIENTE) ==================== -->
+              <g transform="translate(248, 60)">
+                <text x="90" y="-36" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--foreground)">2. Corte Lateral Real (Z)</text>
+                <text x="90" y="-20" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Zoom Z: 3,5 px/mm</text>
 
-                <!-- Front plastic faceplate (Z=0..3mm => 0..13.5px) -->
-                <rect x="0" y="10" width="13.5" height="232" rx="4" fill="#06b6d4" fill-opacity="0.55" stroke="#06b6d4" stroke-width="1.4" />
+                <!-- Stepped side housing profile: neck (narrow) + protruding rear 3xAA battery box! -->
+                <!-- Front Z=+24 -> x=0; S-beam front +8 -> x=56; S-beam back -6 -> x=105; Wall -8 -> x=112; Bay -25 -> x=171.5; Door -27.2 -> x=180 -->
+                <path d="M 10 8 H 114 V 74 H 178 V 178 H 114 V 244 H 10 L 4 236 V 16 Z"
+                      fill="#f97316" fill-opacity="0.12" stroke="#f97316" stroke-width="2.2" stroke-linejoin="round" />
 
-                <!-- Front electronics pocket (Z=3..12mm => 9mm = 40.5px!) -->
-                <!-- Perfboard (1.6mm) + ESP32/HX711 soldered flush (5.5mm) + EVA/3M (2mm) = ~9.1 mm -->
-                <rect x="16" y="34" width="9" height="126" rx="2" fill="#eab308" fill-opacity="0.45" />
-                <rect x="25" y="34" width="8" height="126" rx="2" fill="#16a34a" stroke="#15803d" stroke-width="1" />
-                <rect x="33" y="42" width="20" height="61" rx="2" fill="#22c55e" fill-opacity="0.6" stroke="#22c55e" stroke-width="1.2" />
-                <rect x="33" y="110" width="20" height="40" rx="2" fill="#a855f7" fill-opacity="0.6" stroke="#a855f7" stroke-width="1.2" />
+                <!-- Front plastic faceplate (2.5mm = 9px) -->
+                <rect x="2" y="14" width="9" height="224" rx="3" fill="#06b6d4" fill-opacity="0.6" stroke="#06b6d4" stroke-width="1.4" />
 
-                <!-- Center steel load cell (Z=12..26mm => 14mm = 63px? Actually centered ~11..23mm = 12-14mm, shifted slightly so front=9mm & rear AA bay=14-15mm!) -->
-                <!-- Note: in OCS-L the rear battery compartment protrudes/uses 15mm, steel beam is ~12-14mm, front PCB cavity is ~9-11mm (total ~36-39mm) -->
-                <rect x="58" y="18" width="46" height="216" rx="4" fill="#64748b" fill-opacity="0.34" stroke="#64748b" stroke-width="1.6" />
-                <rect x="63" y="102" width="36" height="48" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="3 2" />
-                <text x="81" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">Aço</text>
+                <!-- Front electronics cavity (11mm = 38.5px: x=11..49.5): ESP32 + Perfboard + EVA -->
+                <rect x="18" y="76" width="17" height="36" rx="2" fill="#a855f7" fill-opacity="0.7" stroke="#a855f7" stroke-width="1.2" />
+                <rect x="35" y="68" width="6" height="54" rx="1.5" fill="#16a34a" stroke="#15803d" stroke-width="1" />
+                <rect x="41" y="68" width="5" height="54" rx="1.5" fill="#eab308" fill-opacity="0.6" />
+                <text x="27" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#a855f7">Circ.</text>
 
-                <!-- Rear battery compartment (15mm depth: x=106..154 = 48px) -->
-                <rect x="108" y="54" width="36" height="90" rx="4" fill="#eab308" fill-opacity="0.45" stroke="#ca8a04" stroke-width="1.5" />
-                <text x="126" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">LiPo</text>
-                <text x="126" y="118" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">10mm</text>
+                <!-- White silicone mound on front of S-beam (+8..+10.5 = x=47..56) -->
+                <rect x="49" y="108" width="7" height="36" rx="3" fill="#f8fafc" fill-opacity="0.85" stroke="#ef4444" stroke-width="1" />
 
-                <!-- TP4056 (4mm thick) tucked below LiPo or on top (x=108..126, y=154..200) -->
-                <rect x="112" y="156" width="20" height="46" rx="3" fill="#3b82f6" fill-opacity="0.55" stroke="#3b82f6" stroke-width="1.4" />
-                <text x="122" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#3b82f6">TP</text>
+                <!-- Center S-beam load cell (14mm = 49px: x=56..105) -->
+                <rect x="56" y="8" width="49" height="236" rx="4" fill="#64748b" fill-opacity="0.34" stroke="#94a3b8" stroke-width="1.6" />
+                <text x="80" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">S-Beam</text>
+                <text x="80" y="146" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">14mm</text>
 
-                <!-- Rear battery door -->
-                <rect x="152" y="42" width="10" height="172" rx="3" fill="#fb923c" fill-opacity="0.6" stroke="#f97316" stroke-width="1.4" />
+                <!-- Solid cast aluminum divider wall (2mm = 7px: x=105..112) with pass-through wire! -->
+                <rect x="105" y="8" width="7" height="236" fill="#ea580c" fill-opacity="0.55" />
+                <line x1="35" y1="154" x2="152" y2="154" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="4 2" />
 
-                <!-- Depth callout brackets below -->
-                <line x1="14" y1="268" x2="56" y2="268" stroke="#a855f7" stroke-width="1.6" />
-                <text x="35" y="284" text-anchor="middle" font-size="12" font-family="monospace" fill="#a855f7">~9–10mm</text>
+                <!-- Rear protruding 3xAA battery box (17mm = 59.5px: x=112..171.5, Y=74..178) -->
+                <!-- LiPo 10mm (35px: x=114..149) + EVA (3.5px) + TP4056 4mm (14px: x=152.5..166.5) -->
+                <rect x="114" y="84" width="35" height="64" rx="4" fill="#eab308" fill-opacity="0.48" stroke="#ca8a04" stroke-width="1.5" />
+                <text x="131" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">LiPo</text>
+                <text x="131" y="129" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">10mm</text>
 
-                <line x1="58" y1="268" x2="104" y2="268" stroke="#64748b" stroke-width="1.6" />
-                <text x="81" y="284" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">~12–14</text>
+                <rect x="153" y="124" width="14" height="44" rx="2.5" fill="#3b82f6" fill-opacity="0.7" stroke="#3b82f6" stroke-width="1.3" />
+                <text x="160" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#3b82f6">TP</text>
 
-                <line x1="106" y1="268" x2="152" y2="268" stroke="#eab308" stroke-width="1.6" />
-                <text x="129" y="284" text-anchor="middle" font-size="12" font-family="monospace" fill="#ca8a04">~15mm</text>
+                <!-- Rear battery door (2.2mm = 7.5px: x=171.5..179) -->
+                <rect x="172" y="76" width="7.5" height="100" rx="2" fill="#fb923c" fill-opacity="0.75" stroke="#f97316" stroke-width="1.4" />
 
-                <text x="81" y="306" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)">Total: 36–39 mm</text>
+                <!-- Clean staggered bottom dimensions -->
+                <line x1="11" y1="266" x2="55" y2="266" stroke="#a855f7" stroke-width="2" />
+                <text x="33" y="283" text-anchor="middle" font-size="12" font-family="monospace" fill="#a855f7">11mm</text>
+
+                <line x1="56" y1="266" x2="105" y2="266" stroke="#94a3b8" stroke-width="2" />
+                <text x="80" y="302" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">14mm aço</text>
+
+                <line x1="112" y1="266" x2="172" y2="266" stroke="#eab308" stroke-width="2" />
+                <text x="142" y="283" text-anchor="middle" font-size="12" font-family="monospace" fill="#ca8a04">17mm 3×AA</text>
+
+                <text x="90" y="322" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="var(--foreground)">Frente 7,9mm · Trás 15mm</text>
               </g>
 
-              <!-- ==================== 3. COMPARTIMENTO TRASEIRO 3x AA + VEREDITO DE FOLGAS ==================== -->
-              <g transform="translate(476, 20)">
-                <rect x="0" y="0" width="368" height="316" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
-                <text x="16" y="26" font-size="13" font-weight="700" fill="var(--foreground)">3. Conferência Real de Encaixe (Sem Ilusão!)</text>
+              <!-- ==================== 3. CAIXA TRASEIRA REAL (FOTO 2) + CONFERÊNCIA DE ENCAIXE ==================== -->
+              <g transform="translate(468, 20)">
+                <rect x="0" y="0" width="454" height="358" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+                <text x="18" y="28" font-size="13" font-weight="700" fill="var(--foreground)">3. Caixa Traseira Real (Foto 2 · 56×48×17 mm)</text>
 
-                <!-- Mini drawing of 3xAA bay (44x51 mm) with 103450 LiPo (34x50 mm) inside -->
-                <g transform="translate(18, 42)">
-                  <!-- 3xAA Bay (44x51mm @ 2px = 88x102) -->
-                  <rect x="0" y="0" width="88" height="102" rx="6" fill="var(--card)" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3" />
-                  <!-- 3 ghost AA outlines -->
-                  <rect x="2" y="2" width="27" height="98" rx="4" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" />
-                  <rect x="30.5" y="2" width="27" height="98" rx="4" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" />
-                  <rect x="59" y="2" width="27" height="98" rx="4" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" />
-                  <!-- Real LiPo 34x50mm = 68x100 -->
-                  <rect x="3" y="1" width="68" height="100" rx="5" fill="#eab308" fill-opacity="0.4" stroke="#ca8a04" stroke-width="2" />
-                  <text x="37" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">LiPo</text>
-                  <text x="37" y="63" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)">34×50</text>
-                  <text x="44" y="118" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">Berço 3×AA: 44×51</text>
+                <!-- Real rear battery bay (56x48 mm @ 2px/mm = 112x96 px) -->
+                <g transform="translate(18, 48)">
+                  <rect x="0" y="0" width="112" height="96" rx="6" fill="#ea580c" fill-opacity="0.16" stroke="#f97316" stroke-width="1.8" />
+                  <!-- 2 Factory holes on rear wall (right hole = battery wire pass-through in Photo 2!) -->
+                  <circle cx="14" cy="64" r="5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2" />
+                  <circle cx="98" cy="64" r="5" fill="#0f172a" stroke="#ef4444" stroke-width="1.6" />
+                  <!-- Horizontal LiPo 50x34 mm = 100x68 px -->
+                  <rect x="6" y="4" width="100" height="68" rx="5" fill="#eab308" fill-opacity="0.42" stroke="#ca8a04" stroke-width="1.8" />
+                  <text x="56" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">LiPo 103450</text>
+                  <text x="56" y="49" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--foreground)">50×34×10 mm</text>
+                  <!-- TP4056 (26x17 mm = 52x34 px) stacked over lower edge with EVA -->
+                  <rect x="30" y="56" width="52" height="34" rx="4" fill="#2563eb" fill-opacity="0.65" stroke="#60a5fa" stroke-width="1.6" />
+                  <text x="56" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">TP4056</text>
+                  <text x="56" y="114" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted-foreground)">Caixa: 56×48×17</text>
                 </g>
 
-                <!-- Fit check callouts right of mini drawing -->
-                <g transform="translate(126, 52)">
-                  <text x="0" y="0" font-size="12" font-weight="700" fill="#22c55e">✓ LiPo 103450 no berço 3×AA:</text>
-                  <text x="0" y="17" font-size="12" fill="var(--muted-foreground)">34×50×10 mm vs 44×51×15 mm.</text>
-                  <text x="0" y="34" font-size="12" fill="var(--muted-foreground)">Sobram 10 mm lado e 5 mm fundo!</text>
+                <g transform="translate(148, 56)">
+                  <text x="0" y="0" font-size="12" font-weight="700" fill="#22c55e">✓ LiPo na horizontal (50×34×10):</text>
+                  <text x="0" y="18" font-size="12" fill="var(--muted-foreground)">Encaixa com 6 mm livres na largura</text>
+                  <text x="0" y="36" font-size="12" fill="var(--muted-foreground)">e 14 mm na altura (furo livre!).</text>
 
-                  <text x="0" y="64" font-size="12" font-weight="700" fill="#eab308">! TP4056 (26×17×4 mm):</text>
-                  <text x="0" y="81" font-size="12" fill="var(--muted-foreground)">NÃO cabe do lado (17 &gt; 10 mm).</text>
-                  <text x="0" y="98" font-size="12" fill="var(--foreground)">→ Vai abaixo do berço ou sobre a</text>
-                  <text x="0" y="114" font-size="12" fill="var(--foreground)">LiPo (10+4=14 mm ≤ 15 mm!).</text>
+                  <text x="0" y="66" font-size="12" font-weight="700" fill="#3b82f6">✓ TP4056 sobre a LiPo (c/ EVA 1mm):</text>
+                  <text x="0" y="84" font-size="12" fill="var(--foreground)">10 + 1 + 4 = 15 mm ≤ 17 mm!</text>
+                  <text x="0" y="102" font-size="12" fill="var(--muted-foreground)">USB-C fica direto na abertura da</text>
+                  <text x="0" y="119" font-size="12" fill="var(--muted-foreground)">tampa traseira p/ carregar fácil.</text>
                 </g>
 
-                <line x1="16" y1="186" x2="352" y2="186" stroke="var(--card-border)" stroke-width="1.2" />
+                <line x1="18" y1="196" x2="436" y2="196" stroke="var(--card-border)" stroke-width="1.2" />
 
-                <text x="16" y="210" font-size="12" font-weight="700" fill="#eab308">! Atenção na espessura da Perfurada (Frente):</text>
-                <text x="16" y="228" font-size="12" fill="var(--foreground)">• Solde ESP32 e HX711 <tspan font-weight="700">rentes à placa perfurada</tspan></text>
-                <text x="24" y="245" font-size="12" fill="var(--muted-foreground)">(NÃO use soquete fêmea alto, senão sobe p/ ~16 mm</text>
-                <text x="24" y="261" font-size="12" fill="var(--muted-foreground)">e pode bater na barra de aço! Rente fica ~8–9 mm).</text>
+                <text x="18" y="220" font-size="12" font-weight="700" fill="#22c55e">✓ Circuito na Frente (Perfurada 70×30 mm horizontal):</text>
+                <text x="18" y="239" font-size="12" fill="var(--foreground)">• Cabe inteira dentro da aba frontal (~78 mm internos) acima dos</text>
+                <text x="26" y="257" font-size="12" fill="var(--muted-foreground)">3 botões originais, sem girar 90° em relação ao gabarito da Aba 2.</text>
+                <text x="26" y="275" font-size="12" fill="var(--muted-foreground)">• Espessura montada: 1,5 (EVA) + 1,6 (PCB) + 4,8 (ESP) = 7,9 mm.</text>
 
-                <text x="16" y="286" font-size="12" font-weight="700" fill="#22c55e">✓ Folga lateral extra (esquerda/direita do aço):</text>
-                <text x="16" y="303" font-size="12" fill="var(--muted-foreground)">Sobram ~25 mm de largura ao lado do aço com ~28 mm fundo!</text>
+                <text x="18" y="305" font-size="12" font-weight="700" fill="#ef4444">✓ Fiação 100% usando o furo original de fábrica:</text>
+                <text x="18" y="324" font-size="12" fill="var(--muted-foreground)">OUT+ e OUT- cruzam a parede de alumínio pelo furo já existente</text>
+                <text x="18" y="342" font-size="12" fill="var(--muted-foreground)">e chegam direto nos pinos 5V/GND do ESP32 — zero furação!</text>
               </g>
             </svg>
           </div>
@@ -467,7 +523,21 @@
   </div>
 
   <script>
-    // ===== MAIN LAYER NAVIGATION =====
+    // =========================================================================
+    // 1. CHECKLIST PROGRESS + MAIN TAB NAVIGATION
+    // =========================================================================
+    const stepChecks = Array.from(document.querySelectorAll('.step-chk'));
+    const checklistBar = document.getElementById('checklist-bar');
+    const checklistCount = document.getElementById('checklist-count');
+    function updateChecklist() {
+      const done = stepChecks.filter(c => c.checked).length;
+      const pct = Math.round((done / stepChecks.length) * 100);
+      checklistBar.style.width = `${pct}%`;
+      checklistCount.textContent = `${done} / ${stepChecks.length}`;
+    }
+    stepChecks.forEach(c => c.addEventListener('change', updateChecklist));
+    updateChecklist();
+
     const navBtns = [document.getElementById('nav-1'), document.getElementById('nav-2'), document.getElementById('nav-3')];
     const layers = [document.getElementById('layer-1'), document.getElementById('layer-2'), document.getElementById('layer-3')];
 
@@ -479,13 +549,13 @@
           : 'tab-btn px-3 py-1.5 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
       });
       if (idx === 2) {
-        resizeCanvas();
-        draw3D();
+        resizeViewport();
+        requestRender();
       }
     }
     navBtns.forEach((b, i) => b.addEventListener('click', () => openLayer(i)));
 
-    // ===== SUB-VIEW TOGGLE IN LAYER 3 (3D vs 1:1 CAD COTAS) =====
+    // Sub-view toggle in Layer 3
     const sub3dBtn = document.getElementById('sub-3d');
     const subCadBtn = document.getElementById('sub-cad');
     const panel3d = document.getElementById('panel-3d');
@@ -498,8 +568,8 @@
       panelCad.classList.add('hidden');
       sub3dBtn.className = 'px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
       subCadBtn.className = 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
-      resizeCanvas();
-      draw3D();
+      resizeViewport();
+      requestRender();
     });
     subCadBtn.addEventListener('click', () => {
       panel3d.classList.add('hidden');
@@ -509,66 +579,148 @@
       sub3dBtn.className = 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
     });
 
-    // ===== REALISTIC 3D MESH ENGINE (BEVELED PRISMS, CURVED SHACKLE/HOOK, DIRECTIONAL LIGHTING) =====
+    // =========================================================================
+    // 2. COMPONENT METADATA (ORDERED FRONT -> BACK MATCHING REAL PHOTOS)
+    // =========================================================================
     const partMeta = [
       {
-        id: 'front', name: 'Frente Plástica + Botões', color: '#06b6d4',
-        dims: '74 × 132 × 3 mm',
-        desc: 'Moldura preta/cinza original da frente com janela do LCD e os 3 botões de borracha. Como é plástico, libera 100% do sinal Bluetooth.',
-        fit: '✓ Espaço traseiro livre (~9–11 mm após retirar o vidro do LCD)'
+        id: 'front', name: '1. Carcaça Frontal + Botões', color: '#06b6d4', explodeZ: 84,
+        dims: '86 × 140 mm escalonada · Frente em Z: +21,5 a +24,0 mm',
+        desc: 'Metade frontal laranja com moldura preta do LCD e os 3 botões físicos de borracha (TARE em ciano) + tirinha de contatos reaproveitada atrás.',
+        fit: '✓ Abriga a perfurada 70×30 mm na horizontal logo acima dos botões'
       },
       {
-        id: 'perfboard', name: 'Placa Perfurada 3×7 cm', color: '#16a34a',
-        dims: '30 × 70 × 1,6 mm (montada: ~8–9 mm)',
-        desc: 'Placa ilhada verde presa atrás da frente plástica (deslocada ao lado da barra de aço). Solde ESP32 e HX711 rentes sem soquete alto!',
-        fit: '⚠ Solde rente (sem soquete fêmea) p/ manter espessura ≤ 9 mm'
+        id: 'perfboard', name: '2. Perfurada 70×30 mm (Frente)', color: '#16a34a', explodeZ: 46,
+        dims: '70 × 30 × 1,6 mm (+ EVA 1,5 mm) · Z: +11,5 a +14,6 mm',
+        desc: 'Montada NA HORIZONTAL dentro da aba central frontal (78 mm internos). Fica isolada com EVA 1,5 mm, com 1 mm de folga livre acima do silicone branco.',
+        fit: '✓ Mesma orientação da Aba 2 — ESP32 na esquerda, HX711 na direita!'
       },
       {
-        id: 'esp32', name: 'ESP32-C3 SuperMini', color: '#a855f7',
-        dims: '18 × 22,5 × 4 mm · USB-C + Antena',
-        desc: 'Placa roxa/preta minúscula com porta USB-C prateada, blindagem metálica e antena cerâmica vermelha virada para o plástico frontal.',
-        fit: '✓ Cabe com folga absoluta (menor que uma moeda de R$ 1)'
+        id: 'esp32', name: '3. ESP32-C3 SuperMini (Frente Esq.)', color: '#a855f7', explodeZ: 46,
+        dims: '22,5 × 18,0 × 4,8 mm (c/ USB-C) · Z: +14,6 a +19,4 mm',
+        desc: 'Soldado rente na metade esquerda da perfurada (Cols 2–9). Seus pinos 5V/GND ficam alinhados direto com o furo redondo de fábrica da parede traseira!',
+        fit: '✓ Antena BLE vermelha voltada para o plástico · 2,1 mm livres até a frente'
       },
       {
-        id: 'hx711', name: 'Módulo HX711 (24-bit)', color: '#22c55e',
-        dims: '20 × 34 × 4 mm · CI 16 pinos',
-        desc: 'Logo acima do ESP32 na mesma perfurada, ligado por 4 fios curtinhos (~3 cm) até a célula de carga central.',
-        fit: '✓ Fios curtos = sinal limpo sem ruído'
+        id: 'hx711', name: '4. XFW-HX711 (Frente Dir.)', color: '#22c55e', explodeZ: 46,
+        dims: '24,0 × 16,0 × 3,1 mm · Cols 13–21 (compacto · 10Hz/80Hz)',
+        desc: 'Versão compacta XFW-HX711 da sua foto soldada em D13–I21. Lado esq.: VCC(E13), SCK(F13), DT(G13), GND(H13). Lado dir.: A+(F21), A-(G21), E-(H21), E+(I21).',
+        fit: '✓ Ainda mais compacto (24×16 mm) — sobra folga lateral extra e jumper 80 Hz!'
       },
       {
-        id: 'shell', name: 'Carcaça Laranja (OCS-L)', color: '#f97316',
-        dims: '80 × 140 × 36 mm (parede ~3 mm)',
-        desc: 'Corpo principal de alumínio fundido chanfrado/arredondado. Protege toda a eletrônica mantendo a robustez mecânica de 300 kg.',
-        fit: '✓ Interior útil ~74 × 134 × 30–33 mm'
+        id: 'steel', name: '5. Célula S-Beam (Aço · Meio)', color: '#94a3b8', explodeZ: 0,
+        dims: '46 × 134 × 14,0 mm · Z: -6,0 a +8,0 mm (+ silicone +10,5)',
+        desc: 'Barra larga real da Foto 1 com rasgo superior-direito, rasgo inferior-esquerdo, silicone branco central, 2 parafusos c/ arruela vermelha e furos de manilha/gancho.',
+        fit: '✓ Presa na carcaça traseira de alumínio — 100% da força fica no metal'
       },
       {
-        id: 'steel', name: 'Célula de Carga + Ganchos', color: '#94a3b8',
-        dims: 'Barra 24 × 118 × 14 mm · Total 290 mm',
-        desc: 'Barra usinada em aço com recorte binocular interno, manilha U superior e gancho curvo inferior. O silicone branco no meio NÃO pode ser tocado.',
-        fit: '✓ Força 100% no aço (zero esforço nas placas ou plástico)'
+        id: 'chassis', name: '6. Carcaça Traseira + Caixa 3×AA', color: '#f97316', explodeZ: 0,
+        dims: '86 × 140 mm · Caixa traseira 56 × 48 × 17 mm (Z: -25 a -8)',
+        desc: 'Chassi traseiro real da Foto 2 em alumínio fundido: parede divisória sólida com os 2 furos de passagem, caixa 3×AA saliente atrás e recortes U nos pinos.',
+        fit: '✓ Isola mecanicamente a bateria atrás e dá passagem pronta p/ os fios'
       },
       {
-        id: 'lipo', name: 'Bateria LiPo 1800 mAh', color: '#eab308',
-        dims: '34 × 50 × 10 mm · Pouch prateada',
-        desc: 'Bolsa prateada com fita amarela Kapton no topo e 3 fios (isolar o 3º). Encaixa dentro do compartimento original das 3 pilhas AA.',
-        fit: '✓ Cabe com folga no berço 3×AA (44×51×15 mm) — usar só dupla face 3M'
+        id: 'lipo', name: '7. Bateria LiPo 103450 (Trás)', color: '#eab308', explodeZ: -44,
+        dims: '50 × 34 × 10,0 mm (horizontal) · Z: -18,5 a -8,5 mm',
+        desc: 'Pouch prateada colada na horizontal com dupla face 3M no fundo da caixa 3×AA (56×48×17 mm), fita Kapton à esquerda e 3º fio NTC isolado com termo-retrátil.',
+        fit: '✓ Sobram 6 mm na largura, 14 mm na altura e 6,5 mm de profundidade!'
       },
       {
-        id: 'tp4056', name: 'Carregador TP4056 USB-C', color: '#3b82f6',
-        dims: '17 × 26 × 4 mm · PCB azul + USB-C',
-        desc: 'Fica no compartimento traseiro (logo abaixo da LiPo ou sobre ela com EVA fino) com a porta USB-C acessível abrindo a tampinha das pilhas.',
-        fit: '⚠ Não cabe ao lado da LiPo (17 > 10 mm) — posicionar abaixo ou sobre (10+4=14 mm)'
+        id: 'tp4056', name: '8. Carregador TP4056 (Trás)', color: '#3b82f6', explodeZ: -54,
+        dims: '26 × 17 × 4,0 mm (+ EVA 1 mm) · Z: -23,5 a -19,5 mm',
+        desc: 'Fixado sobre a parte inferior da LiPo com EVA isolante. USB-C fica na borda curta voltado p/ o espaço aberto da tampa; pads OUT+/B+/B-/OUT- voltados p/ o furo!',
+        fit: '✓ Soma traseira: 10 (LiPo) + 1 (EVA) + 4 (TP) = 15 mm ≤ 17 mm da caixa!'
       },
       {
-        id: 'backdoor', name: 'Tampa Traseira (Pilhas)', color: '#fb923c',
-        dims: '52 × 84 × 3 mm',
-        desc: 'Tampinha removível traseira — basta abrir ela 1 vez por mês para espetar o cabo USB-C do celular no TP4056.',
-        fit: '✓ Zero necessidade de furar o alumínio'
+        id: 'backdoor', name: '9. Tampa Traseira (1 Parafuso)', color: '#fb923c', explodeZ: -86,
+        dims: '60 × 52 × 2,2 mm · Z: -27,2 a -25,0 mm',
+        desc: 'Tampa original da caixa 3×AA com trava de encaixe de um lado e parafuso único do outro (Foto 2) — abre em segundos para recarregar o USB-C do TP4056.',
+        fit: '✓ 1,5 mm livres entre o TP4056 e a tampa fechada · Zero furação!'
       }
     ];
 
-    // 3D Geometry Builders (return array of polygon faces with local coords + color + alpha + partId)
-    function makeBox(partId, cx, cy, cz, w, h, d, color, alpha = 1, explodeZ = 0, isOuter = false) {
+    // =========================================================================
+    // 3. MATH & PROCEDURAL 3D MESH ENGINE (CCW-VERIFIED TRIANGLES + LINES)
+    // =========================================================================
+    function hexToRgb01(hex) {
+      const v = parseInt(hex.slice(1), 16);
+      return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+    }
+    function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function add3(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+    function scale3(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+    function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    function cross3(a, b) {
+      return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+    }
+    function norm3(a) {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    }
+
+    function createMeshBuilder(partId, explodeZ, specStrength = 0.25, specPower = 24, isShell = false) {
+      return {
+        partId, explodeZ, specStrength, specPower, isShell,
+        pos: [], norm: [], col: [], lines: [],
+        min: [Infinity, Infinity, Infinity],
+        max: [-Infinity, -Infinity, -Infinity]
+      };
+    }
+
+    function expandBounds(mb, p) {
+      if (p[0] < mb.min[0]) mb.min[0] = p[0];
+      if (p[1] < mb.min[1]) mb.min[1] = p[1];
+      if (p[2] < mb.min[2]) mb.min[2] = p[2];
+      if (p[0] > mb.max[0]) mb.max[0] = p[0];
+      if (p[1] > mb.max[1]) mb.max[1] = p[1];
+      if (p[2] > mb.max[2]) mb.max[2] = p[2];
+    }
+
+    function pushLine(mb, a, b) {
+      mb.lines.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+    }
+
+    function pushTri(mb, a, b, c, na, nb, nc, rgb) {
+      expandBounds(mb, a); expandBounds(mb, b); expandBounds(mb, c);
+      mb.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      mb.norm.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
+      mb.col.push(rgb[0], rgb[1], rgb[2], rgb[0], rgb[1], rgb[2], rgb[0], rgb[1], rgb[2]);
+    }
+
+    function pushQuad(mb, p0, p1, p2, p3, outHint, rgb, addEdges = false) {
+      let fn = norm3(cross3(sub3(p1, p0), sub3(p2, p0)));
+      if (dot3(fn, outHint) < 0) {
+        fn = scale3(fn, -1);
+        pushTri(mb, p0, p3, p2, fn, fn, fn, rgb);
+        pushTri(mb, p0, p2, p1, fn, fn, fn, rgb);
+      } else {
+        pushTri(mb, p0, p1, p2, fn, fn, fn, rgb);
+        pushTri(mb, p0, p2, p3, fn, fn, fn, rgb);
+      }
+      if (addEdges) {
+        pushLine(mb, p0, p1); pushLine(mb, p1, p2);
+        pushLine(mb, p2, p3); pushLine(mb, p3, p0);
+      }
+    }
+
+    function pushSmoothQuad(mb, p0, p1, p2, p3, n0, n1, n2, n3, rgb) {
+      const fn = cross3(sub3(p1, p0), sub3(p2, p0));
+      const avgN = add3(add3(n0, n1), add3(n2, n3));
+      if (dot3(fn, avgN) < 0) {
+        pushTri(mb, p0, p3, p2, n0, n3, n2, rgb);
+        pushTri(mb, p0, p2, p1, n0, n2, n1, rgb);
+      } else {
+        pushTri(mb, p0, p1, p2, n0, n1, n2, rgb);
+        pushTri(mb, p0, p2, p3, n0, n2, n3, rgb);
+      }
+    }
+
+    function addBox(mb, cx, cy, cz, w, h, d, hex, edges = true) {
+      const rgb = hexToRgb01(hex);
       const hw = w / 2, hh = h / 2, hd = d / 2;
       const v = [
         [cx - hw, cy - hh, cz - hd], [cx + hw, cy - hh, cz - hd],
@@ -576,231 +728,1000 @@
         [cx - hw, cy - hh, cz + hd], [cx + hw, cy - hh, cz + hd],
         [cx + hw, cy + hh, cz + hd], [cx - hw, cy + hh, cz + hd]
       ];
-      // Outward CCW winding for backface/normal lighting
-      const quads = [
-        [0, 3, 2, 1], // -Z back
-        [4, 5, 6, 7], // +Z front
-        [0, 4, 7, 3], // -X left
-        [1, 2, 6, 5], // +X right
-        [3, 7, 6, 2], // +Y top
-        [0, 1, 5, 4]  // -Y bottom
-      ];
-      return quads.map(q => ({
-        partId, color, alpha, explodeZ, isOuter,
-        pts: q.map(i => v[i])
-      }));
+      pushQuad(mb, v[0], v[3], v[2], v[1], [0, 0, -1], rgb, edges);
+      pushQuad(mb, v[4], v[5], v[6], v[7], [0, 0, 1], rgb, edges);
+      pushQuad(mb, v[0], v[4], v[7], v[3], [-1, 0, 0], rgb, false);
+      pushQuad(mb, v[1], v[2], v[6], v[5], [1, 0, 0], rgb, false);
+      pushQuad(mb, v[3], v[7], v[6], v[2], [0, 1, 0], rgb, false);
+      pushQuad(mb, v[0], v[1], v[5], v[4], [0, -1, 0], rgb, false);
+      if (edges) {
+        pushLine(mb, v[0], v[4]); pushLine(mb, v[1], v[5]);
+        pushLine(mb, v[2], v[6]); pushLine(mb, v[3], v[7]);
+      }
     }
 
-    // Extrude a 2D polygon along Z (from z0 to z1) -> great for rounded crane scale housing!
-    function makeRoundedRectPrism(partId, cx, cy, cz, w, h, d, r, segs, color, alpha, explodeZ, isOuter = false, hollowCap = false) {
-      const hw = w / 2, hh = h / 2, z0 = cz - d / 2, z1 = cz + d / 2;
-      const profile = [];
+    function roundedProfile(cx, cy, w, h, r, segs) {
+      const hw = w / 2, hh = h / 2;
+      const rr = Math.min(r, hw - 0.1, hh - 0.1);
+      const pts = [], norms = [];
       const corners = [
-        [cx + hw - r, cy + hh - r, 0, Math.PI / 2],
-        [cx - hw + r, cy + hh - r, Math.PI / 2, Math.PI],
-        [cx - hw + r, cy - hh + r, Math.PI, 1.5 * Math.PI],
-        [cx + hw - r, cy - hh + r, 1.5 * Math.PI, 2 * Math.PI]
+        [cx + hw - rr, cy + hh - rr, 0, Math.PI / 2],
+        [cx - hw + rr, cy + hh - rr, Math.PI / 2, Math.PI],
+        [cx - hw + rr, cy - hh + rr, Math.PI, 1.5 * Math.PI],
+        [cx + hw - rr, cy - hh + rr, 1.5 * Math.PI, 2 * Math.PI]
       ];
       corners.forEach(([ox, oy, a0, a1]) => {
         for (let i = 0; i <= segs; i++) {
           const a = a0 + ((a1 - a0) * i) / segs;
-          profile.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]);
+          const ca = Math.cos(a), sa = Math.sin(a);
+          pts.push([ox + ca * rr, oy + sa * rr]);
+          norms.push([ca, sa, 0]);
         }
       });
-
-      const faces = [];
-      const n = profile.length;
-      // Side walls
-      for (let i = 0; i < n; i++) {
-        const p0 = profile[i];
-        const p1 = profile[(i + 1) % n];
-        faces.push({
-          partId, color, alpha, explodeZ, isOuter,
-          pts: [[p0[0], p0[1], z0], [p1[0], p1[1], z0], [p1[0], p1[1], z1], [p0[0], p0[1], z1]]
-        });
-      }
-      if (!hollowCap) {
-        // Front cap (+Z)
-        faces.push({ partId, color, alpha, explodeZ, isOuter, pts: profile.map(p => [p[0], p[1], z1]) });
-        // Back cap (-Z)
-        faces.push({ partId, color, alpha, explodeZ, isOuter, pts: [...profile].reverse().map(p => [p[0], p[1], z0]) });
-      }
-      return faces;
+      return { pts, norms };
     }
 
-    // Tube swept along a 3D polyline (for realistic curved steel shackle, bottom J-hook, and colored wires!)
-    function makeTube(partId, pathPts, radius, sides, color, alpha = 1, explodeZ = 0) {
-      const rings = [];
-      for (let i = 0; i < pathPts.length; i++) {
-        const p = pathPts[i];
-        const prev = pathPts[Math.max(0, i - 1)];
-        const next = pathPts[Math.min(pathPts.length - 1, i + 1)];
-        let tx = next[0] - prev[0], ty = next[1] - prev[1], tz = next[2] - prev[2];
-        const tlen = Math.hypot(tx, ty, tz) || 1;
-        tx /= tlen; ty /= tlen; tz /= tlen;
+    function addRoundedPrism(mb, cx, cy, cz, w, h, d, r, segs, hex, edges = true) {
+      const rgb = hexToRgb01(hex);
+      const { pts, norms } = roundedProfile(cx, cy, w, h, r, segs);
+      const n = pts.length;
+      const z0 = cz - d / 2, z1 = cz + d / 2;
+      const cF = [cx, cy, z1], cB = [cx, cy, z0];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const p0 = pts[i], p1 = pts[j];
+        const a0 = [p0[0], p0[1], z0], a1 = [p1[0], p1[1], z0];
+        const b1 = [p1[0], p1[1], z1], b0 = [p0[0], p0[1], z1];
+        pushSmoothQuad(mb, a0, a1, b1, b0, norms[i], norms[j], norms[j], norms[i], rgb);
+        pushTri(mb, cF, b0, b1, [0, 0, 1], [0, 0, 1], [0, 0, 1], rgb);
+        pushTri(mb, cB, a1, a0, [0, 0, -1], [0, 0, -1], [0, 0, -1], rgb);
+        if (edges) { pushLine(mb, b0, b1); pushLine(mb, a0, a1); }
+      }
+    }
 
-        // Pick reference vector not parallel to tangent
-        const ref = Math.abs(tz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-        // u = normalize(cross(t, ref))
-        let ux = ty * ref[2] - tz * ref[1];
-        let uy = tz * ref[0] - tx * ref[2];
-        let uz = tx * ref[1] - ty * ref[0];
-        const ulen = Math.hypot(ux, uy, uz) || 1;
-        ux /= ulen; uy /= ulen; uz /= ulen;
-        // v = cross(t, u)
-        const vx = ty * uz - tz * uy;
-        const vy = tz * ux - tx * uz;
-        const vz = tx * uy - ty * ux;
+    // Hollow polygonal extrusion between matching CCW outer and inner 2D profiles (exact stepped OCS-L wall!)
+    function addHollowPolyShell(mb, outerPts, innerPts, z0, z1, hex, closeBack = false, closeFront = false) {
+      const rgb = hexToRgb01(hex);
+      const n = outerPts.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const op0 = outerPts[i], op1 = outerPts[j];
+        const ip0 = innerPts[i], ip1 = innerPts[j];
 
-        const ring = [];
+        // Outward normal for outer segment (op0 -> op1 in CCW => right-hand normal = [dy, -dx, 0])
+        const edx = op1[0] - op0[0], edy = op1[1] - op0[1];
+        const outN = norm3([edy, -edx, 0]);
+        const idx = ip1[0] - ip0[0], idy = ip1[1] - ip0[1];
+        const inN = norm3([-idy, idx, 0]);
+
+        pushQuad(mb, [op0[0], op0[1], z0], [op1[0], op1[1], z0], [op1[0], op1[1], z1], [op0[0], op0[1], z1], outN, rgb, false);
+        pushQuad(mb, [ip1[0], ip1[1], z0], [ip0[0], ip0[1], z0], [ip0[0], ip0[1], z1], [ip1[0], ip1[1], z1], inN, rgb, false);
+
+        if (!closeFront) {
+          pushQuad(mb, [ip0[0], ip0[1], z1], [op0[0], op0[1], z1], [op1[0], op1[1], z1], [ip1[0], ip1[1], z1], [0, 0, 1], rgb, false);
+        }
+        if (!closeBack) {
+          pushQuad(mb, [op0[0], op0[1], z0], [ip0[0], ip0[1], z0], [ip1[0], ip1[1], z0], [op1[0], op1[1], z0], [0, 0, -1], rgb, false);
+        }
+        pushLine(mb, [op0[0], op0[1], z1], [op1[0], op1[1], z1]);
+        pushLine(mb, [op0[0], op0[1], z0], [op1[0], op1[1], z0]);
+      }
+    }
+
+    // Hollow ring / bushing along Z (for real circular steel pin bores & pass-through holes!)
+    function addRingZ(mb, cx, cy, z0, z1, rIn, rOut, segs, hex, edges = false) {
+      const rgb = hexToRgb01(hex);
+      const outP = [], inP = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (2 * Math.PI * i) / segs;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        outP.push([cx + ca * rOut, cy + sa * rOut]);
+        inP.push([cx + ca * rIn, cy + sa * rIn]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        const a = (2 * Math.PI * i) / segs, b = (2 * Math.PI * j) / segs;
+        const on0 = [Math.cos(a), Math.sin(a), 0], on1 = [Math.cos(b), Math.sin(b), 0];
+        const in0 = [-on0[0], -on0[1], 0], in1 = [-on1[0], -on1[1], 0];
+        pushSmoothQuad(mb, [outP[i][0], outP[i][1], z0], [outP[j][0], outP[j][1], z0], [outP[j][0], outP[j][1], z1], [outP[i][0], outP[i][1], z1], on0, on1, on1, on0, rgb);
+        pushSmoothQuad(mb, [inP[j][0], inP[j][1], z0], [inP[i][0], inP[i][1], z0], [inP[i][0], inP[i][1], z1], [inP[j][0], inP[j][1], z1], in1, in0, in0, in1, rgb);
+        pushQuad(mb, [inP[i][0], inP[i][1], z1], [outP[i][0], outP[i][1], z1], [outP[j][0], outP[j][1], z1], [inP[j][0], inP[j][1], z1], [0, 0, 1], rgb, false);
+        pushQuad(mb, [outP[i][0], outP[i][1], z0], [inP[i][0], inP[i][1], z0], [inP[j][0], inP[j][1], z0], [outP[j][0], outP[j][1], z0], [0, 0, -1], rgb, false);
+        if (edges) pushLine(mb, [inP[i][0], inP[i][1], z1], [inP[j][0], inP[j][1], z1]);
+      }
+    }
+
+    function addCylinder(mb, cx, cy, cz, radius, length, axis, segs, hex) {
+      const rgb = hexToRgb01(hex);
+      const hl = length / 2;
+      const ring0 = [], ring1 = [], norms = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (2 * Math.PI * i) / segs;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        if (axis === 'z') {
+          ring0.push([cx + ca * radius, cy + sa * radius, cz - hl]);
+          ring1.push([cx + ca * radius, cy + sa * radius, cz + hl]);
+          norms.push([ca, sa, 0]);
+        } else if (axis === 'x') {
+          ring0.push([cx - hl, cy + ca * radius, cz + sa * radius]);
+          ring1.push([cx + hl, cy + ca * radius, cz + sa * radius]);
+          norms.push([0, ca, sa]);
+        } else {
+          ring0.push([cx + ca * radius, cy - hl, cz + sa * radius]);
+          ring1.push([cx + ca * radius, cy + hl, cz + sa * radius]);
+          norms.push([ca, 0, sa]);
+        }
+      }
+      const c0 = axis === 'z' ? [cx, cy, cz - hl] : axis === 'x' ? [cx - hl, cy, cz] : [cx, cy - hl, cz];
+      const c1 = axis === 'z' ? [cx, cy, cz + hl] : axis === 'x' ? [cx + hl, cy, cz] : [cx, cy + hl, cz];
+      const n0 = axis === 'z' ? [0, 0, -1] : axis === 'x' ? [-1, 0, 0] : [0, -1, 0];
+      const n1 = scale3(n0, -1);
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        pushSmoothQuad(mb, ring0[i], ring0[j], ring1[j], ring1[i], norms[i], norms[j], norms[j], norms[i], rgb);
+        const t1n = cross3(sub3(ring1[i], c1), sub3(ring1[j], c1));
+        if (dot3(t1n, n1) >= 0) pushTri(mb, c1, ring1[i], ring1[j], n1, n1, n1, rgb);
+        else pushTri(mb, c1, ring1[j], ring1[i], n1, n1, n1, rgb);
+        const t0n = cross3(sub3(ring0[i], c0), sub3(ring0[j], c0));
+        if (dot3(t0n, n0) >= 0) pushTri(mb, c0, ring0[i], ring0[j], n0, n0, n0, rgb);
+        else pushTri(mb, c0, ring0[j], ring0[i], n0, n0, n0, rgb);
+      }
+    }
+
+    function addTube(mb, rawPts, radiusOrArr, sides, hex, closedCaps = true) {
+      const pts = [rawPts[0]];
+      for (let i = 1; i < rawPts.length; i++) {
+        const prev = pts[pts.length - 1], cur = rawPts[i];
+        if (Math.hypot(cur[0] - prev[0], cur[1] - prev[1], cur[2] - prev[2]) > 1e-3) pts.push(cur);
+      }
+      if (pts.length < 2) return;
+      const rgb = hexToRgb01(hex);
+      const tangents = pts.map((_, i) => norm3(sub3(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)])));
+      let t0 = tangents[0];
+      let u = norm3(cross3(t0, Math.abs(t0[2]) < 0.85 ? [0, 0, 1] : [1, 0, 0]));
+      let v = norm3(cross3(t0, u));
+      const rings = [], rNorms = [];
+      for (let i = 0; i < pts.length; i++) {
+        if (i > 0) {
+          const ti = tangents[i];
+          const projU = sub3(u, scale3(ti, dot3(u, ti)));
+          u = Math.hypot(projU[0], projU[1], projU[2]) > 1e-4 ? norm3(projU) : norm3(cross3(ti, Math.abs(ti[2]) < 0.85 ? [0, 0, 1] : [1, 0, 0]));
+          v = norm3(cross3(ti, u));
+        }
+        const rad = Array.isArray(radiusOrArr) ? radiusOrArr[Math.min(i, radiusOrArr.length - 1)] : radiusOrArr;
+        const ring = [], rn = [];
         for (let s = 0; s < sides; s++) {
           const ang = (2 * Math.PI * s) / sides;
-          const ca = Math.cos(ang) * radius, sa = Math.sin(ang) * radius;
-          ring.push([p[0] + ux * ca + vx * sa, p[1] + uy * ca + vy * sa, p[2] + uz * ca + vz * sa]);
+          const n = norm3(add3(scale3(u, Math.cos(ang)), scale3(v, Math.sin(ang))));
+          ring.push(add3(pts[i], scale3(n, rad)));
+          rn.push(n);
         }
-        rings.push(ring);
+        rings.push(ring); rNorms.push(rn);
       }
-
-      const faces = [];
       for (let i = 0; i < rings.length - 1; i++) {
-        const r0 = rings[i], r1 = rings[i + 1];
         for (let s = 0; s < sides; s++) {
           const s2 = (s + 1) % sides;
-          faces.push({
-            partId, color, alpha, explodeZ, isOuter: false,
-            pts: [r0[s], r0[s2], r1[s2], r1[s]]
+          pushSmoothQuad(mb, rings[i][s], rings[i][s2], rings[i + 1][s2], rings[i + 1][s], rNorms[i][s], rNorms[i][s2], rNorms[i + 1][s2], rNorms[i + 1][s], rgb);
+        }
+      }
+      if (closedCaps) {
+        const cap0 = pts[0], cap1 = pts[pts.length - 1];
+        const cn0 = scale3(tangents[0], -1), cn1 = tangents[tangents.length - 1];
+        for (let s = 0; s < sides; s++) {
+          const s2 = (s + 1) % sides;
+          const r0a = rings[0][s], r0b = rings[0][s2];
+          if (dot3(cross3(sub3(r0a, cap0), sub3(r0b, cap0)), cn0) >= 0) pushTri(mb, cap0, r0a, r0b, cn0, cn0, cn0, rgb);
+          else pushTri(mb, cap0, r0b, r0a, cn0, cn0, cn0, rgb);
+          const r1a = rings[rings.length - 1][s], r1b = rings[rings.length - 1][s2];
+          if (dot3(cross3(sub3(r1a, cap1), sub3(r1b, cap1)), cn1) >= 0) pushTri(mb, cap1, r1a, r1b, cn1, cn1, cn1, rgb);
+          else pushTri(mb, cap1, r1b, r1a, cn1, cn1, cn1, rgb);
+        }
+      }
+    }
+
+    function cubicBezierPts(p0, p1, p2, p3, steps = 16) {
+      const out = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, mt = 1 - t;
+        const a = mt * mt * mt, b = 3 * mt * mt * t, c = 3 * mt * t * t, d = t * t * t;
+        out.push([
+          a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
+          a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
+          a * p0[2] + b * p1[2] + c * p2[2] + d * p3[2]
+        ]);
+      }
+      return out;
+    }
+
+    // Real OCS-L stepped octagonal profile (CCW in XY, matching Photo 1 & Photo 2!)
+    function steppedProfile(inset = 0) {
+      const i = inset;
+      return [
+        [24 - i, 70 - i],
+        [-24 + i, 70 - i],
+        [-30 + i, 37 - i * 0.4],
+        [-41 + i, 33 - i],
+        [-43 + i, 28 - i],
+        [-43 + i, -28 + i],
+        [-41 + i, -33 + i],
+        [-30 + i, -37 + i * 0.4],
+        [-24 + i, -70 + i],
+        [24 - i, -70 + i],
+        [30 - i, -37 + i * 0.4],
+        [41 - i, -33 + i],
+        [43 - i, -28 + i],
+        [43 - i, 28 - i],
+        [41 - i, 33 - i],
+        [30 - i, 37 - i * 0.4]
+      ];
+    }
+
+    // =========================================================================
+    // 4. BUILD REALISTIC 3D MESH PARTS MATCHED TO UPLOADED SCALE PHOTOS
+    // =========================================================================
+    function buildStaticParts() {
+      const parts = {};
+      const outerPoly = steppedProfile(0);
+      const innerPoly = steppedProfile(3.2);
+
+      // 1) REAL CAST-ALUMINUM REAR CHASSIS + SOLID DIVIDER WALL (w/ 2 FACTORY HOLES) + PROTRUDING 3xAA BOX (Photo 1 & 2)
+      const chassis = createMeshBuilder('chassis', 0, 0.42, 34, true);
+      // Main stepped rear perimeter wall (Z=-8.0 to +8.5, open front where S-beam sits!)
+      addHollowPolyShell(chassis, outerPoly, innerPoly, -8.0, 8.5, '#ea580c');
+
+      // Solid internal cast-aluminum divider wall (Z=-8.0 to -6.0) WITH THE 2 REAL ROUND PASS-THROUGH HOLES at X=±21, Y=-11!
+      // Upper section above holes (Y=-7..+65)
+      addBox(chassis, 0, 12, -7.0, 56, 38, 2.0, '#ea580c', false);  // center behind S-beam & battery
+      addBox(chassis, 0, 44, -7.0, 50, 26, 2.0, '#ea580c', false);  // upper neck (below top U-cutout!)
+      // Top U-cutout ears left & right of top bore (Photo 2!)
+      addBox(chassis, -19, 60, -7.0, 12, 16, 2.0, '#ea580c', false);
+      addBox(chassis, 19, 60, -7.0, 12, 16, 2.0, '#ea580c', false);
+      // Lower neck + bottom U-cutout ears
+      addBox(chassis, 0, -34, -7.0, 52, 22, 2.0, '#ea580c', false);
+      addBox(chassis, -19, -56, -7.0, 12, 24, 2.0, '#ea580c', false);
+      addBox(chassis, 19, -56, -7.0, 12, 24, 2.0, '#ea580c', false);
+      // Band at hole level (Y=-15..-7): solid center between holes (X=-17..+17) & solid wings outside holes (X=±25..±40),
+      // LEAVING TWO GENUINE OPEN PASS-THROUGH HOLES at X=-21, Y=-11 and X=+21, Y=-11!!
+      addBox(chassis, 0, -11, -7.0, 34, 8, 2.0, '#ea580c', false);
+      addBox(chassis, -33, -11, -7.0, 16, 8, 2.0, '#ea580c', false);
+      addBox(chassis, 33, -11, -7.0, 16, 8, 2.0, '#ea580c', false);
+      addBox(chassis, 0, -19, -7.0, 78, 8, 2.0, '#ea580c', false);
+      // Cylindrical rims around the 2 real factory pass-through holes (left=-21 highlighted for wires, right=+21)
+      addRingZ(chassis, -21, -11, -8.2, -5.8, 3.0, 4.4, 14, '#c2410c', true);
+      addRingZ(chassis, 21, -11, -8.2, -5.8, 3.0, 4.4, 14, '#c2410c', true);
+
+      // Side wing stiffening ribs & 4 corner assembly screw bosses (Photo 1 & 2!)
+      [[-24, 36], [24, 36], [-24, -36], [24, -36]].forEach(([sx, sy]) => {
+        addRingZ(chassis, sx, sy, -8.0, 8.2, 2.0, 4.4, 10, '#c2410c', false);
+      });
+
+      // PROTRUDING REAR 3xAA BATTERY COMPARTMENT BOX (Photo 2! Internal cavity 56 x 48 x 17 mm: Z=-25.0..-8.0)
+      const batOuter = roundedProfile(0, 0, 63, 55, 5, 3).pts;
+      const batInner = roundedProfile(0, 0, 56, 48, 2.5, 3).pts;
+      addHollowPolyShell(chassis, batOuter, batInner, -25.0, -8.0, '#ea580c');
+      // Single battery door screw boss protruding on -X side (RIGHT side in Photo 2 rear view!)
+      addRingZ(chassis, -34.5, -4, -25.0, -8.0, 2.4, 5.2, 12, '#c2410c', true);
+      // Battery door clip slot accent on +X side (LEFT side in Photo 2!)
+      addBox(chassis, 30.2, 0, -22.0, 2.0, 16, 4.0, '#9a3412', false);
+      // Recessed dark weight-relief side pockets inside left/right wings (Photo 1!)
+      addBox(chassis, -35.5, 0, -5.8, 7.5, 42, 0.8, '#7c2d12', false);
+      addBox(chassis, 35.5, 0, -5.8, 7.5, 42, 0.8, '#7c2d12', false);
+      // Signature white circular QC sticker on upper rear neck above battery box (Photo 2!)
+      addCylinder(chassis, 0, 35.5, -8.15, 5.2, 0.35, 'z', 16, '#f8fafc');
+      addRingZ(chassis, 0, 35.5, -8.38, -8.28, 3.6, 4.4, 16, '#334155', false);
+      parts.chassis = chassis;
+
+      // 2) REAL SILVER S-BEAM LOAD CELL BAR (46 x 134 x 14 mm, Z=-6.0..+8.0, Photo 1!)
+      const steel = createMeshBuilder('steel', 0, 0.72, 46, false);
+      // Top solid block around upper bore (Y=+21..+67, with real open bore at Y=+52!)
+      addBox(steel, 0, 63.5, 1.0, 44, 7, 14.0, '#cbd5e1', true);     // above top hole
+      addBox(steel, 0, 31.5, 1.0, 46, 21, 14.0, '#cbd5e1', true);    // below top hole
+      addBox(steel, -15.5, 51.0, 1.0, 15, 18, 14.0, '#cbd5e1', true);// left of top hole
+      addBox(steel, 15.5, 51.0, 1.0, 15, 18, 14.0, '#cbd5e1', true); // right of top hole
+      addRingZ(steel, 0, 51.0, -6.4, 8.4, 7.6, 10.0, 18, '#64748b', true); // steel split bushing ring!
+
+      // Upper-LEFT flexure column (leaving REAL OPEN UPPER-RIGHT S-BEAM SLOT X=-3..+23, Y=+13..+21!)
+      addBox(steel, -13.0, 17.0, 1.0, 20, 8, 14.0, '#cbd5e1', true);
+
+      // Central horizontal strain-gauge web (Y=-13..+13, X=-23..+23)
+      addBox(steel, 0, 0, 1.0, 46, 26, 14.0, '#cbd5e1', true);
+
+      // Lower-RIGHT flexure column (leaving REAL OPEN LOWER-LEFT S-BEAM SLOT X=-23..+3, Y=-21..-13!)
+      addBox(steel, 13.0, -17.0, 1.0, 20, 8, 14.0, '#cbd5e1', true);
+
+      // Bottom solid block around lower bore (Y=-67..-21, with real open bore at Y=-51!)
+      addBox(steel, 0, -31.5, 1.0, 46, 21, 14.0, '#cbd5e1', true);
+      addBox(steel, 0, -63.5, 1.0, 44, 7, 14.0, '#cbd5e1', true);
+      addBox(steel, -15.5, -51.0, 1.0, 15, 18, 14.0, '#cbd5e1', true);
+      addBox(steel, 15.5, -51.0, 1.0, 15, 18, 14.0, '#cbd5e1', true);
+      addRingZ(steel, 0, -51.0, -6.4, 8.4, 7.6, 10.0, 18, '#64748b', true);
+
+      // Signature WHITE SILICONE potting across the central S-beam web (Z=+8.0..+10.5, Photo 1!)
+      addRoundedPrism(steel, 3.0, 0, 9.25, 34, 17, 2.5, 5, 4, '#f8fafc', false);
+      // 2 Signature RED WASHERS + silver Phillips screw heads bolting S-beam to rear chassis (Photo 1!)
+      [-11.5, 11.5].forEach(sx => {
+        addCylinder(steel, sx, -34, 8.45, 5.4, 0.9, 'z', 14, '#dc2626');
+        addCylinder(steel, sx, -34, 9.15, 3.0, 1.4, 'z', 12, '#e2e8f0');
+        addBox(steel, sx, -34, 9.9, 3.6, 0.7, 0.25, '#475569', false);
+        addBox(steel, sx, -34, 9.9, 0.7, 3.6, 0.25, '#475569', false);
+      });
+      parts.steel = steel;
+
+      // OPTIONAL HARDWARE SHACKLE + J-HOOK (toggled via "Ganchos" checkbox so user can compare bare Photos 1&2 OR complete scale!)
+      const hooks = createMeshBuilder('hooks', 0, 0.75, 48, false);
+      addTube(hooks, [[-17, 51, 1.0], [17, 51, 1.0]], 4.0, 12, '#64748b', true);
+      const shacklePath = [[-15, 51, 1.0], [-15, 92, 1.0]];
+      for (let i = 1; i < 14; i++) {
+        const a = Math.PI - (Math.PI * i) / 14;
+        shacklePath.push([Math.cos(a) * 15, 92 + Math.sin(a) * 20, 1.0]);
+      }
+      shacklePath.push([15, 92, 1.0], [15, 51, 1.0]);
+      addTube(hooks, shacklePath, 4.2, 12, '#cbd5e1', true);
+      addCylinder(hooks, 0, -64, 1.0, 6.0, 18, 'y', 12, '#64748b');
+      const hookPath = [
+        [0, -70, 1.0], [0, -84, 1.0], [9, -92, 1.0], [17, -104, 1.0],
+        [18, -118, 1.0], [9, -130, 1.0], [-4, -133, 1.0], [-16, -125, 1.0], [-20, -110, 1.0]
+      ];
+      addTube(hooks, hookPath, [4.8, 4.9, 4.8, 4.6, 4.4, 4.2, 4.0, 3.6, 3.0], 12, '#cbd5e1', true);
+      addTube(hooks, [[7, -91, 1.0], [-17.5, -110, 1.0]], 1.5, 8, '#64748b', true);
+      parts.hooks = hooks;
+
+      // 3) FRONT PERFBOARD 70 x 30 x 1.6 mm HORIZONTAL (Z=+11.5..+14.6, centered inside front belly ABOVE buttons!)
+      // Matches Tab 2 100% — NO 90-degree rotation needed!
+      const perfboard = createMeshBuilder('perfboard', 46, 0.25, 24, false);
+      // 1.5 mm insulating EVA foam backing (Z=+11.5..+13.0 => 1.0 mm clear of white silicone at +10.5!)
+      addBox(perfboard, 0, 14, 12.25, 68, 28, 1.5, '#334155', false);
+      // Green FR-4 perfboard (70 x 30 x 1.6 mm)
+      addRoundedPrism(perfboard, 0, 14, 13.8, 70, 30, 1.6, 1.5, 2, '#15803d', true);
+      // Top & bottom copper hole rail strips
+      addBox(perfboard, 0, 26.2, 14.68, 62, 1.8, 0.16, '#d97706', false);
+      addBox(perfboard, 0, 1.8, 14.68, 62, 1.8, 0.16, '#d97706', false);
+      for (let px = -30; px <= 30; px += 6) {
+        addCylinder(perfboard, px, 26.2, 14.72, 0.7, 0.14, 'z', 6, '#f59e0b');
+        addCylinder(perfboard, px, 1.8, 14.72, 0.7, 0.14, 'z', 6, '#f59e0b');
+      }
+      parts.perfboard = perfboard;
+
+      // 4) ESP32-C3 SUPERMINI (22.5 x 18.0 mm HORIZONTAL, LEFT side of perfboard, USB-C facing LEFT -X!)
+      // Right next to factory pass-through hole X=-21 so 5V/GND wires are ultra-short!
+      const esp32 = createMeshBuilder('esp32', 46, 0.35, 32, false);
+      addBox(esp32, -19.5, 14, 15.4, 22.5, 18.0, 1.6, '#6b21a8', true);
+      // Silver USB-C port on LEFT edge (X=-28..-31.5, Z=+16.2..+19.4 => 2.1 mm clearance to front cover +21.5!)
+      addRoundedPrism(esp32, -28.0, 14, 17.8, 6.8, 9.0, 3.2, 1.2, 3, '#cbd5e1', true);
+      addBox(esp32, -31.4, 14, 17.8, 0.6, 6.8, 1.8, '#0f172a', false);
+      // Black QFN SoC + crystal + micro-buttons
+      addBox(esp32, -19.0, 14, 16.75, 6.0, 6.0, 1.1, '#0f172a', true);
+      addBox(esp32, -22.0, 19.5, 16.65, 3.2, 2.4, 0.9, '#94a3b8', false);
+      // Signature RED ceramic 2.4 GHz BLE antenna on RIGHT edge facing front plastic (+Z)!
+      addBox(esp32, -10.3, 14, 17.25, 3.2, 5.6, 2.1, '#ef4444', true);
+      // Twin horizontal 8-pin gold header rows (bottom row = 5V, GND, 3V3, G4, G3, G2, G1, G0 from left to right!)
+      for (let i = 0; i < 8; i++) {
+        const px = -28.4 + i * 2.54;
+        addCylinder(esp32, px, 6.4, 16.35, 0.65, 0.6, 'z', 6, '#f59e0b');
+        addCylinder(esp32, px, 21.6, 16.35, 0.65, 0.6, 'z', 6, '#f59e0b');
+      }
+      parts.esp32 = esp32;
+
+      // 5) COMPACT XFW-HX711 MODULE (24.0 x 16.0 mm HORIZONTAL, Cols 13-21, matching real photo!)
+      // Digital pins on LEFT edge (VCC, SCK, DT, GND top->bottom), Analog pins on RIGHT edge (B+, B-, A+, A-, E-, E+)
+      const hx711 = createMeshBuilder('hx711', 46, 0.32, 28, false);
+      addBox(hx711, 10.5, 13.5, 15.4, 24.0, 16.0, 1.6, '#16a34a', true);
+      // Black 16-pin SOP HX711 IC chip (vertical in real XFW-HX711!)
+      addBox(hx711, 10.5, 13.5, 16.95, 5.6, 11.2, 1.5, '#0f172a', true);
+      addBox(hx711, 7.2, 13.5, 16.35, 1.1, 10.2, 0.4, '#cbd5e1', false);
+      addBox(hx711, 13.8, 13.5, 16.35, 1.1, 10.2, 0.4, '#cbd5e1', false);
+      // Left 4 digital pads (VCC, SCK, DT, GND) & Right 6 analog pads (B+, B-, A+, A-, E-, E+)
+      for (let i = 0; i < 4; i++) {
+        addCylinder(hx711, 0.3, 17.3 - i * 2.54, 16.4, 0.75, 0.8, 'z', 8, '#f59e0b');
+      }
+      for (let i = 0; i < 6; i++) {
+        addCylinder(hx711, 20.6, 19.8 - i * 2.54, 16.4, 0.75, 0.8, 'z', 8, '#f59e0b');
+      }
+      parts.hx711 = hx711;
+
+      // 6) FRONT ORANGE SHELL HALF (translucent in X-Ray) + CRISP OPAQUE DARK LCD BEZEL & 3 BUTTONS (frontBezel)
+      const front = createMeshBuilder('front', 84, 0.30, 26, true);
+      // Matching stepped front orange shell rim (Z=+8.5..+22.0)
+      addHollowPolyShell(front, outerPoly, innerPoly, 8.5, 22.0, '#ea580c');
+      // Solid front orange face backing around bezel (Z=+21.5..+23.2)
+      addBox(front, 0, 50, 22.3, 48, 36, 1.7, '#ea580c', false);
+      addBox(front, 0, -50, 22.3, 48, 36, 1.7, '#ea580c', false);
+      addBox(front, 0, 0, 22.3, 82, 64, 1.7, '#ea580c', false);
+      parts.front = front;
+
+      // Always-opaque crisp dark LCD panel + cyan glass + 3 raised rubber buttons + rear contact strip
+      const frontBezel = createMeshBuilder('front', 84, 0.28, 28, false);
+      addRoundedPrism(frontBezel, 0, 0, 23.6, 70, 56, 1.4, 6, 4, '#1e293b', true);
+      addRoundedPrism(frontBezel, 0, 12, 24.45, 52, 22, 0.6, 2, 3, '#38bdf8', false);
+      addRoundedPrism(frontBezel, 0, 25, 24.4, 46, 3.8, 0.6, 1, 2, '#f97316', false);
+      [-18, 0, 18].forEach((bx, idx) => {
+        addCylinder(frontBezel, bx, -15, 24.5, 5.4, 1.0, 'z', 14, '#0f172a');
+        addCylinder(frontBezel, bx, -15, 25.4, 4.5, 1.6, 'z', 14, idx === 1 ? '#06b6d4' : '#64748b');
+      });
+      addBox(frontBezel, 0, -15, 20.6, 48, 10, 1.0, '#0e7490', false);
+      parts.frontBezel = frontBezel;
+
+      // 7) REAR LIPO 103450 (50 x 34 x 10.0 mm HORIZONTAL!) inside rear 56x48x17 mm 3xAA box (Z=-18.5..-8.5)
+      const lipo = createMeshBuilder('lipo', -44, 0.55, 36, false);
+      addRoundedPrism(lipo, 0, 6, -13.5, 50, 34, 9.6, 3.0, 4, '#cbd5e1', true);
+      // Folded silver pouch top & bottom seams
+      addBox(lipo, 0, 23.2, -13.5, 45, 0.9, 1.6, '#94a3b8', false);
+      addBox(lipo, 0, -11.2, -13.5, 45, 0.9, 1.6, '#94a3b8', false);
+      // Amber Kapton PCM strip on LEFT (-X) end — right above the factory wire pass-through hole X=-21!
+      addBox(lipo, -22.2, 6, -13.5, 5.8, 33.4, 10.0, '#eab308', true);
+      // Thin 3M double-sided foam mounting pad against cast-aluminum divider wall (Z=-8.5..-8.0)
+      addBox(lipo, 0, 6, -8.25, 36, 24, 0.5, '#475569', false);
+      parts.lipo = lipo;
+
+      // 8) REAR TP4056 USB-C (26 x 17 x 4.0 mm) stacked on rear of LiPo w/ 1 mm EVA (Z=-23.5..-19.5)
+      //    USB-C on RIGHT (+X) 17 mm short edge (wide open under rear door!), 4 pads on LEFT (-X) edge right by hole X=-21!
+      const tp4056 = createMeshBuilder('tp4056', -54, 0.35, 30, false);
+      // 1 mm EVA insulating pad between LiPo (-18.5) and TP4056 (-19.5)
+      addBox(tp4056, 2, -12, -19.0, 24, 15, 1.0, '#334155', false);
+      // Blue TP4056 PCB (26 x 17 x 1.6 mm: Z=-21.1..-19.5)
+      addBox(tp4056, 2, -12, -20.3, 26, 17, 1.6, '#2563eb', true);
+      // Brushed silver USB-C receptacle on RIGHT (+X) 17 mm short edge (Z=-23.5..-20.5 => 1.5 mm clear of closed door!)
+      addRoundedPrism(tp4056, 13.2, -12, -22.1, 6.8, 9.0, 3.0, 1.2, 3, '#e2e8f0', true);
+      addBox(tp4056, 16.6, -12, -22.1, 0.6, 6.8, 1.7, '#0f172a', false);
+      // TP4056 + DW01A + 8205A protection ICs on rear-facing -Z side
+      addBox(tp4056, 3.5, -11.5, -21.7, 5.0, 4.8, 1.2, '#0f172a', true);
+      addBox(tp4056, -3.5, -9.5, -21.6, 2.8, 2.2, 1.0, '#0f172a', false);
+      addBox(tp4056, -4.2, -14.2, -21.6, 3.2, 3.0, 1.0, '#0f172a', false);
+      // Status LEDs (Red charging / Blue full)
+      addBox(tp4056, 8.2, -6.2, -21.4, 1.4, 2.0, 0.6, '#ef4444', false);
+      addBox(tp4056, 8.2, -17.8, -21.4, 1.4, 2.0, 0.6, '#38bdf8', false);
+      // 4 gold pads aligned on LEFT (-X = -9.6) 17 mm short edge: B+ (-6), B- (-10), OUT+ (-14), OUT- (-18)
+      [-6.0, -10.0, -14.0, -18.0].forEach(py => {
+        addCylinder(tp4056, -9.6, py, -21.25, 1.05, 0.5, 'z', 8, '#f59e0b');
+      });
+      parts.tp4056 = tp4056;
+
+      // 9) REAR BATTERY DOOR (60 x 52 x 2.2 mm, Z=-27.2..-25.0, single screw on -X side matching Photo 2!)
+      const backdoor = createMeshBuilder('backdoor', -86, 0.30, 26, false);
+      addRoundedPrism(backdoor, 0, 0, -26.1, 60, 52, 2.2, 4, 3, '#ea580c', true);
+      // Screw ear tab on -X side (RIGHT side in Photo 2!) + silver screw head
+      addRoundedPrism(backdoor, -32.5, -4, -26.1, 8, 11, 2.2, 3.5, 3, '#ea580c', false);
+      addCylinder(backdoor, -34.5, -4, -27.4, 2.4, 0.9, 'z', 10, '#cbd5e1');
+      // Clip latch on +X side
+      addBox(backdoor, 29.0, 0, -24.2, 2.2, 14, 2.0, '#c2410c', false);
+      parts.backdoor = backdoor;
+
+      return parts;
+    }
+
+    // Dynamic 3D wiring harness — routed THROUGH THE REAL FACTORY HOLE in the orange cast wall!
+    function buildDynamicWires(explodeVal) {
+      const wires = createMeshBuilder('wires', 0, 0.35, 24, false);
+      const zEsp = 16.35 + 46 * explodeVal;
+      const zHx = 16.4 + 46 * explodeVal;
+      const zBtn = 20.6 + 84 * explodeVal;
+      const zBat = -13.5 - 44 * explodeVal;
+      const zTp = -21.25 - 54 * explodeVal;
+
+      // A) 4 Load-cell wires MULTIMETER-VERIFIED (991 Ohm pairs: Preto↔Vermelho, Verde↔Branco) -> XFW-HX711 right pads (F21..I21)
+      const cellCols = ['#22c55e', '#cbd5e1', '#ef4444', '#475569']; // A+ Vd, A- Br, E- Vm, E+ Pt top->bottom
+      cellCols.forEach((col, i) => {
+        const padY = 14.72 - i * 2.54;
+        const p0 = [19.5, 4.5 - i * 2.0, 9.5];
+        const p1 = [27.0 + i * 0.6, 6.0 - i * 1.8, 10.6 + 16 * explodeVal];
+        const p2 = [25.5 + i * 0.4, padY, zHx - 3.5 - 8 * explodeVal];
+        const p3 = [20.6, padY, zHx];
+        addTube(wires, cubicBezierPts(p0, p1, p2, p3, 14), 0.65, 7, col, true);
+      });
+
+      // B) LiPo PCM (X=-25) -> TP4056 B+ / B- (X=-9.6) — ultra-short neat pair inside the rear 3xAA box!
+      const lipoRed = cubicBezierPts([-25.2, 10.0, zBat], [-27.0, 4.0, (zBat + zTp) * 0.5], [-18.0, -5.0, zTp - 1.5], [-9.6, -6.0, zTp], 14);
+      addTube(wires, lipoRed, 0.8, 7, '#ef4444', true);
+      const lipoBlk = cubicBezierPts([-25.2, 5.0, zBat], [-27.0, -2.0, (zBat + zTp) * 0.5], [-18.5, -9.5, zTp - 1.5], [-9.6, -10.0, zTp], 14);
+      addTube(wires, lipoBlk, 0.8, 7, '#334155', true);
+
+      // C) 3rd yellow NTC wire neatly folded + capped with black heat-shrink on top of LiPo PCM
+      const ntcPts = cubicBezierPts([-25.2, 16.0, zBat], [-26.5, 22.5, zBat], [-20.0, 24.5, zBat], [-14.0, 23.0, zBat], 8);
+      addTube(wires, ntcPts, 0.65, 7, '#eab308', true);
+      addTube(wires, [[-16.0, 23.8, zBat], [-12.2, 22.6, zBat]], 1.1, 8, '#0f172a', true);
+
+      // D) TP4056 OUT+/OUT- -> PASSING STRAIGHT THROUGH THE REAL FACTORY PASS-THROUGH HOLE (X=-21, Y=-11, Z=-7) -> ESP32 5V & GND!
+      // Two stitched Bezier segments pinned right through the exact hole center [-21, -11, -7]!
+      // Segment 1 (Rear bay -> Factory hole):
+      addTube(wires, cubicBezierPts([-9.6, -14.0, zTp], [-18.0, -13.5, zTp + 4 + 16 * explodeVal], [-20.4, -10.5, -10.0 - 12 * explodeVal], [-20.6, -10.4, -7.0], 12), 0.8, 7, '#ef4444', true);
+      addTube(wires, cubicBezierPts([-9.6, -18.0, zTp], [-19.5, -16.0, zTp + 4 + 16 * explodeVal], [-21.4, -11.6, -10.0 - 12 * explodeVal], [-21.4, -11.6, -7.0], 12), 0.8, 7, '#64748b', true);
+      // Segment 2 (Factory hole -> Left cavity beside S-beam -> ESP32 TOP ROW C03 5V & C04 GND at Y=+21.6):
+      addTube(wires, cubicBezierPts([-20.6, -10.4, -7.0], [-30.0, 0.0, 4.0 + 12 * explodeVal], [-31.0, 18.0, zEsp - 5.0 - 10 * explodeVal], [-28.4, 21.6, zEsp], 14), 0.8, 7, '#ef4444', true);
+      addTube(wires, cubicBezierPts([-21.4, -11.6, -7.0], [-31.5, -2.0, 4.0 + 12 * explodeVal], [-28.5, 16.0, zEsp - 5.0 - 10 * explodeVal], [-25.86, 21.6, zEsp], 14), 0.8, 7, '#64748b', true);
+
+      // E) Front Button contact strip (Y=-15) -> ESP32 TOP ROW GPIO1 (C09, X=-13.16) & GND (C04, X=-25.86)
+      addTube(wires, cubicBezierPts([-6.0, -11.0, zBtn], [-10.0, 6.0, (zBtn + zEsp) * 0.5], [-13.0, 17.0, zEsp + 4 + 6 * explodeVal], [-13.16, 21.6, zEsp], 12), 0.62, 7, '#06b6d4', true);
+      addTube(wires, cubicBezierPts([-18.0, -11.0, zBtn], [-23.0, 4.0, (zBtn + zEsp) * 0.5], [-25.8, 16.0, zEsp + 4 + 6 * explodeVal], [-25.86, 21.6, zEsp], 12), 0.62, 7, '#64748b', true);
+
+      return wires;
+    }
+
+    // =========================================================================
+    // 5. WEBGL1 ENGINE (Z-BUFFER, 3-POINT + FRESNEL SHADING, X-RAY / SOLID)
+    // =========================================================================
+    const glCanvas = document.getElementById('viewport3d-gl');
+    const hudCanvas = document.getElementById('viewport3d-hud');
+    const hudCtx = hudCanvas.getContext('2d');
+    const wrapEl = document.getElementById('viewport3d-wrap');
+    const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+    const rendererBadge = document.getElementById('renderer-badge');
+
+    const staticParts = buildStaticParts();
+    let wireMesh = buildDynamicWires(0.65);
+
+    let selectedId = 'steel';
+    let yaw = -0.60, targetYaw = -0.60;
+    let pitch = 0.24, targetPitch = 0.24;
+    let zoom = 1.0, targetZoom = 1.0;
+    let explode = 0.65;
+    let shellMode = 'solid'; // 'solid' | 'xray' | 'off'
+    let showWires = true;
+    let showHooks = false;
+    let needsRender = true;
+    let animRunning = false;
+
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2), nf = 1 / (near - far);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+    }
+    function mat4Multiply(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+    function buildViewMatrix(yAngle, pAngle, dist) {
+      const cy = Math.cos(yAngle), sy = Math.sin(yAngle);
+      const cx = Math.cos(pAngle), sx = Math.sin(pAngle);
+      const rotY = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
+      const rotX = new Float32Array([1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1]);
+      const trans = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 4, -dist, 1]);
+      return mat4Multiply(trans, mat4Multiply(rotX, rotY));
+    }
+    function projectPoint(pt, mvp, W, H) {
+      const x = pt[0], y = pt[1], z = pt[2];
+      const cx = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
+      const cy = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
+      const cz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
+      const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15] || 1;
+      return [(cx / cw * 0.5 + 0.5) * W, (0.5 - cy / cw * 0.5) * H, cz / cw];
+    }
+
+    function getCameraDist() {
+      return (showHooks ? 520 : 410) / zoom;
+    }
+
+    function pickPartAt(clientX, clientY) {
+      const rect = wrapEl.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+      const aspect = rect.width / Math.max(1, rect.height);
+      const tanHalf = Math.tan((34 * Math.PI) / 360);
+      const camDir = norm3([nx * aspect * tanHalf, ny * tanHalf, -1]);
+      const dist = getCameraDist();
+
+      const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+      const cx = Math.cos(-pitch), sx = Math.sin(-pitch);
+      const invRot = v => {
+        const y1 = v[1] * cx - v[2] * sx;
+        const z1 = v[1] * sx + v[2] * cx;
+        return [v[0] * cy + z1 * sy, y1, -v[0] * sy + z1 * cy];
+      };
+      const rayO = invRot([0, -4, dist]);
+      const rayD = norm3(invRot(camDir));
+
+      let bestId = null, bestT = Infinity;
+      const pickOrder = ['esp32', 'hx711', 'perfboard', 'tp4056', 'lipo', 'backdoor', 'steel', 'front', 'chassis'];
+      for (const id of pickOrder) {
+        if ((id === 'chassis' || id === 'front') && shellMode === 'off') continue;
+        const mb = staticParts[id];
+        const dz = mb.explodeZ * explode;
+        const bmin = [mb.min[0] - 1, mb.min[1] - 1, mb.min[2] + dz - 1];
+        const bmax = [mb.max[0] + 1, mb.max[1] + 1, mb.max[2] + dz + 1];
+        let tmin = -Infinity, tmax = Infinity;
+        for (let a = 0; a < 3; a++) {
+          if (Math.abs(rayD[a]) < 1e-6) {
+            if (rayO[a] < bmin[a] || rayO[a] > bmax[a]) { tmin = Infinity; break; }
+          } else {
+            let t1 = (bmin[a] - rayO[a]) / rayD[a], t2 = (bmax[a] - rayO[a]) / rayD[a];
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+            tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+          }
+        }
+        if (tmax >= Math.max(0, tmin) && tmin < bestT) {
+          if ((id === 'chassis' || id === 'front') && shellMode === 'xray' && bestId !== null) continue;
+          bestT = tmin; bestId = id;
+        }
+      }
+      return bestId;
+    }
+
+    let glState = null;
+
+    function initWebGL() {
+      if (!gl) { rendererBadge.textContent = 'Sem WebGL'; return; }
+      const vsMeshSrc = `
+        attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol;
+        uniform mat4 uProj; uniform mat4 uView; uniform vec3 uOffset;
+        varying vec3 vViewPos; varying vec3 vViewNorm; varying vec3 vCol;
+        void main() {
+          vec4 vp = uView * vec4(aPos + uOffset, 1.0);
+          vViewPos = vp.xyz;
+          vViewNorm = normalize(mat3(uView) * aNorm);
+          vCol = aCol;
+          gl_Position = uProj * vp;
+        }
+      `;
+      const fsMeshSrc = `
+        precision mediump float;
+        varying vec3 vViewPos; varying vec3 vViewNorm; varying vec3 vCol;
+        uniform float uAlpha; uniform float uSpecStrength; uniform float uSpecPower;
+        uniform float uFresnel; uniform float uSelected; uniform float uIsLightTheme;
+        void main() {
+          vec3 N = normalize(vViewNorm);
+          if (!gl_FrontFacing) N = -N;
+          vec3 V = normalize(-vViewPos);
+          vec3 L1 = normalize(vec3(0.45, 0.72, 0.65));
+          vec3 L2 = normalize(vec3(-0.65, 0.15, -0.45));
+          float diff1 = max(dot(N, L1), 0.0);
+          float diff2 = max(dot(N, L2), 0.0);
+          float hemi = 0.5 + 0.5 * N.y;
+          vec3 H1 = normalize(L1 + V);
+          float spec = pow(max(dot(N, H1), 0.0), uSpecPower) * uSpecStrength;
+          float amb = mix(0.28, 0.42, uIsLightTheme) + 0.18 * hemi;
+          vec3 color = vCol * (amb + 0.68 * diff1 + 0.22 * diff2) + vec3(spec);
+          float rim = pow(1.0 - max(dot(N, V), 0.0), 2.3);
+          if (uFresnel > 0.01) color += vec3(1.0, 0.55, 0.20) * rim * uFresnel;
+          if (uSelected > 0.5) color = mix(color, vec3(1.0), 0.14) + vec3(0.35, 0.78, 1.0) * rim * 0.65;
+          float outAlpha = uFresnel > 0.01 ? clamp(uAlpha + rim * 0.30, 0.10, 0.68) : uAlpha;
+          gl_FragColor = vec4(clamp(color, 0.0, 1.0), outAlpha);
+        }
+      `;
+      const vsLineSrc = `
+        attribute vec3 aPos; uniform mat4 uProj; uniform mat4 uView; uniform vec3 uOffset; uniform float uZBias;
+        void main() { vec4 vp = uView * vec4(aPos + uOffset, 1.0); vp.z += uZBias; gl_Position = uProj * vp; }
+      `;
+      const fsLineSrc = `precision mediump float; uniform vec4 uColor; void main() { gl_FragColor = uColor; }`;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader:', gl.getShaderInfoLog(s));
+        return s;
+      };
+      const prog = (vs, fs) => {
+        const p = gl.createProgram();
+        gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p); return p;
+      };
+      const meshProg = prog(vsMeshSrc, fsMeshSrc);
+      const lineProg = prog(vsLineSrc, fsLineSrc);
+
+      const uploadMesh = mb => {
+        const mk = arr => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
+        return {
+          posBuf: mk(mb.pos), normBuf: mk(mb.norm), colBuf: mk(mb.col),
+          lineBuf: mb.lines.length ? mk(mb.lines) : null,
+          vertCount: mb.pos.length / 3, lineCount: mb.lines.length / 3, meta: mb
+        };
+      };
+
+      const gpuParts = {};
+      Object.keys(staticParts).forEach(k => { gpuParts[k] = uploadMesh(staticParts[k]); });
+      const wireGpu = { posBuf: gl.createBuffer(), normBuf: gl.createBuffer(), colBuf: gl.createBuffer(), vertCount: 0 };
+
+      // Reference floor grid (at Y = -82 mm for bare scale, dynamically offset down if hooks shown)
+      const gridPts = [];
+      for (let g = -100; g <= 100; g += 20) {
+        gridPts.push(g, 0, -100, g, 0, 100);
+        gridPts.push(-100, 0, g, 100, 0, g);
+      }
+      const gridBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gridPts), gl.STATIC_DRAW);
+
+      glState = {
+        meshProg, lineProg, gpuParts, wireGpu, gridBuf, gridVerts: gridPts.length / 3,
+        mLoc: {
+          aPos: gl.getAttribLocation(meshProg, 'aPos'), aNorm: gl.getAttribLocation(meshProg, 'aNorm'), aCol: gl.getAttribLocation(meshProg, 'aCol'),
+          uProj: gl.getUniformLocation(meshProg, 'uProj'), uView: gl.getUniformLocation(meshProg, 'uView'), uOffset: gl.getUniformLocation(meshProg, 'uOffset'),
+          uAlpha: gl.getUniformLocation(meshProg, 'uAlpha'), uSpecStrength: gl.getUniformLocation(meshProg, 'uSpecStrength'),
+          uSpecPower: gl.getUniformLocation(meshProg, 'uSpecPower'), uFresnel: gl.getUniformLocation(meshProg, 'uFresnel'),
+          uSelected: gl.getUniformLocation(meshProg, 'uSelected'), uIsLightTheme: gl.getUniformLocation(meshProg, 'uIsLightTheme')
+        },
+        lLoc: {
+          aPos: gl.getAttribLocation(lineProg, 'aPos'), uProj: gl.getUniformLocation(lineProg, 'uProj'),
+          uView: gl.getUniformLocation(lineProg, 'uView'), uOffset: gl.getUniformLocation(lineProg, 'uOffset'),
+          uZBias: gl.getUniformLocation(lineProg, 'uZBias'), uColor: gl.getUniformLocation(lineProg, 'uColor')
+        }
+      };
+      uploadDynamicWires();
+    }
+
+    function uploadDynamicWires() {
+      if (!gl || !glState) return;
+      wireMesh = buildDynamicWires(explode);
+      const wg = glState.wireGpu;
+      gl.bindBuffer(gl.ARRAY_BUFFER, wg.posBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wireMesh.pos), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, wg.normBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wireMesh.norm), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, wg.colBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wireMesh.col), gl.DYNAMIC_DRAW);
+      wg.vertCount = wireMesh.pos.length / 3;
+    }
+
+    function cssColorToRgba01(str, fallbackHex) {
+      const tmp = document.createElement('canvas').getContext('2d');
+      tmp.fillStyle = fallbackHex; tmp.fillStyle = str || fallbackHex;
+      const c = tmp.fillStyle;
+      if (c.startsWith('#')) { const [r, g, b] = hexToRgb01(c); return [r, g, b, 1]; }
+      const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1] / 255, +m[2] / 255, +m[3] / 255, 1] : [0.06, 0.09, 0.16, 1];
+    }
+
+    function resizeViewport() {
+      const rect = wrapEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      glCanvas.width = Math.round(rect.width * dpr); glCanvas.height = Math.round(rect.height * dpr);
+      hudCanvas.width = Math.round(rect.width * dpr); hudCanvas.height = Math.round(rect.height * dpr);
+      hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+
+    function drawMeshObject(gpuObj, dz, alpha, fresnel, isSelected) {
+      const loc = glState.mLoc;
+      gl.uniform3f(loc.uOffset, 0, 0, dz);
+      gl.uniform1f(loc.uAlpha, alpha);
+      gl.uniform1f(loc.uSpecStrength, gpuObj.meta.specStrength);
+      gl.uniform1f(loc.uSpecPower, gpuObj.meta.specPower);
+      gl.uniform1f(loc.uFresnel, fresnel);
+      gl.uniform1f(loc.uSelected, isSelected ? 1.0 : 0.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpuObj.posBuf); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aPos);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpuObj.normBuf); gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aNorm);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpuObj.colBuf); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aCol);
+      gl.drawArrays(gl.TRIANGLES, 0, gpuObj.vertCount);
+    }
+
+    function drawLineBuffer(buf, count, offset3, zBias, rgba) {
+      const loc = glState.lLoc;
+      gl.uniform3f(loc.uOffset, offset3[0], offset3[1], offset3[2]);
+      gl.uniform1f(loc.uZBias, zBias);
+      gl.uniform4f(loc.uColor, rgba[0], rgba[1], rgba[2], rgba[3]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aPos);
+      gl.drawArrays(gl.LINES, 0, count);
+    }
+
+    function renderFrame() {
+      const rect = wrapEl.getBoundingClientRect();
+      const W = rect.width, H = rect.height;
+      if (!W || !H) return;
+
+      const st = getComputedStyle(document.documentElement);
+      const bgStr = st.getPropertyValue('--background').trim() || '#0f172a';
+      const fgStr = st.getPropertyValue('--foreground').trim() || '#f8fafc';
+      const cardStr = st.getPropertyValue('--card').trim() || '#1e293b';
+      const mutedStr = st.getPropertyValue('--muted-foreground').trim() || '#94a3b8';
+      const borderStr = st.getPropertyValue('--border').trim() || '#334155';
+      const primaryStr = st.getPropertyValue('--primary').trim() || '#3b82f6';
+
+      const bgRgba = cssColorToRgba01(bgStr, '#0f172a');
+      const isLight = (bgRgba[0] * 0.299 + bgRgba[1] * 0.587 + bgRgba[2] * 0.114) > 0.55;
+      const borderRgba = cssColorToRgba01(borderStr, '#334155');
+      const primaryRgba = cssColorToRgba01(primaryStr, '#3b82f6');
+
+      const aspect = W / H;
+      const projMat = mat4Perspective((34 * Math.PI) / 180, aspect, 10, 2400);
+      const viewMat = buildViewMatrix(yaw, pitch, getCameraDist());
+      const mvpMat = mat4Multiply(projMat, viewMat);
+      const floorY = showHooks ? -142 : -82;
+
+      if (gl && glState) {
+        gl.clearColor(bgRgba[0], bgRgba[1], bgRgba[2], 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        // 1) Floor grid
+        gl.useProgram(glState.lineProg);
+        gl.uniformMatrix4fv(glState.lLoc.uProj, false, projMat);
+        gl.uniformMatrix4fv(glState.lLoc.uView, false, viewMat);
+        gl.depthMask(true);
+        drawLineBuffer(glState.gridBuf, glState.gridVerts, [0, floorY, 0], 0.0, [borderRgba[0], borderRgba[1], borderRgba[2], isLight ? 0.45 : 0.28]);
+
+        // 2) Opaque pass (strict Z-buffer!)
+        gl.useProgram(glState.meshProg);
+        gl.uniformMatrix4fv(glState.mLoc.uProj, false, projMat);
+        gl.uniformMatrix4fv(glState.mLoc.uView, false, viewMat);
+        gl.uniform1f(glState.mLoc.uIsLightTheme, isLight ? 1.0 : 0.0);
+        gl.depthMask(true);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.BACK);
+
+        const opaqueIds = ['steel', 'perfboard', 'hx711', 'esp32', 'lipo', 'tp4056', 'backdoor'];
+        if (showHooks) opaqueIds.push('hooks');
+        if (shellMode !== 'off') opaqueIds.push('frontBezel');
+        if (shellMode === 'solid') opaqueIds.push('chassis', 'front');
+
+        opaqueIds.forEach(id => {
+          const gpuObj = glState.gpuParts[id];
+          drawMeshObject(gpuObj, gpuObj.meta.explodeZ * explode, 1.0, 0.0, gpuObj.meta.partId === selectedId);
+        });
+
+        // Wires pass (opaque)
+        if (showWires && glState.wireGpu.vertCount > 0) {
+          const loc = glState.mLoc;
+          gl.uniform3f(loc.uOffset, 0, 0, 0); gl.uniform1f(loc.uAlpha, 1.0);
+          gl.uniform1f(loc.uSpecStrength, 0.35); gl.uniform1f(loc.uSpecPower, 24.0);
+          gl.uniform1f(loc.uFresnel, 0.0); gl.uniform1f(loc.uSelected, 0.0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, glState.wireGpu.posBuf); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aPos);
+          gl.bindBuffer(gl.ARRAY_BUFFER, glState.wireGpu.normBuf); gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aNorm);
+          gl.bindBuffer(gl.ARRAY_BUFFER, glState.wireGpu.colBuf); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.aCol);
+          gl.drawArrays(gl.TRIANGLES, 0, glState.wireGpu.vertCount);
+        }
+
+        // Crisp CAD silhouette edge lines on opaque parts
+        gl.useProgram(glState.lineProg);
+        gl.uniformMatrix4fv(glState.lLoc.uProj, false, projMat);
+        gl.uniformMatrix4fv(glState.lLoc.uView, false, viewMat);
+        opaqueIds.forEach(id => {
+          const gpuObj = glState.gpuParts[id];
+          if (!gpuObj.lineBuf) return;
+          const isSel = id === selectedId;
+          const rgba = isSel
+            ? [primaryRgba[0], primaryRgba[1], primaryRgba[2], 0.95]
+            : (isLight ? [0.15, 0.2, 0.3, 0.22] : [0.85, 0.9, 1.0, 0.14]);
+          drawLineBuffer(gpuObj.lineBuf, gpuObj.lineCount, [0, 0, gpuObj.meta.explodeZ * explode], isSel ? 0.55 : 0.2, rgba);
+        });
+
+        // 3) Translucent X-Ray pass for orange cast-aluminum rear chassis + front half (2-pass back then front)
+        if (shellMode === 'xray') {
+          const xrayIds = ['chassis', 'front'];
+          // Order back-to-front by current camera Z so front and rear translucent shells blend cleanly!
+          const sortedXray = xrayIds.map(id => {
+            const g = glState.gpuParts[id];
+            const zc = (g.meta.min[2] + g.meta.max[2]) * 0.5 + g.meta.explodeZ * explode;
+            const vz = -Math.sin(yaw) * 0 + Math.cos(yaw) * zc; // approx view Z
+            return { id, g, vz };
+          }).sort((a, b) => a.vz - b.vz);
+
+          sortedXray.forEach(({ id, g }) => {
+            const isSel = id === selectedId;
+            const dz = g.meta.explodeZ * explode;
+            gl.useProgram(glState.meshProg);
+            gl.depthMask(false);
+            gl.enable(gl.CULL_FACE);
+
+            gl.cullFace(gl.FRONT);
+            drawMeshObject(g, dz, isSel ? 0.28 : 0.16, 0.45, isSel);
+            gl.cullFace(gl.BACK);
+            drawMeshObject(g, dz, isSel ? 0.36 : 0.24, 0.65, isSel);
+
+            if (g.lineBuf) {
+              gl.useProgram(glState.lineProg);
+              drawLineBuffer(g.lineBuf, g.lineCount, [0, 0, dz], 0.25, isSel ? [primaryRgba[0], primaryRgba[1], primaryRgba[2], 0.95] : [0.98, 0.45, 0.12, 0.58]);
+            }
+            gl.depthMask(true);
           });
         }
       }
-      return faces;
-    }
 
-    // Build all realistic 3D models once (in real mm!)
-    function buildSceneMeshes() {
-      const meshes = [];
+      // 4) 2D HUD OVERLAY
+      hudCtx.clearRect(0, 0, W, H);
+      const sideFactor = Math.abs(Math.sin(yaw));
 
-      // 1. OUTER ORANGE ALUMINUM HOUSING (80 x 140 x 36 mm, rounded corners r=12)
-      meshes.push(...makeRoundedRectPrism('shell', 0, 0, 0, 80, 140, 34, 12, 3, '#ea580c', 0.16, 0, true, false));
-      // Decorative orange top/bottom collar bosses where steel pins exit
-      meshes.push(...makeBox('shell', 0, 72, 0, 26, 6, 22, '#c2410c', 0.28, 0, true));
-      meshes.push(...makeBox('shell', 0, -72, 0, 24, 6, 22, '#c2410c', 0.28, 0, true));
-
-      // 2. FRONT PLASTIC FACEPLATE + RECESSED LCD WINDOW + 3 ROUND BUTTONS (at +Z = +18)
-      meshes.push(...makeRoundedRectPrism('front', 0, 0, 18.5, 72, 130, 3, 10, 3, '#1e293b', 0.72, 58, false));
-      // Recessed LCD window cutout (52 x 24 mm, silver/cyan glass look)
-      meshes.push(...makeBox('front', 0, 32, 20.4, 52, 24, 1.2, '#38bdf8', 0.45, 58));
-      // Label strip above LCD ("CRANE SCALE 300kg" band)
-      meshes.push(...makeBox('front', 0, 52, 20.3, 48, 6, 0.8, '#f97316', 0.85, 58));
-      // 3 physical rubber buttons at bottom of front panel (ON/OFF, TARE, UNIT)
-      [-20, 0, 20].forEach((bx, idx) => {
-        meshes.push(...makeRoundedRectPrism('front', bx, -24, 20.8, 12, 12, 2.2, 5.5, 2, idx === 1 ? '#06b6d4' : '#475569', 0.95, 58));
-      });
-
-      // 3. CENTRAL STEEL LOAD CELL (24 x 118 x 14 mm) + TOP U-SHACKLE + BOTTOM J-HOOK + WHITE SILICONE
-      // Upper and lower steel blocks with machined gap / binocular web
-      meshes.push(...makeBox('steel', -2, 34, 0, 24, 50, 14, '#94a3b8', 0.96, 0));
-      meshes.push(...makeBox('steel', -2, -34, 0, 24, 50, 14, '#94a3b8', 0.96, 0));
-      // Side flex webs around center cutout
-      meshes.push(...makeBox('steel', -10, 0, 0, 7, 22, 14, '#cbd5e1', 0.96, 0));
-      meshes.push(...makeBox('steel', 6, 0, 0, 7, 22, 14, '#cbd5e1', 0.96, 0));
-      // White silicone strain-gauge protection blob in center (DO NOT TOUCH)
-      meshes.push(...makeBox('steel', -2, 0, 0, 14, 18, 15.5, '#f8fafc', 0.95, 0));
-      meshes.push(...makeBox('steel', -2, 0, 7.9, 10, 10, 1, '#ef4444', 0.9, 0)); // red warning dot on silicone
-      // Steel pin heads top & bottom
-      meshes.push(...makeBox('steel', -2, 54, 0, 28, 8, 16, '#64748b', 0.95, 0));
-      meshes.push(...makeBox('steel', -2, -54, 0, 28, 8, 16, '#64748b', 0.95, 0));
-
-      // Realistic curved TOP U-SHACKLE (10mm steel rod, rises from y=58 to y=102)
-      const shacklePath = [];
-      shacklePath.push([-14, 62, 0], [-14, 82, 0]);
-      for (let i = 0; i <= 10; i++) {
-        const a = Math.PI - (Math.PI * i) / 10;
-        shacklePath.push([Math.cos(a) * 14, 82 + Math.sin(a) * 18, 0]);
+      if (explode > 0.10 && sideFactor > 0.22) {
+        const zA = projectPoint([0, 0, -28 - 88 * explode], mvpMat, W, H);
+        const zB = projectPoint([0, 0, 26 + 86 * explode], mvpMat, W, H);
+        hudCtx.save();
+        hudCtx.setLineDash([4, 4]);
+        hudCtx.strokeStyle = mutedStr; hudCtx.globalAlpha = 0.36; hudCtx.lineWidth = 1.1;
+        hudCtx.beginPath(); hudCtx.moveTo(zA[0], zA[1]); hudCtx.lineTo(zB[0], zB[1]); hudCtx.stroke();
+        hudCtx.restore();
       }
-      shacklePath.push([14, 82, 0], [14, 62, 0]);
-      meshes.push(...makeTube('steel', shacklePath, 4.2, 6, '#cbd5e1', 0.98, 0));
-      // Cross bolt pin on shackle
-      meshes.push(...makeTube('steel', [[-19, 64, 0], [19, 64, 0]], 3.6, 6, '#64748b', 0.98, 0));
 
-      // Realistic curved BOTTOM STEEL J-HOOK (drops from y=-58 to y=-114)
-      const hookPath = [
-        [-2, -58, 0], [-2, -74, 0], [5, -80, 0], [13, -89, 0],
-        [14, -101, 0], [7, -110, 0], [-4, -112, 0], [-14, -106, 0], [-17, -95, 0]
-      ];
-      meshes.push(...makeTube('steel', hookPath, 4.4, 6, '#cbd5e1', 0.98, 0));
-      // Spring safety latch across hook opening
-      meshes.push(...makeTube('steel', [[4, -79, 0], [-14, -95, 0]], 1.6, 5, '#64748b', 0.95, 0));
+      if (explode > 0.18 && sideFactor > 0.26) {
+        const rawLabels = [
+          { id: 'front', text: 'Frente', z: 22 + 84 * explode, anchorY: -66 },
+          { id: 'perfboard', text: 'Circuito', z: 15 + 46 * explode, anchorY: -2 },
+          { id: 'steel', text: 'S-Beam', z: 1, anchorY: showHooks ? -133 : -70 },
+          { id: 'lipo', text: 'LiPo+TP', z: -17 - 48 * explode, anchorY: -22 },
+          { id: 'backdoor', text: 'Tampa', z: -26 - 86 * explode, anchorY: -26 }
+        ];
 
-      // 4. PERFBOARD 30 x 70 x 1.6 mm (placed at front plane X=+18, Z=+11.5)
-      meshes.push(...makeBox('perfboard', 18, 8, 11, 30, 70, 1.8, '#15803d', 0.95, 34));
-      // Copper/gold edge rail stripes to make it look like real perfboard
-      meshes.push(...makeBox('perfboard', 7, 8, 12.1, 2.5, 64, 0.4, '#d97706', 0.9, 34));
-      meshes.push(...makeBox('perfboard', 29, 8, 12.1, 2.5, 64, 0.4, '#d97706', 0.9, 34));
+        hudCtx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+        const items = rawLabels.map(l => {
+          const anchor = projectPoint([0, l.anchorY, l.z], mvpMat, W, H);
+          const base = projectPoint([0, floorY - 6, l.z], mvpMat, W, H);
+          const tw = hudCtx.measureText(l.text).width + 14;
+          return { ...l, ax: anchor[0], ay: anchor[1], x: base[0], y: Math.min(H - 18, Math.max(base[1], H - 34)), w: tw };
+        });
 
-      // 5. HX711 MODULE (20 x 34 x 3 mm) mounted upper half of perfboard
-      meshes.push(...makeBox('hx711', 18, 23, 13.8, 20, 34, 2, '#16a34a', 0.98, 36));
-      // Black 16-pin HX711 IC chip on top
-      meshes.push(...makeBox('hx711', 18, 23, 15.5, 6, 11, 1.6, '#1e293b', 0.99, 36));
-      // Gold pin headers top/bottom of HX711
-      meshes.push(...makeBox('hx711', 18, 38, 14.5, 11, 2.5, 2.2, '#f59e0b', 0.95, 36));
-      meshes.push(...makeBox('hx711', 18, 8, 14.5, 11, 2.5, 2.2, '#f59e0b', 0.95, 36));
+        items.sort((a, b) => a.x - b.x);
+        const minGap = 6;
+        for (let pass = 0; pass < 6; pass++) {
+          for (let i = 0; i < items.length - 1; i++) {
+            const a = items[i], b = items[i + 1];
+            const need = (a.w + b.w) / 2 + minGap;
+            const dx = b.x - a.x;
+            if (dx < need) { const push = (need - dx) / 2; a.x -= push; b.x += push; }
+          }
+          if (items[0].x - items[0].w / 2 < 10) items[0].x = 10 + items[0].w / 2;
+          const last = items[items.length - 1];
+          if (last.x + last.w / 2 > W - 10) last.x = W - 10 - last.w / 2;
+        }
 
-      // 6. ESP32-C3 SUPERMINI (18 x 22.5 x 3.5 mm) mounted lower half of perfboard
-      meshes.push(...makeBox('esp32', 18, -11, 13.8, 18, 22.5, 2, '#581c87', 0.98, 36));
-      // Silver USB-C port on top edge
-      meshes.push(...makeBox('esp32', 18, -21, 15.8, 9, 6.5, 3.2, '#cbd5e1', 0.99, 36));
-      // Black ESP32-C3 QFN chip in center
-      meshes.push(...makeBox('esp32', 18, -10, 15.3, 6.5, 6.5, 1.2, '#0f172a', 0.99, 36));
-      // Signature RED ceramic BLE antenna facing front plastic!
-      meshes.push(...makeBox('esp32', 18, -1.5, 15.8, 6, 3.5, 2.2, '#ef4444', 0.99, 36));
+        items.forEach(it => {
+          const isSel = it.id === selectedId
+            || (it.id === 'perfboard' && (selectedId === 'esp32' || selectedId === 'hx711'))
+            || (it.id === 'lipo' && selectedId === 'tp4056')
+            || (it.id === 'steel' && selectedId === 'chassis');
+          hudCtx.save();
+          hudCtx.strokeStyle = isSel ? primaryStr : borderStr;
+          hudCtx.globalAlpha = isSel ? 0.85 : 0.45;
+          hudCtx.lineWidth = 1;
+          hudCtx.beginPath(); hudCtx.moveTo(it.x, it.y - 11); hudCtx.lineTo(it.ax, Math.min(it.y - 16, it.ay + 6)); hudCtx.stroke();
 
-      // Short colored wires connecting steel load cell -> HX711 (visible in exploded view!)
-      const wireCols = ['#ef4444', '#475569', '#22c55e', '#e2e8f0'];
-      wireCols.forEach((col, i) => {
-        const wy = 28 + i * 3.2;
-        meshes.push(...makeTube('hx711', [[5, wy - 10, 4], [10, wy, 9], [16, wy, 13]], 0.9, 4, col, 0.95, 18));
+          hudCtx.globalAlpha = 0.94;
+          hudCtx.fillStyle = cardStr;
+          hudCtx.strokeStyle = isSel ? primaryStr : borderStr;
+          hudCtx.lineWidth = isSel ? 1.4 : 1;
+          hudCtx.beginPath(); hudCtx.roundRect(it.x - it.w / 2, it.y - 11, it.w, 22, 6); hudCtx.fill(); hudCtx.stroke();
+          hudCtx.fillStyle = isSel ? fgStr : mutedStr;
+          hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
+          hudCtx.fillText(it.text, it.x, it.y + 0.5);
+          hudCtx.restore();
+        });
+      }
+
+      // Orientation axis triad in top-left corner
+      const gx = 32, gy = 34, glen = 16;
+      const rotDir = d => {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+        const x1 = d[0] * cy + d[2] * sy, z1 = -d[0] * sy + d[2] * cy;
+        return [x1, d[1] * cx - z1 * sx, d[1] * sx + z1 * cx];
+      };
+      const axes = [
+        { lbl: 'X', v: rotDir([1, 0, 0]), col: '#ef4444' },
+        { lbl: 'Y', v: rotDir([0, 1, 0]), col: '#22c55e' },
+        { lbl: 'Z', v: rotDir([0, 0, 1]), col: '#3b82f6' }
+      ].sort((a, b) => a.v[2] - b.v[2]);
+
+      hudCtx.font = '700 11px ui-monospace, monospace';
+      hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
+      axes.forEach(a => {
+        hudCtx.strokeStyle = a.col; hudCtx.lineWidth = 1.8;
+        hudCtx.beginPath(); hudCtx.moveTo(gx, gy); hudCtx.lineTo(gx + a.v[0] * glen, gy - a.v[1] * glen); hudCtx.stroke();
+        hudCtx.fillStyle = a.col;
+        hudCtx.fillText(a.lbl, gx + a.v[0] * (glen + 8), gy - a.v[1] * (glen + 8));
       });
 
-      // 7. LIPO 1800 mAh POUCH BATTERY (34 x 50 x 10 mm) in rear 3xAA bay (Z = -12)
-      meshes.push(...makeRoundedRectPrism('lipo', 4, 14, -12, 34, 50, 9.5, 3, 2, '#cbd5e1', 0.96, -34));
-      // Yellow Kapton protective tape strip across top PCM
-      meshes.push(...makeBox('lipo', 4, 37, -12, 33, 5.5, 10.2, '#eab308', 0.98, -34));
-      // 3 battery leads exiting top/side (red, black, yellow isolated)
-      meshes.push(...makeTube('lipo', [[14, 38, -12], [18, 43, -12], [20, 32, -12]], 1.0, 4, '#ef4444', 0.95, -34));
-      meshes.push(...makeTube('lipo', [[10, 38, -12], [14, 42, -12], [16, 32, -12]], 1.0, 4, '#334155', 0.95, -34));
-      meshes.push(...makeTube('lipo', [[6, 38, -12], [4, 44, -12]], 0.9, 4, '#eab308', 0.95, -34));
-
-      // 8. TP4056 USB-C CHARGER BOARD (26 x 17 x 4 mm) positioned below LiPo in rear compartment
-      meshes.push(...makeBox('tp4056', 4, -24, -12, 26, 17, 2.2, '#2563eb', 0.98, -34));
-      // Silver USB-C port facing outward/bottom for easy charging when rear door opens!
-      meshes.push(...makeBox('tp4056', 4, -31.5, -13.6, 9, 6.5, 3.2, '#e2e8f0', 0.99, -34));
-      // TP4056 + protection ICs
-      meshes.push(...makeBox('tp4056', 0, -23, -13.6, 5, 5, 1.3, '#0f172a', 0.99, -34));
-      meshes.push(...makeBox('tp4056', 8, -23, -13.6, 4, 4, 1.3, '#0f172a', 0.99, -34));
-
-      // 9. REAR BATTERY DOOR (52 x 84 x 3 mm) at Z = -18.5
-      meshes.push(...makeRoundedRectPrism('backdoor', 4, 2, -18.5, 52, 84, 3, 6, 2, '#ea580c', 0.58, -58));
-      // Thumb grip ribs on rear door
-      [-6, 0, 6].forEach(ry => {
-        meshes.push(...makeBox('backdoor', 4, -26 + ry, -20.3, 22, 2, 1, '#9a3412', 0.85, -58));
-      });
-
-      return meshes;
+      const yd = Math.round((yaw * 180) / Math.PI);
+      const pd = Math.round((pitch * 180) / Math.PI);
+      angleReadout.textContent = `Yaw ${yd}° · Pitch ${pd}° · Zoom ${zoom.toFixed(1)}×`;
     }
 
-    const allMeshes = buildSceneMeshes();
-    let selectedId = 'steel';
-    let yaw = -0.60;
-    let pitch = 0.28;
-    let zoom = 1.0;
-    let explode = 0.55;
-    let showShell = true;
+    function requestRender() {
+      needsRender = true;
+      if (!animRunning) { animRunning = true; requestAnimationFrame(tick); }
+    }
+    function tick() {
+      const dy = targetYaw - yaw, dp = targetPitch - pitch, dz = targetZoom - zoom;
+      const moving = Math.abs(dy) > 0.002 || Math.abs(dp) > 0.002 || Math.abs(dz) > 0.002;
+      if (moving) { yaw += dy * 0.22; pitch += dp * 0.22; zoom += dz * 0.22; needsRender = true; }
+      else { yaw = targetYaw; pitch = targetPitch; zoom = targetZoom; }
+      if (needsRender) { renderFrame(); needsRender = false; }
+      if (moving) requestAnimationFrame(tick); else animRunning = false;
+    }
 
-    const canvas = document.getElementById('viewport3d');
-    const ctx = canvas.getContext('2d');
+    // =========================================================================
+    // 6. UI CONTROLS & POINTER INTERACTIONS
+    // =========================================================================
     const explodeSlider = document.getElementById('explode-slider');
     const explodeVal = document.getElementById('explode-val');
-    const shellToggle = document.getElementById('shell-toggle');
+    const wiresToggle = document.getElementById('wires-toggle');
+    const hooksToggle = document.getElementById('hooks-toggle');
     const angleReadout = document.getElementById('angle-readout');
     const partListEl = document.getElementById('part-list');
     const pdTitle = document.getElementById('pd-title');
@@ -810,7 +1731,7 @@
 
     function selectPart(id) {
       selectedId = id;
-      const p = partMeta.find(x => x.id === id) || partMeta[5];
+      const p = partMeta.find(x => x.id === id) || partMeta[4];
       pdTitle.textContent = p.name;
       pdDims.textContent = p.dims;
       pdDesc.textContent = p.desc;
@@ -819,7 +1740,7 @@
         ? 'pt-1 font-semibold text-amber-600 dark:text-amber-400'
         : 'pt-1 font-semibold text-emerald-600 dark:text-emerald-400';
       renderPartList();
-      draw3D();
+      requestRender();
     }
 
     function renderPartList() {
@@ -837,272 +1758,225 @@
       });
     }
 
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0) return;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function rot3(x, y, z) {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const cx = Math.cos(pitch), sx = Math.sin(pitch);
-      const x1 = x * cy + z * sy;
-      const z1 = -x * sy + z * cy;
-      const y2 = y * cx - z1 * sx;
-      const z2 = y * sx + z1 * cx;
-      return [x1, y2, z2];
-    }
-
-    function hexRgb(hex) {
-      const v = parseInt(hex.slice(1), 16);
-      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
-    }
-
-    function draw3D() {
-      const rect = canvas.getBoundingClientRect();
-      const W = rect.width, H = rect.height;
-      if (!W || !H) return;
-
-      const st = getComputedStyle(document.documentElement);
-      const bg = st.getPropertyValue('--background').trim() || '#0f172a';
-      const fg = st.getPropertyValue('--foreground').trim() || '#f8fafc';
-      const muted = st.getPropertyValue('--muted-foreground').trim() || '#94a3b8';
-      const border = st.getPropertyValue('--border').trim() || '#334155';
-
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      const scale = (Math.min(W, H) / 275) * zoom;
-      const fov = 560;
-      const ox = W / 2, oy = H / 2 + 4;
-
-      const proj = (x, y, z) => {
-        const [rx, ry, rz] = rot3(x, y, z);
-        const k = (fov / (fov - rz)) * scale;
-        return [ox + rx * k, oy - ry * k, rz];
-      };
-
-      // Subtle reference floor grid (at y = -118 mm) for spatial grounding
-      ctx.strokeStyle = border;
-      ctx.globalAlpha = 0.25;
-      ctx.lineWidth = 1;
-      for (let g = -80; g <= 80; g += 20) {
-        const a = proj(g, -118, -80), b = proj(g, -118, 80);
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-        const c = proj(-80, -118, g), d = proj(80, -118, g);
-        ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-
-      // Dashed assembly centerline along Z when exploded
-      if (explode > 0.08) {
-        const zA = proj(0, 0, -22 - 62 * explode);
-        const zB = proj(0, 0, 22 + 62 * explode);
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = muted;
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(zA[0], zA[1]); ctx.lineTo(zB[0], zB[1]); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Directional key light (normalized)
-      const light = [0.42, 0.62, 0.66];
-      const renderList = [];
-
-      for (let m = 0; m < allMeshes.length; m++) {
-        const f = allMeshes[m];
-        if (f.isOuter && !showShell) continue;
-
-        const dz = f.explodeZ * explode;
-        const rPts = f.pts.map(p => rot3(p[0], p[1], p[2] + dz));
-
-        // Compute face normal in view space for realistic shading
-        const a = rPts[0], b = rPts[1], c = rPts[2];
-        const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-        const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        let nx = e1[1] * e2[2] - e1[2] * e2[1];
-        let ny = e1[2] * e2[0] - e1[0] * e2[2];
-        let nz = e1[0] * e2[1] - e1[1] * e2[0];
-        const nlen = Math.hypot(nx, ny, nz) || 1;
-        nx /= nlen; ny /= nlen; nz /= nlen;
-
-        const diff = Math.abs(nx * light[0] + ny * light[1] + nz * light[2]);
-        const shadeFactor = 0.56 + 0.52 * diff;
-
-        let sumZ = 0;
-        const sPts = rPts.map(rp => {
-          sumZ += rp[2];
-          const k = (fov / (fov - rp[2])) * scale;
-          return [ox + rp[0] * k, oy - rp[1] * k];
-        });
-
-        const isSel = f.partId === selectedId;
-        const [r, g, bl] = hexRgb(f.color);
-        const rr = Math.min(255, Math.round(r * shadeFactor));
-        const gg = Math.min(255, Math.round(g * shadeFactor));
-        const bb = Math.min(255, Math.round(bl * shadeFactor));
-        const alpha = f.isOuter ? (isSel ? 0.30 : f.alpha) : (isSel ? Math.min(1, f.alpha + 0.08) : f.alpha);
-
-        renderList.push({
-          sPts,
-          avgZ: sumZ / rPts.length,
-          fill: `rgba(${rr},${gg},${bb},${alpha})`,
-          stroke: isSel ? fg : `rgba(${Math.round(r * 0.45)},${Math.round(g * 0.45)},${Math.round(bl * 0.45)},${Math.min(0.65, alpha + 0.12)})`,
-          lw: isSel ? 1.35 : 0.65
-        });
-      }
-
-      renderList.sort((a, b) => a.avgZ - b.avgZ);
-
-      for (let i = 0; i < renderList.length; i++) {
-        const item = renderList[i];
-        ctx.beginPath();
-        ctx.moveTo(item.sPts[0][0], item.sPts[0][1]);
-        for (let j = 1; j < item.sPts.length; j++) {
-          ctx.lineTo(item.sPts[j][0], item.sPts[j][1]);
-        }
-        ctx.closePath();
-        ctx.fillStyle = item.fill;
-        ctx.fill();
-        ctx.strokeStyle = item.stroke;
-        ctx.lineWidth = item.lw;
-        ctx.stroke();
-      }
-
-      // Layer labels below exploded stack
-      if (explode > 0.2) {
-        const lbls = [
-          { t: 'Frente', z: 18.5 + 58 * explode },
-          { t: 'Perfurada', z: 12 + 35 * explode },
-          { t: 'Aço', z: 0 },
-          { t: 'LiPo+TP', z: -12 - 34 * explode },
-          { t: 'Tampa', z: -18.5 - 58 * explode }
-        ];
-        ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = muted;
-        lbls.forEach(l => {
-          const p = proj(0, -104, l.z);
-          ctx.fillText(l.t, p[0], p[1]);
-        });
-      }
-
-      const yd = Math.round((yaw * 180) / Math.PI);
-      const pd = Math.round((pitch * 180) / Math.PI);
-      angleReadout.textContent = `Yaw ${yd}° · Pitch ${pd}° · Zoom ${zoom.toFixed(1)}×`;
-    }
-
-    // Pointer rotation + wheel zoom
-    let dragging = false, lx = 0, ly = 0;
-    canvas.addEventListener('pointerdown', e => {
-      dragging = true; lx = e.clientX; ly = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+    let dragging = false, lx = 0, ly = 0, downX = 0, downY = 0;
+    wrapEl.addEventListener('pointerdown', e => {
+      dragging = true; lx = downX = e.clientX; ly = downY = e.clientY;
+      wrapEl.setPointerCapture(e.pointerId);
     });
-    canvas.addEventListener('pointermove', e => {
+    wrapEl.addEventListener('pointermove', e => {
       if (!dragging) return;
-      yaw += (e.clientX - lx) * 0.01;
-      pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - ly) * 0.01));
+      targetYaw += (e.clientX - lx) * 0.01;
+      targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + (e.clientY - ly) * 0.01));
+      yaw = targetYaw; pitch = targetPitch;
       lx = e.clientX; ly = e.clientY;
-      draw3D();
+      requestRender();
     });
-    canvas.addEventListener('pointerup', () => { dragging = false; });
-    canvas.addEventListener('pointercancel', () => { dragging = false; });
-    canvas.addEventListener('wheel', e => {
+    wrapEl.addEventListener('pointerup', e => {
+      if (!dragging) return;
+      dragging = false;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 5) {
+        const hit = pickPartAt(e.clientX, e.clientY);
+        if (hit) selectPart(hit);
+      }
+    });
+    wrapEl.addEventListener('pointercancel', () => { dragging = false; });
+    wrapEl.addEventListener('wheel', e => {
       e.preventDefault();
-      zoom = Math.max(0.65, Math.min(1.85, zoom - e.deltaY * 0.001));
-      draw3D();
+      targetZoom = Math.max(0.65, Math.min(2.0, targetZoom - e.deltaY * 0.001));
+      zoom = targetZoom;
+      requestRender();
     }, { passive: false });
 
     explodeSlider.addEventListener('input', () => {
       explode = Number(explodeSlider.value) / 100;
       explodeVal.textContent = `${explodeSlider.value}%`;
-      draw3D();
+      uploadDynamicWires();
+      requestRender();
     });
-    shellToggle.addEventListener('change', () => {
-      showShell = shellToggle.checked;
-      draw3D();
-    });
-    const presets = { iso: [-0.60, 0.28], front: [0, 0.04], side: [-1.57, 0.04], back: [3.14, 0.06] };
-    document.querySelectorAll('.preset-btn').forEach(btn => {
+
+    document.querySelectorAll('.shell-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const [y, p] = presets[btn.dataset.preset];
-        yaw = y; pitch = p; zoom = 1.0;
-        draw3D();
+        shellMode = btn.dataset.shell;
+        document.querySelectorAll('.shell-btn').forEach(b => {
+          b.className = b.dataset.shell === shellMode
+            ? 'shell-btn px-2 py-0.5 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'shell-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        });
+        requestRender();
       });
     });
 
-    // ===== INTERACTIVE 3x7 CM PERFBOARD HOLE-BY-HOLE MAP =====
+    wiresToggle.addEventListener('change', () => { showWires = wiresToggle.checked; requestRender(); });
+    hooksToggle.addEventListener('change', () => { showHooks = hooksToggle.checked; requestRender(); });
+
+    const presets = { iso: [-0.60, 0.24], front: [0, 0.03], side: [-1.57, 0.03], back: [2.52, 0.22] };
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [y, p] = presets[btn.dataset.preset];
+        targetYaw = y; targetPitch = p; targetZoom = 1.0;
+        requestRender();
+      });
+    });
+
+    // =========================================================================
+    // 7. INTERACTIVE REAL 5x7 CM PERFBOARD MAP (MATCHED 1:1 TO PHOTO: 01-24 / A-K)
+    // =========================================================================
     let pbSide = 'top';
     const pbSvg = document.getElementById('perfboard-svg');
     const pbTopBtn = document.getElementById('pb-top-btn');
     const pbBotBtn = document.getElementById('pb-bot-btn');
 
     function renderPerfboard() {
-      const cols = 24, rows = 10, pitchMm = 21, ox = 46, oy = 32;
-      const bw = (cols - 1) * pitchMm + 28, bh = (rows - 1) * pitchMm + 28;
-      const cx = c => ox + 14 + (c - 1) * pitchMm;
-      const cy = r => oy + 14 + (r - 1) * pitchMm;
+      const cols = 24, rows = 11, pitchPx = 22.0, ox = 38, oy = 38;
+      const rowLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+      const bw = (cols - 1) * pitchPx + 28, bh = (rows - 1) * pitchPx + 28;
+      const cx = c => ox + 14 + (c - 1) * pitchPx;
+      const cy = r => oy + 14 + (r - 1) * pitchPx;
+      // Flip top-to-bottom when viewing solder side so Columns 01..24 stay Left->Right!
       const yPos = r => pbSide === 'top' ? cy(r) : cy(rows + 1 - r);
 
-      let out = `<rect x="${ox}" y="${oy}" width="${bw}" height="${bh}" rx="10" fill="${pbSide === 'top' ? '#15803d' : '#92400e'}" fill-opacity="0.18" stroke="${pbSide === 'top' ? '#16a34a' : '#b45309'}" stroke-width="2" />`;
-      for (let c = 1; c <= cols; c += 2) out += `<text x="${cx(c)}" y="${oy - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">${c}</text>`;
-      for (let r = 1; r <= rows; r++) out += `<text x="${ox - 12}" y="${yPos(r) + 4}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">${r}</text>`;
+      let out = '';
+      if (pbSide === 'bot') {
+        out += `<text x="${ox}" y="16" text-anchor="start" font-size="12" font-weight="700" fill="#f59e0b">↓ Lado da solda: vire de CIMA para BAIXO (Cols 01→24 continuam esq.→dir., Linha C fica embaixo!)</text>`;
+      } else {
+        out += `<text x="${ox}" y="16" text-anchor="start" font-size="12" font-weight="600" fill="var(--muted-foreground)">Vista de CIMA (igual à sua foto: 5V..G0 na Linha C em cima · XFW-HX711 em D13–I21)</text>`;
+      }
+
+      out += `<rect x="${ox}" y="${oy}" width="${bw}" height="${bh}" rx="10" fill="${pbSide === 'top' ? '#c2410c' : '#92400e'}" fill-opacity="0.20" stroke="${pbSide === 'top' ? '#ea580c' : '#d97706'}" stroke-width="2" />`;
+      // Column numbers 01..24 along top
+      for (let c = 1; c <= cols; c++) {
+        if (c === 1 || c % 2 === 1 || c === 24 || (c >= 3 && c <= 10) || c === 12 || c === 13 || c === 21) {
+          // Show every odd + key pin columns clearly without crowding
+        }
+      }
+      for (let c = 1; c <= cols; c += 2) {
+        out += `<text x="${cx(c)}" y="${oy - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">${String(c).padStart(2, '0')}</text>`;
+      }
+      out += `<text x="${cx(24)}" y="${oy - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">24</text>`;
+      // Row letters A..K on left edge (clean, never crossed by right-side load cell wires!)
+      for (let r = 1; r <= rows; r++) {
+        const lbl = rowLetters[r - 1];
+        const col = lbl === 'C' ? '#a855f7' : 'var(--muted-foreground)';
+        out += `<text x="${ox - 14}" y="${yPos(r) + 4}" text-anchor="middle" font-size="12" font-weight="${lbl === 'C' ? '700' : '400'}" fill="${col}" font-family="monospace">${lbl}</text>`;
+      }
+      // Copper holes
       for (let c = 1; c <= cols; c++) {
         for (let r = 1; r <= rows; r++) {
-          out += `<circle cx="${cx(c)}" cy="${yPos(r)}" r="3.2" fill="var(--background)" stroke="#b45309" stroke-width="1" opacity="0.65" />`;
+          out += `<circle cx="${cx(c)}" cy="${yPos(r)}" r="3.1" fill="var(--background)" stroke="#d97706" stroke-width="1" opacity="0.68" />`;
         }
       }
 
-      const espX = cx(3) - 10, espW = 7 * pitchMm + 20, espYTop = Math.min(yPos(2), yPos(8)) - 10, espH = 6 * pitchMm + 20;
-      const hxX = cx(13) - 10, hxW = 9 * pitchMm + 20, hxYTop = Math.min(yPos(3), yPos(8)) - 6, hxH = 5 * pitchMm + 12;
-
+      // Dashed cut line below Row K (marking where to snap off empty rows L..R after bench testing!)
+      const cutY = pbSide === 'top' ? oy + bh + 12 : oy - 22;
       if (pbSide === 'top') {
-        out += `<rect x="${espX}" y="${espYTop}" width="${espW}" height="${espH}" rx="8" fill="var(--card)" fill-opacity="0.92" stroke="#a855f7" stroke-width="2" />`;
-        out += `<rect x="${espX - 8}" y="${(yPos(4) + yPos(6)) / 2 - 14}" width="12" height="28" rx="3" fill="#94a3b8" />`;
-        out += `<text x="${espX + espW / 2}" y="${(yPos(4) + yPos(6)) / 2 + 2}" text-anchor="middle" font-size="13" font-weight="700" fill="#a855f7">ESP32-C3 SuperMini</text>`;
-        out += `<text x="${espX + espW / 2}" y="${(yPos(4) + yPos(6)) / 2 + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">USB-C p/ esq · Cols 3–10</text>`;
-        out += `<rect x="${hxX}" y="${hxYTop}" width="${hxW}" height="${hxH}" rx="8" fill="var(--card)" fill-opacity="0.92" stroke="#22c55e" stroke-width="2" />`;
-        out += `<text x="${hxX + hxW / 2}" y="${(yPos(5) + yPos(6)) / 2 - 2}" text-anchor="middle" font-size="13" font-weight="700" fill="#22c55e">Módulo HX711</text>`;
-        out += `<text x="${hxX + hxW / 2}" y="${(yPos(5) + yPos(6)) / 2 + 14}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Cols 13–22</text>`;
-      } else {
-        out += `<rect x="${espX}" y="${espYTop}" width="${espW}" height="${espH}" rx="8" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7" />`;
-        out += `<rect x="${hxX}" y="${hxYTop}" width="${hxW}" height="${hxH}" rx="8" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7" />`;
-        out += `<path d="M ${cx(5)} ${yPos(8)} V ${yPos(9)} H ${cx(12)} V ${yPos(7)} H ${cx(13)}" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
-        out += `<path d="M ${cx(4)} ${yPos(8)} V ${yPos(10)} H ${cx(1)} V ${yPos(1)} H ${cx(13)} V ${yPos(4)}" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
-        out += `<path d="M ${cx(6)} ${yPos(8)} V ${yPos(5)} H ${cx(13)}" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
-        out += `<path d="M ${cx(7)} ${yPos(8)} V ${yPos(6)} H ${cx(13)}" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+        out += `<line x1="${ox}" y1="${cutY}" x2="${ox + bw}" y2="${cutY}" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.7" />`;
+        out += `<text x="${ox + bw / 2}" y="${cutY + 15}" text-anchor="middle" font-size="12" fill="#ef4444">✂ Cortar/destacar linhas vazias (L–R) abaixo de K após testar na bancada</text>`;
       }
 
-      [{ c: 3, lbl: '5V', col: '#ef4444' }, { c: 4, lbl: 'GND', col: '#64748b' }, { c: 5, lbl: '3V3', col: '#f97316' },
-       { c: 6, lbl: 'G4', col: '#3b82f6' }, { c: 7, lbl: 'G3', col: '#a855f7' }, { c: 9, lbl: 'G1', col: '#06b6d4' }].forEach(p => {
-        out += `<circle cx="${cx(p.c)}" cy="${yPos(8)}" r="5" fill="${p.col}" stroke="var(--background)" stroke-width="1.4" />`;
-        out += `<text x="${cx(p.c)}" y="${pbSide === 'top' ? yPos(8) + 17 : yPos(8) - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="${p.col}" font-family="monospace">${p.lbl}</text>`;
-      });
-      [{ r: 4, col: '#64748b' }, { r: 5, col: '#3b82f6' }, { r: 6, col: '#a855f7' }, { r: 7, col: '#f97316' }].forEach(p => {
-        out += `<circle cx="${cx(13)}" cy="${yPos(p.r)}" r="5" fill="${p.col}" stroke="var(--background)" stroke-width="1.4" />`;
-      });
-      [{ r: 4, lbl: 'E+', col: '#ef4444' }, { r: 5, lbl: 'E-', col: '#64748b' }, { r: 6, lbl: 'A-', col: '#94a3b8' }, { r: 7, lbl: 'A+', col: '#22c55e' }].forEach(p => {
-        out += `<circle cx="${cx(22)}" cy="${yPos(p.r)}" r="5" fill="${p.col}" stroke="var(--background)" stroke-width="1.4" />`;
-        out += `<line x1="${cx(22) + 5}" y1="${yPos(p.r)}" x2="${ox + bw + 26}" y2="${yPos(p.r)}" stroke="${p.col}" stroke-width="2.4" />`;
-        out += `<text x="${ox + bw + 32}" y="${yPos(p.r) + 4}" font-size="12" font-weight="700" fill="${p.col}" font-family="monospace">${p.lbl}</text>`;
+      // ESP32-C3 SuperMini exact photo footprint: Cols 03-10, Rows C(3)-I(9)
+      const espX = cx(3) - 10, espW = 7 * pitchPx + 20;
+      const espYTop = Math.min(yPos(3), yPos(9)) - 10, espH = 6 * pitchPx + 20;
+      // Compact XFW-HX711 exact photo footprint: Cols 13-21, Rows D(4)-I(9)
+      const hxX = cx(13) - 9, hxW = 8 * pitchPx + 18;
+      const hxYTop = Math.min(yPos(4), yPos(9)) - 7, hxH = 5 * pitchPx + 14;
+
+      if (pbSide === 'top') {
+        out += `<rect x="${espX}" y="${espYTop}" width="${espW}" height="${espH}" rx="7" fill="var(--card)" fill-opacity="0.93" stroke="#a855f7" stroke-width="2" />`;
+        // USB-C on left (Cols 01-03) + Red ceramic antenna on right (Col 10)
+        out += `<rect x="${espX - 16}" y="${(yPos(5) + yPos(7)) / 2 - 15}" width="22" height="30" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1" />`;
+        out += `<rect x="${espX + espW - 9}" y="${(yPos(5) + yPos(7)) / 2 - 9}" width="7" height="18" rx="1.5" fill="#ef4444" />`;
+        out += `<text x="${espX + espW / 2 + 2}" y="${(yPos(6) + yPos(7)) / 2 - 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a855f7">ESP32-C3 SuperMini</text>`;
+        out += `<text x="${espX + espW / 2 + 2}" y="${(yPos(6) + yPos(7)) / 2 + 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">C03–I10 · 5V..G0 em CIMA</text>`;
+
+        out += `<rect x="${hxX}" y="${hxYTop}" width="${hxW}" height="${hxH}" rx="7" fill="var(--card)" fill-opacity="0.93" stroke="#22c55e" stroke-width="2" />`;
+        out += `<text x="${hxX + hxW / 2 + 3}" y="${(yPos(6) + yPos(7)) / 2 - 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22c55e">XFW-HX711</text>`;
+        out += `<text x="${hxX + hxW / 2 + 3}" y="${(yPos(6) + yPos(7)) / 2 + 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">D13–I21 (24×16)</text>`;
+        out += `<text x="${hxX + hxW / 2 + 3}" y="${yPos(9) + 4}" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--muted-foreground)">10Hz/80Hz</text>`;
+      } else {
+        out += `<rect x="${espX}" y="${espYTop}" width="${espW}" height="${espH}" rx="7" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7" />`;
+        out += `<rect x="${hxX}" y="${hxYTop}" width="${hxW}" height="${hxH}" rx="7" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7" />`;
+
+        // 4 ULTRA-SHORT 100% PLANAR ZERO-CROSSING SOLDER TRACES!
+        // 1) 3V3 (C05) -> B05 -> B12 -> E12 -> E13 (HX VCC)
+        out += `<path d="M ${cx(5)} ${yPos(3)} V ${yPos(2)} H ${cx(12)} V ${yPos(5)} H ${cx(13)}" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        // 2) GPIO3 (C07) -> F07 -> F13 (HX SCK)
+        out += `<path d="M ${cx(7)} ${yPos(3)} V ${yPos(6)} H ${cx(13)}" fill="none" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        // 3) GPIO4 (C06) -> G06 -> G13 (HX DT)
+        out += `<path d="M ${cx(6)} ${yPos(3)} V ${yPos(7)} H ${cx(13)}" fill="none" stroke="#3b82f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        // 4) GND (C04) -> H04 -> H13 (HX GND)
+        out += `<path d="M ${cx(4)} ${yPos(3)} V ${yPos(8)} H ${cx(13)}" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />`;
+      }
+
+      // ESP32 ACTIVE TOP ROW C (C03..C09): staggered crisp labels so nothing collides!
+      const espPins = [
+        { c: 3, lbl: '5V', col: '#ef4444', alt: false },
+        { c: 4, lbl: 'GND', col: '#94a3b8', alt: true },
+        { c: 5, lbl: '3V3', col: '#f97316', alt: false },
+        { c: 6, lbl: 'G4', col: '#3b82f6', alt: true },
+        { c: 7, lbl: 'G3', col: '#a855f7', alt: false },
+        { c: 9, lbl: 'G1', col: '#06b6d4', alt: false }
+      ];
+      espPins.forEach(p => {
+        const px = cx(p.c), py = yPos(3);
+        out += `<circle cx="${px}" cy="${py}" r="5.2" fill="${p.col}" stroke="var(--background)" stroke-width="1.4" />`;
+        if (pbSide === 'top') {
+          // Place staggered labels ABOVE Row C (into empty Rows B & A) so ESP32 body stays super clean!
+          const ly = p.alt ? py - 24 : py - 11;
+          if (p.alt) out += `<line x1="${px}" y1="${py - 6}" x2="${px}" y2="${ly + 3}" stroke="${p.col}" stroke-width="1" opacity="0.65" />`;
+          const pw = p.lbl.length * 7.2 + 6;
+          out += `<rect x="${px - pw / 2}" y="${ly - 10}" width="${pw}" height="14" rx="3" fill="var(--card)" fill-opacity="0.92" />`;
+          out += `<text x="${px}" y="${ly}" text-anchor="middle" font-size="12" font-weight="700" fill="${p.col}" font-family="monospace">${p.lbl}</text>`;
+        } else {
+          // In bottom view, Row C is near the bottom (yPos(3) is row 9 visually); place crisp pills BELOW Row C (toward Rows B & A)
+          const ly = p.alt ? py + 31 : py + 17;
+          if (p.alt) out += `<line x1="${px}" y1="${py + 6}" x2="${px}" y2="${ly - 11}" stroke="${p.col}" stroke-width="1" opacity="0.65" />`;
+          const pw = p.lbl.length * 7.4 + 8;
+          out += `<rect x="${px - pw / 2}" y="${ly - 11}" width="${pw}" height="15" rx="3.5" fill="var(--card)" fill-opacity="0.95" stroke="${p.col}" stroke-opacity="0.45" stroke-width="0.8" />`;
+          out += `<text x="${px}" y="${ly}" text-anchor="middle" font-size="12" font-weight="700" fill="${p.col}" font-family="monospace">${p.lbl}</text>`;
+        }
       });
 
-      const lx = ox + bw + 72;
-      out += `<rect x="${lx}" y="${oy}" width="178" height="${bh}" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.3" />`;
-      out += `<text x="${lx + 12}" y="${oy + 24}" font-size="12" font-weight="700" fill="var(--foreground)">Legenda de solda:</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 48}" font-size="12" fill="#ef4444" font-family="monospace">● C3,R8: 5V (TP4056)</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 69}" font-size="12" fill="var(--muted-foreground)" font-family="monospace">● C4,R8: GND comum</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 90}" font-size="12" fill="#f97316" font-family="monospace">● C5,R8 → HX VCC</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 111}" font-size="12" fill="#3b82f6" font-family="monospace">● C6,R8 → HX DT</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 132}" font-size="12" fill="#a855f7" font-family="monospace">● C7,R8 → HX SCK</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 153}" font-size="12" fill="#06b6d4" font-family="monospace">● C9,R8 → Botão</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 182}" font-size="12" fill="var(--muted-foreground)">Lado dir.: 4 fios</text>`;
-      out += `<text x="${lx + 12}" y="${oy + 199}" font-size="12" fill="var(--muted-foreground)">da célula 300 kg.</text>`;
+      // XFW-HX711 LEFT digital pads (Col 13, Rows E..H = 5..8): VCC, SCK, DT, GND!
+      [
+        { r: 5, lbl: 'VCC', col: '#f97316' },
+        { r: 6, lbl: 'SCK', col: '#a855f7' },
+        { r: 7, lbl: 'DT', col: '#3b82f6' },
+        { r: 8, lbl: 'GND', col: '#94a3b8' }
+      ].forEach(p => {
+        out += `<circle cx="${cx(13)}" cy="${yPos(p.r)}" r="5" fill="${p.col}" stroke="var(--background)" stroke-width="1.4" />`;
+        out += `<text x="${cx(13) + 10}" y="${yPos(p.r) + 4}" font-size="12" font-weight="700" fill="${p.col}" font-family="monospace">${p.lbl}</text>`;
+      });
+
+      // XFW-HX711 RIGHT analog pads (Col 21, Rows D..I = 4..9): B+, B- (unused) + A+, A-, E-, E+!
+      [{ r: 4, lbl: 'B+' }, { r: 5, lbl: 'B-' }].forEach(p => {
+        out += `<circle cx="${cx(21)}" cy="${yPos(p.r)}" r="3.8" fill="var(--muted-foreground)" opacity="0.45" />`;
+        out += `<text x="${cx(21) + 9}" y="${yPos(p.r) + 4}" text-anchor="start" font-size="11" fill="var(--muted-foreground)" opacity="0.7" font-family="monospace">${p.lbl}</text>`;
+      });
+      [
+        { r: 6, lbl: 'A+ (Vd)', col: '#22c55e' },
+        { r: 7, lbl: 'A- (Br)', col: '#cbd5e1' },
+        { r: 8, lbl: 'E- (Vm)', col: '#ef4444' },
+        { r: 9, lbl: 'E+ (Pt)', col: '#64748b' }
+      ].forEach(p => {
+        out += `<circle cx="${cx(21)}" cy="${yPos(p.r)}" r="5" fill="${p.col}" stroke="var(--background)" stroke-width="1.4" />`;
+        out += `<line x1="${cx(21) + 5}" y1="${yPos(p.r)}" x2="${ox + bw + 20}" y2="${yPos(p.r)}" stroke="${p.col}" stroke-width="2.4" />`;
+        out += `<text x="${ox + bw + 26}" y="${yPos(p.r) + 4}" font-size="12" font-weight="700" fill="${p.col}" font-family="monospace">${p.lbl}</text>`;
+      });
+
+      // Right-hand solder summary card
+      const lx = ox + bw + 98;
+      out += `<rect x="${lx}" y="${oy}" width="218" height="${bh}" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.3" />`;
+      out += `<text x="${lx + 12}" y="${oy + 24}" font-size="12" font-weight="700" fill="var(--foreground)">4 Trilhas Planares (Baixo):</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 48}" font-size="12" fill="#f97316" font-family="monospace">● C05→B05→B12→E13 (3V3)</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 70}" font-size="12" fill="#a855f7" font-family="monospace">● C07→F07→F13 (SCK)</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 92}" font-size="12" fill="#3b82f6" font-family="monospace">● C06→G06→G13 (DT)</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 114}" font-size="12" fill="#94a3b8" font-family="monospace">● C04→H04→H13 (GND)</text>`;
+      out += `<line x1="${lx + 12}" y1="${oy + 130}" x2="${lx + 206}" y2="${oy + 130}" stroke="var(--card-border)" stroke-width="1" />`;
+      out += `<text x="${lx + 12}" y="${oy + 150}" font-size="12" font-weight="700" fill="var(--foreground)">Fios externos:</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 172}" font-size="12" fill="#ef4444" font-family="monospace">● C03: 5V (TP4056 Fase 2)</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 194}" font-size="12" fill="#06b6d4" font-family="monospace">● C09↔C04: Botão frontal</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 216}" font-size="12" fill="#22c55e" font-family="monospace">● F21..I21: 4 fios célula</text>`;
+      out += `<text x="${lx + 12}" y="${oy + 236}" font-size="11.5" fill="var(--muted-foreground)">(Deixar D21 B+ e E21 B- livres)</text>`;
       pbSvg.innerHTML = out;
     }
 
@@ -1119,13 +1993,15 @@
       renderPerfboard();
     });
 
-    window.addEventListener('resize', () => { resizeCanvas(); draw3D(); });
-    window.addEventListener('themechange', draw3D);
+    window.addEventListener('resize', () => { resizeViewport(); requestRender(); });
+    window.addEventListener('themechange', requestRender);
 
+    // Boot
+    initWebGL();
     renderPerfboard();
     selectPart('steel');
-    resizeCanvas();
-    draw3D();
+    resizeViewport();
+    requestRender();
   </script>
 </body>
 </html>

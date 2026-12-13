@@ -10,6 +10,7 @@ import {
   isWebBluetoothSupported,
   type SignalClientState,
 } from '../lib/signalClient.js';
+import { createBleGatewayBridge } from '../lib/bleBridge.js';
 
 export type SelectedSourceMode = 'simulator' | 'ble';
 
@@ -44,6 +45,7 @@ function getStatusDisplay(state: ConnectionState): StatusDisplay {
 export function ConnectionHeader() {
   const [sourceMode, setSourceMode] = useState<SelectedSourceMode>('simulator');
   const [bleNotice, setBleNotice] = useState<string | null>(null);
+  const [bleState, setBleState] = useState<ConnectionState>('disconnected');
   const [signalState, setSignalState] = useState<SignalClientState>({
     connectionState: 'disconnected',
     source: null,
@@ -64,41 +66,85 @@ export function ConnectionHeader() {
     [],
   );
 
+  const bleBridge = useMemo(
+    () =>
+      createBleGatewayBridge({
+        onStateChange: (next) => {
+          setBleState(next);
+          if (next === 'disconnected') {
+            setBleNotice('Bluetooth desconectado.');
+          }
+        },
+        onSample: (kg, count) => {
+          if (count === 1 || count % 5 === 0) {
+            setBleNotice(`BLE ativo · ${count} amostras recebidas (bruto: ${kg.toFixed(2)} kg)`);
+          }
+        },
+        onError: (msg) => {
+          setBleNotice(msg);
+        },
+      }),
+    [],
+  );
+
   useEffect(() => {
     return () => {
+      bleBridge.dispose();
       client.dispose();
     };
-  }, [client]);
+  }, [bleBridge, client]);
 
   const webBluetoothAvailable = isWebBluetoothSupported();
-  const isConnected =
-    signalState.connectionState === 'connected' || signalState.connectionState === 'streaming';
-  const isConnecting = signalState.connectionState === 'connecting';
-  const statusDisplay = getStatusDisplay(signalState.connectionState);
+  const effectiveState: ConnectionState =
+    sourceMode === 'ble' ? bleState : signalState.connectionState;
+  const isConnected = effectiveState === 'connected' || effectiveState === 'streaming';
+  const isConnecting = effectiveState === 'connecting';
+  const statusDisplay = getStatusDisplay(effectiveState);
 
   function handleSourceChange(nextMode: SelectedSourceMode) {
     setSourceMode(nextMode);
     if (nextMode === 'ble') {
-      if (isConnected || isConnecting) {
+      if (signalState.connectionState !== 'disconnected') {
         client.disconnect();
       }
       setBleNotice(
         webBluetoothAvailable
-          ? `Modo BLE Real (${BLE_DEVICE_NAME}) selecionado. O pareamento direto Web Bluetooth será conectado na próxima etapa; use Simulador (Signal Service WS) para streaming local.`
-          : `Web Bluetooth indisponível neste navegador. Use Simulador (Signal Service WS) para streaming local.`,
+          ? null
+          : `Web Bluetooth indisponível neste navegador. Use Chrome ou alterne para Simulador (Signal Service WS).`,
       );
     } else {
+      if (bleState !== 'disconnected') {
+        void bleBridge.disconnect();
+      }
       setBleNotice(null);
     }
   }
 
-  function handleConnectToggle() {
+  async function handleConnectToggle() {
     if (sourceMode === 'ble') {
-      setBleNotice(
-        webBluetoothAvailable
-          ? `Conexão direta Web Bluetooth com ${BLE_DEVICE_NAME} ainda não está habilitada; alterne para Simulador (Signal Service WS) para conectar.`
-          : `Web Bluetooth não é suportado neste navegador. Alterne para Simulador (Signal Service WS).`,
-      );
+      if (!webBluetoothAvailable) {
+        setBleNotice(
+          `Web Bluetooth não é suportado neste navegador. Use Google Chrome ou alterne para Simulador (Signal Service WS).`,
+        );
+        return;
+      }
+      if (isConnected || isConnecting) {
+        await bleBridge.disconnect();
+        client.disconnect();
+        setBleNotice(null);
+      } else {
+        setBleNotice(null);
+        try {
+          client.connect();
+          const name = await bleBridge.connect();
+          setBleNotice(`Conectado via BLE em ${name} (streaming ativo).`);
+        } catch (err) {
+          client.disconnect();
+          setBleNotice(
+            err instanceof Error ? err.message : 'Falha ao conectar via Web Bluetooth.',
+          );
+        }
+      }
       return;
     }
 
@@ -110,6 +156,12 @@ export function ConnectionHeader() {
   }
 
   function handleTare() {
+    if (sourceMode === 'ble') {
+      void bleBridge.sendCommand(BleCommand.TARE).catch((err) => {
+        setBleNotice(err instanceof Error ? err.message : 'Falha ao enviar Tara via BLE.');
+      });
+      return;
+    }
     client.sendCommand(BleCommand.TARE);
   }
 
