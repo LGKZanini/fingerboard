@@ -9,6 +9,7 @@ on:
       - 'packages/dsp/**'
       - 'package.json'
       - 'package-lock.json'
+      - 'vitest.config.ts'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -37,6 +38,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build workspace packages
+        run: npm run build --workspace=@fingerboard/protocol --workspace=@fingerboard/dsp
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -44,7 +48,7 @@ jobs:
         run: npm test
 
       - name: Build standalone web bundle
-        run: npm run build:web
+        run: npm run build --workspace=@fingerboard/web
 
       - name: Add .nojekyll
         run: touch apps/web/dist/.nojekyll
