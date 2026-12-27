@@ -7,8 +7,24 @@ import {
   type WsClientToServiceMessage,
   type WsServiceToClientMessage,
 } from '@fingerboard/protocol';
+import {
+  type LocalSignalBus,
+  type LocalSignalBusState,
+  localSignalBus,
+  type SignalTransportMode,
+} from './localSignalBus.js';
 
-export const DEFAULT_SIGNAL_WS_URL = `ws://127.0.0.1:8787${WS_CLIENT_PATH}`;
+function resolveDefaultSignalWsUrl(): string {
+  const envUrl =
+    typeof import.meta !== 'undefined'
+      ? (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_SIGNAL_WS_URL
+      : undefined;
+  return envUrl && envUrl.trim().length > 0
+    ? envUrl.trim()
+    : `ws://127.0.0.1:8787${WS_CLIENT_PATH}`;
+}
+
+export const DEFAULT_SIGNAL_WS_URL = resolveDefaultSignalWsUrl();
 
 export interface SignalClientState {
   connectionState: ConnectionState;
@@ -22,6 +38,8 @@ export interface SignalClientState {
 
 export interface SignalClientOptions {
   url?: string;
+  transport?: 'auto' | 'ws' | 'local';
+  localBus?: LocalSignalBus;
   WebSocketImpl?: typeof WebSocket;
   onStateChange?: (state: SignalClientState) => void;
   onSample?: (sample: ProcessedForceSample) => void;
@@ -37,7 +55,12 @@ export interface SignalClient {
 }
 
 export function isWebBluetoothSupported(): boolean {
-  return typeof navigator !== 'undefined' && 'bluetooth' in navigator;
+  return (
+    typeof navigator !== 'undefined' &&
+    'bluetooth' in navigator &&
+    typeof (navigator as { bluetooth?: { requestDevice?: unknown } }).bluetooth?.requestDevice ===
+      'function'
+  );
 }
 
 const INITIAL_STATE: SignalClientState = {
@@ -50,14 +73,42 @@ const INITIAL_STATE: SignalClientState = {
   lastError: null,
 };
 
+function mapLocalState(localState: LocalSignalBusState): SignalClientState {
+  return {
+    connectionState: localState.connectionState,
+    source: localState.source,
+    sampleRateHz: localState.sampleRateHz,
+    latestSample: localState.latestSample,
+    protocolVersion: localState.protocolVersion,
+    dspVersion: localState.dspVersion,
+    lastError: localState.lastError,
+  };
+}
+
 export function createSignalClient(options: SignalClientOptions = {}): SignalClient {
   const url = options.url ?? DEFAULT_SIGNAL_WS_URL;
   const WsCtor = options.WebSocketImpl ?? globalThis.WebSocket;
+  const bus = options.localBus ?? localSignalBus;
+
+  // Preserve explicit WebSocket behavior for unit tests and direct WS consumers.
+  const explicitWs = options.WebSocketImpl !== undefined || options.url !== undefined;
+  const configuredTransport: 'auto' | 'ws' | 'local' =
+    options.transport ?? (explicitWs ? 'ws' : 'auto');
 
   let socket: WebSocket | null = null;
   let disposed = false;
+  let active = false;
   let state: SignalClientState = { ...INITIAL_STATE };
   let sampleTimestampsMs: number[] = [];
+  let unsubLocalState: (() => void) | null = null;
+  let unsubLocalSample: (() => void) | null = null;
+  let unsubTransportMode: (() => void) | null = null;
+
+  function resolveActiveMode(): SignalTransportMode {
+    if (configuredTransport === 'local') return 'local';
+    if (configuredTransport === 'ws') return 'gateway';
+    return bus.getTransportMode();
+  }
 
   function emit(patch: Partial<SignalClientState>): void {
     state = { ...state, ...patch };
@@ -126,12 +177,50 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
     socket = null;
   }
 
-  function connect(): void {
-    disposed = false;
+  function cleanupLocalSubscriptions(): void {
+    unsubLocalState?.();
+    unsubLocalState = null;
+    unsubLocalSample?.();
+    unsubLocalSample = null;
+  }
+
+  function attachLocalBus(): void {
+    cleanupSocket();
+    cleanupLocalSubscriptions();
+    sampleTimestampsMs = [];
+
+    unsubLocalSample = bus.onSample((sample) => {
+      if (disposed || !active) return;
+      options.onSample?.(sample);
+    });
+
+    unsubLocalState = bus.onStateChange((nextLocal) => {
+      if (disposed || !active) return;
+      emit(mapLocalState(nextLocal));
+    });
+
+    emit(mapLocalState(bus.getState()));
+  }
+
+  function attachGatewayWs(): void {
+    cleanupLocalSubscriptions();
     if (!WsCtor) {
       emit({
         connectionState: 'disconnected',
         lastError: 'WebSocket is not available in this environment.',
+      });
+      return;
+    }
+
+    if (
+      typeof window !== 'undefined' &&
+      window.location?.protocol === 'https:' &&
+      url.startsWith('ws://')
+    ) {
+      emit({
+        connectionState: 'disconnected',
+        lastError:
+          'Modo Gateway WS bloqueado em página HTTPS (requer wss://). Use BLE Direto (Local) no celular.',
       });
       return;
     }
@@ -178,8 +267,36 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
     }
   }
 
+  function ensureTransportWatcher(): void {
+    if (configuredTransport !== 'auto' || unsubTransportMode) {
+      return;
+    }
+    unsubTransportMode = bus.onTransportModeChange((nextMode) => {
+      if (disposed || !active) return;
+      if (nextMode === 'local') {
+        attachLocalBus();
+      } else {
+        attachGatewayWs();
+      }
+    });
+  }
+
+  function connect(): void {
+    disposed = false;
+    active = true;
+    ensureTransportWatcher();
+
+    if (resolveActiveMode() === 'local') {
+      attachLocalBus();
+    } else {
+      attachGatewayWs();
+    }
+  }
+
   function disconnect(): void {
+    active = false;
     cleanupSocket();
+    cleanupLocalSubscriptions();
     sampleTimestampsMs = [];
     emit({
       ...INITIAL_STATE,
@@ -196,10 +313,16 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
   }
 
   function sendCommand(cmd: BleCommand): boolean {
+    if (resolveActiveMode() === 'local') {
+      return bus.sendCommand(cmd);
+    }
     return sendPayload({ type: 'command', cmd });
   }
 
   function sendPing(): boolean {
+    if (resolveActiveMode() === 'local') {
+      return bus.getState().connectionState !== 'disconnected';
+    }
     return sendPayload({ type: 'ping' });
   }
 
@@ -209,7 +332,11 @@ export function createSignalClient(options: SignalClientOptions = {}): SignalCli
 
   function dispose(): void {
     disposed = true;
+    active = false;
     cleanupSocket();
+    cleanupLocalSubscriptions();
+    unsubTransportMode?.();
+    unsubTransportMode = null;
     sampleTimestampsMs = [];
   }
 

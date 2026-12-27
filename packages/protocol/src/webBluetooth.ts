@@ -117,6 +117,28 @@ export function isWebBluetoothSupported(nav?: NavigatorWithBluetooth | null): bo
   );
 }
 
+function toOptionalDataView(raw: unknown): DataView | null {
+  if (!raw) return null;
+  if (raw instanceof DataView) return raw;
+  if (raw instanceof ArrayBuffer) return new DataView(raw);
+  if (ArrayBuffer.isView(raw)) {
+    return new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  }
+  return null;
+}
+
+function isUserCancellationError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { name?: unknown; message?: unknown };
+  const name = typeof err.name === 'string' ? err.name : '';
+  const message = typeof err.message === 'string' ? err.message : '';
+  return (
+    name === 'NotFoundError' ||
+    name === 'AbortError' ||
+    /cancel|chooser|aborted|dismiss/i.test(message)
+  );
+}
+
 export class WebBluetoothForceSource implements ForceSource {
   readonly kind: SourceKind = 'ble';
 
@@ -136,7 +158,7 @@ export class WebBluetoothForceSource implements ForceSource {
   private readonly handleCharacteristicValueChanged = (
     event: BluetoothCharacteristicValueChangedEvent,
   ): void => {
-    const view = event.target?.value ?? this.dataChar?.value;
+    const view = toOptionalDataView(event.target?.value ?? this.dataChar?.value);
     if (!view) {
       return;
     }
@@ -191,13 +213,7 @@ export class WebBluetoothForceSource implements ForceSource {
     let notifiedChar: BluetoothRemoteGATTCharacteristic | null = null;
 
     try {
-      selectedDevice = await bluetooth.requestDevice({
-        filters: [
-          { services: [BLE_SERVICE_UUID] },
-          { namePrefix: this.namePrefix },
-        ],
-        optionalServices: [BLE_SERVICE_UUID],
-      });
+      selectedDevice = await this.requestProgressorDevice(bluetooth);
 
       if (!selectedDevice.gatt) {
         throw new Error('Selected Bluetooth device does not expose a GATT server');
@@ -337,24 +353,70 @@ export class WebBluetoothForceSource implements ForceSource {
     return getDefaultNavigator()?.bluetooth;
   }
 
+  private async requestProgressorDevice(bluetooth: BluetoothAdapter): Promise<BluetoothDevice> {
+    const attempts: BluetoothRequestDeviceOptions[] = [
+      {
+        filters: [
+          { services: [BLE_SERVICE_UUID] },
+          { namePrefix: this.namePrefix },
+        ],
+        optionalServices: [BLE_SERVICE_UUID],
+      },
+      {
+        filters: [{ services: [BLE_SERVICE_UUID] }],
+        optionalServices: [BLE_SERVICE_UUID],
+      },
+      {
+        acceptAllDevices: true,
+        optionalServices: [BLE_SERVICE_UUID],
+      },
+    ];
+
+    let lastError: unknown;
+    for (const options of attempts) {
+      try {
+        return await bluetooth.requestDevice(options);
+      } catch (error) {
+        if (isUserCancellationError(error)) {
+          throw error;
+        }
+        lastError = error;
+      }
+    }
+    throw lastError;
+  }
+
   private async writeControlPayload(
     ctrlChar: BluetoothRemoteGATTCharacteristic,
     payload: Uint8Array,
   ): Promise<void> {
     const preferNoResponse = ctrlChar.properties?.writeWithoutResponse !== false;
+    const writers: Array<() => Promise<void>> = [];
+
     if (preferNoResponse && typeof ctrlChar.writeValueWithoutResponse === 'function') {
-      await ctrlChar.writeValueWithoutResponse(payload);
-      return;
+      writers.push(() => ctrlChar.writeValueWithoutResponse!(payload));
     }
     if (typeof ctrlChar.writeValue === 'function') {
-      await ctrlChar.writeValue(payload);
-      return;
+      writers.push(() => ctrlChar.writeValue!(payload));
     }
     if (typeof ctrlChar.writeValueWithResponse === 'function') {
-      await ctrlChar.writeValueWithResponse(payload);
-      return;
+      writers.push(() => ctrlChar.writeValueWithResponse!(payload));
     }
-    throw new Error('BLE control characteristic does not support write operations');
+
+    if (writers.length === 0) {
+      throw new Error('BLE control characteristic does not support write operations');
+    }
+
+    let lastError: unknown;
+    for (const write of writers) {
+      try {
+        await write();
+        return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError;
   }
 
   private cleanupConnectionResources(): void {

@@ -382,4 +382,52 @@ describe('WebBluetoothForceSource', () => {
     await source.disconnect();
     expect(setup.disconnectMock).toHaveBeenCalledTimes(1);
   });
+
+  it('falls back to writeValue when writeValueWithoutResponse throws (iOS Bluefy compatibility)', async () => {
+    const setup = createMockBleSetup();
+    setup.ctrlHandle.writeValueWithoutResponseMock.mockRejectedValueOnce(
+      new Error('NotSupportedError: writeValueWithoutResponse unsupported'),
+    );
+
+    const source = new WebBluetoothForceSource({ bluetooth: setup.bluetooth });
+    await source.connect();
+    await source.tare();
+
+    expect(setup.ctrlHandle.writeValueWithoutResponseMock).toHaveBeenCalledTimes(1);
+    expect(setup.ctrlHandle.writeValueMock).toHaveBeenCalledTimes(1);
+    expect(Array.from(setup.ctrlHandle.writeValueMock.mock.calls[0]![0] as Uint8Array)).toEqual([
+      BleCommand.TARE,
+    ]);
+  });
+
+  it('falls back to service-only filter if combined requestDevice filters fail with TypeError', async () => {
+    const setup = createMockBleSetup();
+    setup.requestDeviceMock
+      .mockRejectedValueOnce(new TypeError('Unsupported multi-filter options'))
+      .mockResolvedValueOnce(setup.device);
+
+    const source = new WebBluetoothForceSource({ bluetooth: setup.bluetooth });
+    await source.connect();
+
+    expect(setup.requestDeviceMock).toHaveBeenCalledTimes(2);
+    expect(setup.requestDeviceMock).toHaveBeenNthCalledWith(2, {
+      filters: [{ services: [BLE_SERVICE_UUID] }],
+      optionalServices: [BLE_SERVICE_UUID],
+    });
+    expect(source.getState()).toBe('connected');
+  });
+
+  it('accepts Uint8Array / ArrayBuffer notification payloads (Bluefy quirk)', async () => {
+    const setup = createMockBleSetup();
+    const samples: ForceSample[] = [];
+    const source = new WebBluetoothForceSource({ bluetooth: setup.bluetooth });
+    source.onSample((s) => samples.push(s));
+
+    await source.connect();
+    const frame = encodeForceSample({ kg: 28.75, timestampUs: 99_000 });
+    setup.dataHandle.emitValue(frame as unknown as DataView);
+
+    expect(samples).toHaveLength(1);
+    expect(samples[0]!.kg).toBeCloseTo(28.75, 4);
+  });
 });

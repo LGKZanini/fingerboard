@@ -24,16 +24,29 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
     try {
       const payload = await exportBackupJson();
       const json = JSON.stringify(payload, null, 2);
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
       const dateStamp = payload.exportedAt.slice(0, 10);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `fingerboard-backup-${dateStamp}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      const fileName = `fingerboard-backup-${dateStamp}.json`;
+
+      const nav = navigator as Navigator & {
+        canShare?: (data: { files?: File[] }) => boolean;
+        share?: (data: { files?: File[]; title?: string }) => Promise<void>;
+      };
+      const file =
+        typeof File !== 'undefined' ? new File([json], fileName, { type: 'application/json' }) : null;
+
+      if (file && nav.canShare?.({ files: [file] }) && nav.share) {
+        await nav.share({ files: [file], title: fileName });
+      } else {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
 
       setStatusMessage(
         `Backup exportado: ${payload.data.grips.length} grips, ${payload.data.workoutTemplates.length} treinos, ${payload.data.sessions.length} sessões, ${payload.data.pulls.length} pulls.`,
@@ -41,6 +54,29 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
     } catch (err) {
       setValidationErrors([
         err instanceof Error ? err.message : 'Falha ao exportar backup JSON.',
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCopyJson() {
+    setBusy(true);
+    setValidationErrors([]);
+    setStatusMessage(null);
+    try {
+      const payload = await exportBackupJson();
+      const json = JSON.stringify(payload, null, 2);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard indisponível neste navegador.');
+      }
+      await navigator.clipboard.writeText(json);
+      setStatusMessage(
+        `Backup JSON copiado (${payload.data.sessions.length} sessões, ${payload.data.pulls.length} pulls).`,
+      );
+    } catch (err) {
+      setValidationErrors([
+        err instanceof Error ? err.message : 'Falha ao copiar backup JSON.',
       ]);
     } finally {
       setBusy(false);
@@ -112,6 +148,15 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
             className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-50"
           >
             Exportar Backup (.json)
+          </button>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleCopyJson()}
+            className="cursor-pointer rounded border border-[var(--border-bezel)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-chalk)] transition hover:border-[var(--ink-muted)] disabled:opacity-50"
+          >
+            Copiar JSON
           </button>
 
           <input

@@ -157,7 +157,8 @@ export function LiveSessionView({ grips }: LiveSessionViewProps) {
               Monitor de Força em Tempo Real (60 fps)
             </h2>
             <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
-              Signal Service DSP · {wsState.sampleRateHz} Hz
+              {wsState.source === 'ble' ? 'BLE Direto · DSP Local' : 'Signal Service DSP'} ·{' '}
+              {wsState.sampleRateHz} Hz
             </p>
           </div>
 

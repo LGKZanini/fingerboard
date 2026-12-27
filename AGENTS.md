@@ -90,8 +90,8 @@ npm run typecheck
 ## 5. Status Atual (O que já foi feito vs. O que falta)
 
 ### ✅ Já feito
-1. **Arquitetura Web completa** (`apps/web`, `apps/gateway`, `apps/simulator`, `packages/protocol`, `packages/dsp`).
-2. **Web Bluetooth real habilitado e validado ao vivo** no frontend (`apps/web/src/lib/bleBridge.ts` + `ConnectionHeader.tsx`, compatível com React StrictMode, `tsc --noEmit` limpo, 98/98 testes passando), conectando direto em `Progressor_300kg` e alimentando o gateway DSP a 60 fps.
+1. **Arquitetura Web completa + Modo Standalone (Celular / Bluefy / GitHub Pages)** (`apps/web`, `apps/gateway`, `apps/simulator`, `packages/protocol`, `packages/dsp`).
+2. **BLE Direto com DSP Local em memória (`apps/web/src/lib/localSignalBus.ts` + `bleBridge.ts` + `signalClient.ts`)**: conecta direto em `Progressor_300kg` via Web Bluetooth (com fallbacks para iOS **Bluefy** em `packages/protocol/src/webBluetooth.ts`), roda `@fingerboard/dsp` no próprio navegador sem precisar do gateway `8787`, mantém Wake Lock opcional e salva tudo no IndexedDB local (com backup Export/Share/Copiar JSON). Deploy estático pronto em `.github/workflows/deploy-pages.yml` (`npm run build:web`).
 3. **PlatformIO instalado** (`.pio_venv`) e **firmware ESP32-C3 gravado, validado e calibrado** (`scaleFactor = -8909.1f counts/kg` calibrado com 10,0 kg; USB-C, BLE `Progressor_300kg`, sinal positivo em tração, sincronizado em `src/main.cpp`).
 4. **Solda digital ESP32 ↔ HX711 e célula de carga concluídas e validadas** (zero curtos, `991 Ω` em `Preto↔Vermelho` e `Verde↔Branco`, leitura ao vivo cravada em `10.0 kg`).
 5. **Blueprint 3D e gabarito de solda atualizados** (`blueprint_dinamometro_300kg.html` e `docs/gabarito_solda_real.html`) com a mecânica real da OCS-L, cores confirmadas no multímetro e pinagem real do **TP4056 USB-C com proteção (`OUT- | B- | B+ | OUT+`)**.

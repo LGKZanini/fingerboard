@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BLE_DEVICE_NAME,
   BleCommand,
@@ -11,6 +11,7 @@ import {
   type SignalClientState,
 } from '../lib/signalClient.js';
 import { createBleGatewayBridge } from '../lib/bleBridge.js';
+import { isHostedRemoteOrigin, localSignalBus } from '../lib/localSignalBus.js';
 
 export type SelectedSourceMode = 'simulator' | 'ble';
 
@@ -19,6 +20,13 @@ interface StatusDisplay {
   dotClass: string;
   badgeClass: string;
 }
+
+interface WakeLockSentinelLike {
+  release(): Promise<void>;
+}
+
+const BLUEFY_HINT =
+  'Web Bluetooth indisponível neste navegador. No iPhone, abra este link no navegador Bluefy (grátis na App Store); no Mac/Android, use o Google Chrome.';
 
 function getStatusDisplay(state: ConnectionState): StatusDisplay {
   if (state === 'connected' || state === 'streaming') {
@@ -43,8 +51,15 @@ function getStatusDisplay(state: ConnectionState): StatusDisplay {
 }
 
 export function ConnectionHeader() {
-  const [sourceMode, setSourceMode] = useState<SelectedSourceMode>('simulator');
-  const [bleNotice, setBleNotice] = useState<string | null>(null);
+  const hostedRemote = useMemo(() => isHostedRemoteOrigin(), []);
+  const webBluetoothAvailable = isWebBluetoothSupported();
+
+  const [sourceMode, setSourceMode] = useState<SelectedSourceMode>(() =>
+    hostedRemote ? 'ble' : 'simulator',
+  );
+  const [bleNotice, setBleNotice] = useState<string | null>(() =>
+    hostedRemote && !webBluetoothAvailable ? BLUEFY_HINT : null,
+  );
   const [bleState, setBleState] = useState<ConnectionState>('disconnected');
   const [signalState, setSignalState] = useState<SignalClientState>({
     connectionState: 'disconnected',
@@ -55,6 +70,8 @@ export function ConnectionHeader() {
     dspVersion: null,
     lastError: null,
   });
+
+  const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
 
   const client = useMemo(
     () =>
@@ -69,6 +86,7 @@ export function ConnectionHeader() {
   const bleBridge = useMemo(
     () =>
       createBleGatewayBridge({
+        mode: 'local',
         onStateChange: (next) => {
           setBleState(next);
           if (next === 'disconnected') {
@@ -77,7 +95,7 @@ export function ConnectionHeader() {
         },
         onSample: (kg, count) => {
           if (count === 1 || count % 5 === 0) {
-            setBleNotice(`BLE ativo · ${count} amostras recebidas (bruto: ${kg.toFixed(2)} kg)`);
+            setBleNotice(`BLE local ativo · ${count} amostras (bruto: ${kg.toFixed(2)} kg)`);
           }
         },
         onError: (msg) => {
@@ -88,34 +106,84 @@ export function ConnectionHeader() {
   );
 
   useEffect(() => {
+    if (sourceMode === 'ble') {
+      localSignalBus.setTransportMode('local');
+      client.connect();
+    } else {
+      localSignalBus.setTransportMode('gateway');
+    }
+  }, [sourceMode, client]);
+
+  useEffect(() => {
     return () => {
       bleBridge.dispose();
       client.dispose();
     };
   }, [bleBridge, client]);
 
-  const webBluetoothAvailable = isWebBluetoothSupported();
   const effectiveState: ConnectionState =
     sourceMode === 'ble' ? bleState : signalState.connectionState;
   const isConnected = effectiveState === 'connected' || effectiveState === 'streaming';
   const isConnecting = effectiveState === 'connecting';
   const statusDisplay = getStatusDisplay(effectiveState);
 
+  // Keep screen awake during active BLE training sessions when supported by the browser.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function releaseWakeLock() {
+      const sentinel = wakeLockRef.current;
+      wakeLockRef.current = null;
+      if (sentinel) {
+        try {
+          await sentinel.release();
+        } catch {
+          // Ignore release failures.
+        }
+      }
+    }
+
+    async function acquireWakeLock() {
+      const nav = navigator as Navigator & {
+        wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinelLike> };
+      };
+      if (!nav.wakeLock?.request) return;
+      try {
+        const sentinel = await nav.wakeLock.request('screen');
+        if (cancelled) {
+          await sentinel.release();
+          return;
+        }
+        wakeLockRef.current = sentinel;
+      } catch {
+        // Wake Lock is optional; ignore browser restrictions.
+      }
+    }
+
+    if (sourceMode === 'ble' && isConnected) {
+      void acquireWakeLock();
+    } else {
+      void releaseWakeLock();
+    }
+
+    return () => {
+      cancelled = true;
+      void releaseWakeLock();
+    };
+  }, [sourceMode, isConnected]);
+
   function handleSourceChange(nextMode: SelectedSourceMode) {
     setSourceMode(nextMode);
     if (nextMode === 'ble') {
-      if (signalState.connectionState !== 'disconnected') {
-        client.disconnect();
-      }
-      setBleNotice(
-        webBluetoothAvailable
-          ? null
-          : `Web Bluetooth indisponível neste navegador. Use Chrome ou alterne para Simulador (Signal Service WS).`,
-      );
+      localSignalBus.setTransportMode('local');
+      client.connect();
+      setBleNotice(webBluetoothAvailable ? null : BLUEFY_HINT);
     } else {
       if (bleState !== 'disconnected') {
         void bleBridge.disconnect();
       }
+      localSignalBus.setTransportMode('gateway');
+      client.disconnect();
       setBleNotice(null);
     }
   }
@@ -123,23 +191,20 @@ export function ConnectionHeader() {
   async function handleConnectToggle() {
     if (sourceMode === 'ble') {
       if (!webBluetoothAvailable) {
-        setBleNotice(
-          `Web Bluetooth não é suportado neste navegador. Use Google Chrome ou alterne para Simulador (Signal Service WS).`,
-        );
+        setBleNotice(BLUEFY_HINT);
         return;
       }
       if (isConnected || isConnecting) {
         await bleBridge.disconnect();
-        client.disconnect();
         setBleNotice(null);
       } else {
         setBleNotice(null);
         try {
+          localSignalBus.setTransportMode('local');
           client.connect();
           const name = await bleBridge.connect();
-          setBleNotice(`Conectado via BLE em ${name} (streaming ativo).`);
+          setBleNotice(`Conectado via BLE direto em ${name} (DSP local ativo).`);
         } catch (err) {
-          client.disconnect();
           setBleNotice(
             err instanceof Error ? err.message : 'Falha ao conectar via Web Bluetooth.',
           );
@@ -151,6 +216,7 @@ export function ConnectionHeader() {
     if (isConnected || isConnecting) {
       client.disconnect();
     } else {
+      localSignalBus.setTransportMode('gateway');
       client.connect();
     }
   }
@@ -200,7 +266,7 @@ export function ConnectionHeader() {
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
               Fonte ativa:{' '}
               <span className="font-medium text-[var(--ink-chalk)]">
-                {sourceMode === 'simulator' ? 'Simulador (WS)' : 'BLE Real'}
+                {sourceMode === 'ble' ? 'BLE Direto (DSP Local)' : 'Simulador / Gateway (WS)'}
               </span>
             </p>
           </div>
@@ -214,8 +280,19 @@ export function ConnectionHeader() {
           >
             <button
               type="button"
+              onClick={() => handleSourceChange('ble')}
+              className={`cursor-pointer rounded px-2.5 py-1.5 font-semibold transition ${
+                sourceMode === 'ble'
+                  ? 'bg-violet-500/15 text-[var(--ble-violet)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
+              }`}
+            >
+              BLE Direto
+            </button>
+            <button
+              type="button"
               onClick={() => handleSourceChange('simulator')}
-              className={`cursor-pointer rounded px-2.5 py-1 font-semibold transition ${
+              className={`cursor-pointer rounded px-2.5 py-1.5 font-semibold transition ${
                 sourceMode === 'simulator'
                   ? 'bg-cyan-500/15 text-[var(--signal-cyan)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
@@ -223,27 +300,16 @@ export function ConnectionHeader() {
             >
               Simulador (WS)
             </button>
-            <button
-              type="button"
-              onClick={() => handleSourceChange('ble')}
-              className={`cursor-pointer rounded px-2.5 py-1 font-semibold transition ${
-                sourceMode === 'ble'
-                  ? 'bg-violet-500/15 text-[var(--ble-violet)]'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
-              }`}
-            >
-              BLE Real ({BLE_DEVICE_NAME})
-            </button>
           </div>
 
           <div
-            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium ${statusDisplay.badgeClass}`}
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium ${statusDisplay.badgeClass}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${statusDisplay.dotClass}`} />
             <span>{statusDisplay.label}</span>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 font-mono text-xs tabular-nums text-[var(--ink-chalk)]">
+          <div className="inline-flex items-center gap-2 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)]">
             <span>{isConnected ? `${signalState.sampleRateHz} Hz` : '-- Hz'}</span>
             <span className="text-[var(--ink-muted)]">·</span>
             <span className="text-[var(--signal-cyan)]">

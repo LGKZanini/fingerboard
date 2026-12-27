@@ -15,6 +15,7 @@
     "dev:all": "concurrently -n web,sim,gw -c cyan,magenta,green \"npm run dev:web\" \"npm run dev:simulator\" \"npm run dev:gateway\"",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "build:web": "npm run build --workspace=@fingerboard/protocol --workspace=@fingerboard/dsp && npm run build --workspace=@fingerboard/web",
     "build": "npm run build --workspace=@fingerboard/protocol --workspace=@fingerboard/dsp && npm run build --workspace=@fingerboard/gateway --workspace=@fingerboard/web --workspace=@fingerboard/simulator"
   },
   "devDependencies": {
