@@ -25,6 +25,8 @@ export interface TrainingExercise extends WorkoutExerciseTemplate {
   hand?: HandSide;
   targetMode?: TargetLoadMode;
   targetPercentPr?: number;
+  unilateral?: boolean;
+  switchHandSeconds?: number;
 }
 
 export interface TrainingWorkoutTemplate extends Omit<WorkoutTemplate, 'exercises'> {
@@ -38,6 +40,7 @@ export interface SaveGripInput {
   category: GripCategory;
   edgeMm?: number;
   defaultTargetKg?: number;
+  imageDataUrl?: string;
   mode: GripMode;
   isDefault?: boolean;
   createdAt?: string;

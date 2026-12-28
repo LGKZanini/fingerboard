@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  BLE_DEVICE_NAME,
-  BleCommand,
-  type ConnectionState,
-  PROTOCOL_VERSION,
-} from '@fingerboard/protocol';
+import { BleCommand, type ConnectionState } from '@fingerboard/protocol';
 import {
   createSignalClient,
   isWebBluetoothSupported,
@@ -12,51 +7,33 @@ import {
 } from '../lib/signalClient.js';
 import { createBleGatewayBridge } from '../lib/bleBridge.js';
 import { isHostedRemoteOrigin, localSignalBus } from '../lib/localSignalBus.js';
+import { BluetoothIcon, PulseIcon, ScaleZeroIcon } from './Icons.js';
 
-export type SelectedSourceMode = 'simulator' | 'ble';
+export type NavTabId = 'live' | 'training' | 'progress' | 'backup';
 
-interface StatusDisplay {
-  label: 'Desconectado' | 'Conectando' | 'Conectado';
-  dotClass: string;
-  badgeClass: string;
+export interface ConnectionHeaderProps {
+  activeTab: NavTabId;
+  onSelectTab: (tab: NavTabId) => void;
 }
 
 interface WakeLockSentinelLike {
   release(): Promise<void>;
 }
 
+const NAV_TABS: Array<{ id: NavTabId; label: string }> = [
+  { id: 'live', label: 'Ao Vivo' },
+  { id: 'training', label: 'Treinos' },
+  { id: 'progress', label: 'Progresso' },
+  { id: 'backup', label: 'Backup' },
+];
+
 const BLUEFY_HINT =
-  'Web Bluetooth indisponível neste navegador. No iPhone, abra este link no navegador Bluefy (grátis na App Store); no Mac/Android, use o Google Chrome.';
+  'Bluetooth indisponível neste navegador. No iPhone, abra este link no app Bluefy; no Mac ou Android, use o Chrome.';
 
-function getStatusDisplay(state: ConnectionState): StatusDisplay {
-  if (state === 'connected' || state === 'streaming') {
-    return {
-      label: 'Conectado',
-      dotClass: 'bg-[var(--dsp-emerald)]',
-      badgeClass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
-    };
-  }
-  if (state === 'connecting') {
-    return {
-      label: 'Conectando',
-      dotClass: 'bg-[var(--telemetry-amber)] animate-pulse',
-      badgeClass: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-    };
-  }
-  return {
-    label: 'Desconectado',
-    dotClass: 'bg-[var(--ink-muted)]',
-    badgeClass: 'border-[var(--border-hairline)] bg-[var(--bg-well)] text-[var(--ink-secondary)]',
-  };
-}
-
-export function ConnectionHeader() {
+export function ConnectionHeader({ activeTab, onSelectTab }: ConnectionHeaderProps) {
   const hostedRemote = useMemo(() => isHostedRemoteOrigin(), []);
   const webBluetoothAvailable = isWebBluetoothSupported();
 
-  const [sourceMode, setSourceMode] = useState<SelectedSourceMode>(() =>
-    hostedRemote ? 'ble' : 'simulator',
-  );
   const [bleNotice, setBleNotice] = useState<string | null>(() =>
     hostedRemote && !webBluetoothAvailable ? BLUEFY_HINT : null,
   );
@@ -76,6 +53,7 @@ export function ConnectionHeader() {
   const client = useMemo(
     () =>
       createSignalClient({
+        transport: 'local',
         onStateChange: (next) => {
           setSignalState(next);
         },
@@ -90,12 +68,7 @@ export function ConnectionHeader() {
         onStateChange: (next) => {
           setBleState(next);
           if (next === 'disconnected') {
-            setBleNotice('Bluetooth desconectado.');
-          }
-        },
-        onSample: (kg, count) => {
-          if (count === 1 || count % 5 === 0) {
-            setBleNotice(`BLE local ativo · ${count} amostras (bruto: ${kg.toFixed(2)} kg)`);
+            setBleNotice('Balança desconectada.');
           }
         },
         onError: (msg) => {
@@ -106,28 +79,17 @@ export function ConnectionHeader() {
   );
 
   useEffect(() => {
-    if (sourceMode === 'ble') {
-      localSignalBus.setTransportMode('local');
-      client.connect();
-    } else {
-      localSignalBus.setTransportMode('gateway');
-    }
-  }, [sourceMode, client]);
-
-  useEffect(() => {
+    localSignalBus.setTransportMode('local');
+    client.connect();
     return () => {
       bleBridge.dispose();
       client.dispose();
     };
   }, [bleBridge, client]);
 
-  const effectiveState: ConnectionState =
-    sourceMode === 'ble' ? bleState : signalState.connectionState;
-  const isConnected = effectiveState === 'connected' || effectiveState === 'streaming';
-  const isConnecting = effectiveState === 'connecting';
-  const statusDisplay = getStatusDisplay(effectiveState);
+  const isConnected = bleState === 'connected' || bleState === 'streaming';
+  const isConnecting = bleState === 'connecting';
 
-  // Keep screen awake during active BLE training sessions when supported by the browser.
   useEffect(() => {
     let cancelled = false;
 
@@ -138,7 +100,7 @@ export function ConnectionHeader() {
         try {
           await sentinel.release();
         } catch {
-          // Ignore release failures.
+          // Ignore wake lock release failures.
         }
       }
     }
@@ -156,11 +118,11 @@ export function ConnectionHeader() {
         }
         wakeLockRef.current = sentinel;
       } catch {
-        // Wake Lock is optional; ignore browser restrictions.
+        // Wake Lock is optional.
       }
     }
 
-    if (sourceMode === 'ble' && isConnected) {
+    if (isConnected) {
       void acquireWakeLock();
     } else {
       void releaseWakeLock();
@@ -170,183 +132,144 @@ export function ConnectionHeader() {
       cancelled = true;
       void releaseWakeLock();
     };
-  }, [sourceMode, isConnected]);
-
-  function handleSourceChange(nextMode: SelectedSourceMode) {
-    setSourceMode(nextMode);
-    if (nextMode === 'ble') {
-      localSignalBus.setTransportMode('local');
-      client.connect();
-      setBleNotice(webBluetoothAvailable ? null : BLUEFY_HINT);
-    } else {
-      if (bleState !== 'disconnected') {
-        void bleBridge.disconnect();
-      }
-      localSignalBus.setTransportMode('gateway');
-      client.disconnect();
-      setBleNotice(null);
-    }
-  }
+  }, [isConnected]);
 
   async function handleConnectToggle() {
-    if (sourceMode === 'ble') {
-      if (!webBluetoothAvailable) {
-        setBleNotice(BLUEFY_HINT);
-        return;
-      }
-      if (isConnected || isConnecting) {
-        await bleBridge.disconnect();
-        setBleNotice(null);
-      } else {
-        setBleNotice(null);
-        try {
-          localSignalBus.setTransportMode('local');
-          client.connect();
-          const name = await bleBridge.connect();
-          setBleNotice(`Conectado via BLE direto em ${name} (DSP local ativo).`);
-        } catch (err) {
-          setBleNotice(
-            err instanceof Error ? err.message : 'Falha ao conectar via Web Bluetooth.',
-          );
-        }
-      }
+    if (!webBluetoothAvailable) {
+      setBleNotice(BLUEFY_HINT);
+      return;
+    }
+    if (isConnected || isConnecting) {
+      await bleBridge.disconnect();
+      setBleNotice(null);
       return;
     }
 
-    if (isConnected || isConnecting) {
-      client.disconnect();
-    } else {
-      localSignalBus.setTransportMode('gateway');
+    setBleNotice(null);
+    try {
+      localSignalBus.setTransportMode('local');
       client.connect();
+      await bleBridge.connect();
+      setBleNotice(null);
+    } catch (err) {
+      setBleNotice(
+        err instanceof Error ? err.message : 'Não foi possível conectar à balança.',
+      );
     }
   }
 
   function handleTare() {
-    if (sourceMode === 'ble') {
-      void bleBridge.sendCommand(BleCommand.TARE).catch((err) => {
-        setBleNotice(err instanceof Error ? err.message : 'Falha ao enviar Tara via BLE.');
-      });
-      return;
-    }
-    client.sendCommand(BleCommand.TARE);
+    void bleBridge.sendCommand(BleCommand.TARE).catch((err) => {
+      setBleNotice(err instanceof Error ? err.message : 'Falha ao zerar a balança.');
+    });
   }
 
   const currentKg = signalState.latestSample?.filteredKg;
 
   return (
-    <header className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-4 py-3.5 sm:px-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <div
-            aria-hidden="true"
-            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] text-[var(--signal-cyan)]"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 12h4l3-7 4 14 3-7h4" />
-            </svg>
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
-                Fingerboard Monitor
+    <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-bar)]">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-4 py-2 sm:px-6">
+        <div className="flex min-w-0 items-center gap-5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[var(--accent-vermilion)] text-white">
+              <PulseIcon width={18} height={18} strokeWidth={2.25} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="font-scoreboard text-lg font-bold uppercase leading-none tracking-wide text-[var(--ink-primary)]">
+                Fingerboard
               </h1>
-              <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
-                {BLE_DEVICE_NAME} · v{PROTOCOL_VERSION}
-              </span>
+              <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isConnected
+                      ? 'bg-[var(--status-ready)]'
+                      : isConnecting
+                        ? 'animate-pulse bg-[var(--zone-gold)]'
+                        : 'bg-[var(--ink-muted)]'
+                  }`}
+                />
+                <span className="truncate">
+                  {isConnected
+                    ? currentKg !== undefined
+                      ? `Conectado · ${currentKg.toFixed(1)} kg`
+                      : 'Conectado'
+                    : isConnecting
+                      ? 'Conectando…'
+                      : 'Desconectado'}
+                </span>
+              </div>
             </div>
-            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-              Fonte ativa:{' '}
-              <span className="font-medium text-[var(--ink-chalk)]">
-                {sourceMode === 'ble' ? 'BLE Direto (DSP Local)' : 'Simulador / Gateway (WS)'}
-              </span>
-            </p>
           </div>
+
+          <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
+            {NAV_TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onSelectTab(tab.id)}
+                  className={`relative min-h-[44px] cursor-pointer px-3.5 py-2 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'text-[var(--ink-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {tab.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2 -bottom-[9px] h-[2px] bg-[var(--trace-vermilion)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Fonte de sinal"
-            className="inline-flex rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5 text-xs"
-          >
-            <button
-              type="button"
-              onClick={() => handleSourceChange('ble')}
-              className={`cursor-pointer rounded px-2.5 py-1.5 font-semibold transition ${
-                sourceMode === 'ble'
-                  ? 'bg-violet-500/15 text-[var(--ble-violet)]'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
-              }`}
-            >
-              BLE Direto
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSourceChange('simulator')}
-              className={`cursor-pointer rounded px-2.5 py-1.5 font-semibold transition ${
-                sourceMode === 'simulator'
-                  ? 'bg-cyan-500/15 text-[var(--signal-cyan)]'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
-              }`}
-            >
-              Simulador (WS)
-            </button>
-          </div>
-
-          <div
-            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium ${statusDisplay.badgeClass}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${statusDisplay.dotClass}`} />
-            <span>{statusDisplay.label}</span>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[var(--ink-chalk)]">
-            <span>{isConnected ? `${signalState.sampleRateHz} Hz` : '-- Hz'}</span>
-            <span className="text-[var(--ink-muted)]">·</span>
-            <span className="text-[var(--signal-cyan)]">
-              {currentKg !== undefined && isConnected ? `${currentKg.toFixed(1)} kg` : '-- kg'}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleConnectToggle}
-            className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition active:translate-y-px ${
-              isConnected || isConnecting
-                ? 'border-rose-500/45 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
-                : 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-            }`}
-          >
-            {isConnected || isConnecting ? 'Desconectar' : 'Conectar'}
-          </button>
-
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleTare}
             disabled={!isConnected}
-            title="Enviar comando Tara (0x64)"
-            className="cursor-pointer rounded border border-amber-500/45 bg-amber-500/12 px-3 py-1.5 font-mono text-xs font-semibold tabular-nums text-amber-200 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+            title="Zerar leitura da balança"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-control-hover)] active:translate-y-px disabled:cursor-not-allowed disabled:border-[var(--border-hairline)] disabled:bg-[var(--bg-surface)] disabled:text-[var(--ink-muted)]"
           >
-            Tara 0x64
+            <ScaleZeroIcon width={15} height={15} />
+            <span>Tarar</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleConnectToggle()}
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold transition-colors active:translate-y-px ${
+              isConnected || isConnecting
+                ? 'border border-[var(--status-danger)]/60 bg-[var(--status-danger-soft)] text-[var(--ink-primary)] hover:bg-[var(--status-danger)]/30'
+                : 'bg-[var(--accent-vermilion)] text-white hover:bg-[var(--accent-vermilion-hover)]'
+            }`}
+          >
+            <BluetoothIcon width={15} height={15} />
+            <span>{isConnected || isConnecting ? 'Desconectar' : 'Conectar'}</span>
           </button>
         </div>
       </div>
 
-      {(bleNotice || signalState.lastError) && (
+      {bleNotice && (
         <div
           role="status"
-          className="mt-3 rounded border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200"
+          className="border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 py-2 text-xs font-medium text-[var(--zone-gold-text)] sm:px-6"
         >
-          {bleNotice ?? signalState.lastError}
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <span>{bleNotice}</span>
+            <button
+              type="button"
+              onClick={() => setBleNotice(null)}
+              className="shrink-0 cursor-pointer text-[11px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              Fechar
+            </button>
+          </div>
         </div>
       )}
     </header>

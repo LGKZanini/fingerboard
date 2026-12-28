@@ -1,5 +1,8 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { type BaseRepository, type Grip, type GripCategory, gripsRepo } from '../../db/index.js';
+import { getGripVisualMeta, GripIllustration } from '../../components/GripVisual.js';
+import { CameraIcon, PlusIcon } from '../../components/Icons.js';
+import { resizeHoldPhotoToDataUrl } from '../../lib/gripImage.js';
 import {
   inferGripMode,
   isGripArchived,
@@ -29,6 +32,7 @@ interface GripFormState {
   category: GripCategory;
   edgeMm: string;
   defaultTargetKg: string;
+  imageDataUrl?: string;
   mode: GripMode;
   isDefault: boolean;
   createdAt?: string;
@@ -41,8 +45,8 @@ const EMPTY_FORM: GripFormState = {
   description: '',
   category: 'crimp',
   edgeMm: '20',
-  defaultTargetKg: '',
-  mode: 'bilateral',
+  defaultTargetKg: '25',
+  mode: 'unilateral',
   isDefault: false,
   archived: false,
 };
@@ -56,6 +60,7 @@ function toFormState(grip: Grip): GripFormState {
     category: grip.category,
     edgeMm: grip.edgeMm !== undefined ? String(grip.edgeMm) : '',
     defaultTargetKg: grip.defaultTargetKg !== undefined ? String(grip.defaultTargetKg) : '',
+    imageDataUrl: grip.imageDataUrl,
     mode: inferGripMode(grip),
     isDefault: grip.isDefault,
     createdAt: grip.createdAt,
@@ -74,6 +79,7 @@ export function GripCatalogPanel({
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [form, setForm] = useState<GripFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [processingPhoto, setProcessingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const counts = useMemo(() => {
@@ -114,6 +120,22 @@ export function GripCatalogPanel({
     setError(null);
   }
 
+  async function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setProcessingPhoto(true);
+    setError(null);
+    try {
+      const dataUrl = await resizeHoldPhotoToDataUrl(file);
+      setForm((prev) => ({ ...prev, imageDataUrl: dataUrl }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao processar foto da agarra.');
+    } finally {
+      setProcessingPhoto(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
@@ -127,6 +149,7 @@ export function GripCatalogPanel({
           category: form.category,
           edgeMm: form.edgeMm.trim() ? Number(form.edgeMm) : undefined,
           defaultTargetKg: form.defaultTargetKg.trim() ? Number(form.defaultTargetKg) : undefined,
+          imageDataUrl: form.imageDataUrl,
           mode: form.mode,
           isDefault: form.isDefault,
           createdAt: form.createdAt,
@@ -150,21 +173,21 @@ export function GripCatalogPanel({
       await setGripArchived(grip, !isGripArchived(grip), repo);
       await onGripsChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao atualizar arquivo da pega.');
+      setError(err instanceof Error ? err.message : 'Erro ao atualizar pega.');
     }
   }
 
   const inputClass =
-    'w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-2 text-sm text-[var(--ink-chalk)] placeholder:text-[var(--ink-muted)] focus:border-[var(--dsp-emerald)] focus:outline-none';
+    'min-h-[40px] w-full rounded-sm border border-[var(--border-strong)] bg-[var(--bg-recessed)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]';
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
-            Catálogo de Pegas
+          <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+            Catálogo de Pegas e Agarras
           </h2>
-          <p className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
+          <p className="mt-0.5 text-xs tabular-readout text-[var(--ink-secondary)]">
             {counts.active} ativas · {counts.archived} arquivadas
           </p>
         </div>
@@ -172,13 +195,14 @@ export function GripCatalogPanel({
         <button
           type="button"
           onClick={openCreate}
-          className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
+          className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)]"
         >
-          + Nova Pega
+          <PlusIcon width={15} height={15} />
+          <span>Nova Pega</span>
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-hairline)] py-3">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por categoria">
           {GRIP_FILTER_OPTIONS.map((option) => {
             const active = categoryFilter === option.value;
@@ -187,10 +211,10 @@ export function GripCatalogPanel({
                 key={option.value}
                 type="button"
                 onClick={() => setCategoryFilter(option.value)}
-                className={`cursor-pointer rounded border px-2.5 py-1 text-xs font-medium transition ${
+                className={`min-h-[36px] cursor-pointer rounded-sm border px-3 py-1 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
+                    ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-arena)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {option.label}
@@ -199,7 +223,7 @@ export function GripCatalogPanel({
           })}
         </div>
 
-        <div className="flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5 text-xs">
+        <div className="inline-flex rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)] p-0.5 text-xs">
           {(
             [
               { value: 'active', label: `Ativas (${counts.active})` },
@@ -211,10 +235,10 @@ export function GripCatalogPanel({
               key={tab.value}
               type="button"
               onClick={() => setArchiveFilter(tab.value)}
-              className={`cursor-pointer rounded px-2.5 py-1 font-mono tabular-nums font-medium transition ${
+              className={`min-h-[32px] cursor-pointer rounded-sm px-2.5 font-semibold tabular-readout transition-colors ${
                 archiveFilter === tab.value
-                  ? 'bg-[var(--bg-control)] text-[var(--ink-chalk)]'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]'
+                  ? 'bg-[var(--bg-control)] text-[var(--ink-primary)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {tab.label}
@@ -226,7 +250,7 @@ export function GripCatalogPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+          className="rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] px-4 py-3 text-xs text-[var(--ink-primary)]"
         >
           {error}
         </div>
@@ -235,22 +259,57 @@ export function GripCatalogPanel({
       {isEditorOpen && (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="space-y-4 rounded-lg border border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-5"
+          className="space-y-4 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5"
         >
           <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-            <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
-              {form.id ? 'Editar Pega' : 'Nova Pega'}
+            <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+              {form.id ? 'Editar Pega' : 'Cadastrar Nova Pega'}
             </h3>
             <button
               type="button"
               onClick={closeEditor}
-              className="cursor-pointer text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]"
+              className="cursor-pointer text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               Cancelar
             </button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-[180px_1fr] sm:items-start">
+            <div className="space-y-2">
+              <GripIllustration
+                category={form.category}
+                imageDataUrl={form.imageDataUrl}
+                name={form.name || GRIP_CATEGORY_LABELS[form.category]}
+                size="banner"
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <label className="inline-flex min-h-[36px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-control-hover)]">
+                  <CameraIcon width={14} height={14} />
+                  <span>{processingPhoto ? 'Processando…' : form.imageDataUrl ? 'Trocar foto' : 'Foto da agarra'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={processingPhoto}
+                    onChange={(e) => void handlePhotoChange(e)}
+                    className="sr-only"
+                  />
+                </label>
+                {form.imageDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, imageDataUrl: undefined }))}
+                    className="min-h-[36px] cursor-pointer rounded-sm border border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                  >
+                    Usar padrão
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] leading-snug text-[var(--ink-muted)]">
+                {getGripVisualMeta(form.category).cue}
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="grip-name" className="block text-xs font-medium text-[var(--ink-secondary)]">
                 Nome da pega *
@@ -261,7 +320,7 @@ export function GripCatalogPanel({
                 required
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                placeholder="Ex: 15mm Half Crimp"
+                placeholder="Ex: Reglete 15 mm Half Crimp"
                 className={inputClass}
               />
             </div>
@@ -288,7 +347,7 @@ export function GripCatalogPanel({
 
             <div className="space-y-1.5">
               <label htmlFor="grip-mode" className="block text-xs font-medium text-[var(--ink-secondary)]">
-                Modo
+                Execução padrão
               </label>
               <select
                 id="grip-mode"
@@ -298,15 +357,15 @@ export function GripCatalogPanel({
                 }
                 className={inputClass}
               >
-                <option value="bilateral">Bilateral</option>
-                <option value="unilateral">Unilateral</option>
+                <option value="unilateral">Unilateral (cada lado)</option>
+                <option value="bilateral">Bilateral (duas mãos)</option>
               </select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label htmlFor="grip-edge-mm" className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Profundidade (mm)
+                  Borda (mm)
                 </label>
                 <input
                   id="grip-edge-mm"
@@ -316,13 +375,13 @@ export function GripCatalogPanel({
                   value={form.edgeMm}
                   onChange={(e) => setForm((prev) => ({ ...prev, edgeMm: e.target.value }))}
                   placeholder="20"
-                  className={`${inputClass} font-mono tabular-nums`}
+                  className={`${inputClass} tabular-readout`}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="grip-target-kg" className="block text-xs font-medium text-[var(--ink-secondary)]">
-                  Carga alvo (kg)
+                  Meta padrão (kg)
                 </label>
                 <input
                   id="grip-target-kg"
@@ -333,10 +392,11 @@ export function GripCatalogPanel({
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, defaultTargetKg: e.target.value }))
                   }
-                  placeholder="40"
-                  className={`${inputClass} font-mono tabular-nums`}
+                  placeholder="25"
+                  className={`${inputClass} tabular-readout`}
                 />
               </div>
+            </div>
             </div>
           </div>
 
@@ -349,32 +409,32 @@ export function GripCatalogPanel({
               rows={2}
               value={form.description}
               onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-              placeholder="Detalhes de posicionamento dos dedos, ângulo ou equipamento..."
+              placeholder="Tipo de agarra, profundidade, inclinação ou posicionamento dos dedos..."
               className={inputClass}
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-3">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={closeEditor}
-              className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
+              className="min-h-[40px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+              className="min-h-[40px] cursor-pointer rounded-sm bg-[var(--accent-vermilion)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-vermilion-hover)] disabled:opacity-50"
             >
-              {saving ? 'Salvando...' : form.id ? 'Salvar Alterações' : 'Criar Pega'}
+              {saving ? 'Salvando…' : form.id ? 'Salvar Alterações' : 'Criar Pega'}
             </button>
           </div>
         </form>
       )}
 
       {filteredGrips.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-xs text-[var(--ink-muted)]">
+        <div className="rounded-sm border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center text-xs text-[var(--ink-secondary)]">
           Nenhuma pega encontrada para os filtros selecionados.
         </div>
       ) : (
@@ -382,47 +442,57 @@ export function GripCatalogPanel({
           {filteredGrips.map((grip) => {
             const archived = isGripArchived(grip);
             const mode = inferGripMode(grip);
+            const visualMeta = getGripVisualMeta(grip.category);
             return (
               <article
                 key={grip.id}
-                className={`flex flex-col justify-between rounded-lg border p-4 transition ${
+                className={`flex flex-col justify-between overflow-hidden rounded-sm border transition-colors ${
                   archived
-                    ? 'border-[var(--border-hairline)] bg-[var(--bg-well)] opacity-75'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-instrument)] hover:border-[var(--border-bezel)]'
+                    ? 'border-[var(--border-hairline)] bg-[var(--bg-recessed)] opacity-70'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-[var(--ink-chalk)]">{grip.name}</h3>
-                    <span className="shrink-0 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
+                  <div className="relative border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
+                    <GripIllustration
+                      grip={grip}
+                      size="banner"
+                      className="rounded-none border-0"
+                    />
+                    <span className="absolute right-2.5 top-2.5 rounded-xs border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
                       {GRIP_CATEGORY_LABELS[grip.category]}
                     </span>
                   </div>
 
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    {grip.description || 'Sem descrição.'}
-                  </p>
+                  <div className="p-4">
+                    <h3 className="text-sm font-bold text-[var(--ink-primary)]">{grip.name}</h3>
+                    <p className="mt-1 text-xs font-medium text-[var(--ink-secondary)]">
+                      {visualMeta.cue}
+                    </p>
+                    {grip.description && (
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
+                        {grip.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className="mt-4 space-y-3 border-t border-[var(--border-hairline)] pt-3">
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
-                    <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5">
-                      {mode === 'unilateral' ? 'Unilateral' : 'Bilateral'}
-                    </span>
+                <div className="space-y-3 border-t border-[var(--border-hairline)] px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs tabular-readout text-[var(--ink-secondary)]">
+                    <span>{mode === 'unilateral' ? 'Unilateral' : 'Bilateral'}</span>
                     {grip.edgeMm !== undefined && (
-                      <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5">
-                        {grip.edgeMm} mm
-                      </span>
+                      <>
+                        <span className="text-[var(--border-strong)]">·</span>
+                        <span>{grip.edgeMm} mm</span>
+                      </>
                     )}
                     {grip.defaultTargetKg !== undefined && (
-                      <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-amber-300">
-                        Alvo: {grip.defaultTargetKg} kg
-                      </span>
-                    )}
-                    {archived && (
-                      <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-amber-300">
-                        Arquivada
-                      </span>
+                      <>
+                        <span className="text-[var(--border-strong)]">·</span>
+                        <span className="font-semibold text-[var(--zone-gold-text)]">
+                          Meta {grip.defaultTargetKg} kg
+                        </span>
+                      </>
                     )}
                   </div>
 
@@ -430,18 +500,14 @@ export function GripCatalogPanel({
                     <button
                       type="button"
                       onClick={() => openEdit(grip)}
-                      className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
+                      className="min-h-[36px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 py-1 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-control-hover)]"
                     >
                       Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleToggleArchive(grip)}
-                      className={`cursor-pointer rounded border px-2.5 py-1 text-xs ${
-                        archived
-                          ? 'border-emerald-500/45 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                          : 'border-amber-500/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-                      }`}
+                      className="min-h-[36px] cursor-pointer rounded-sm border border-[var(--border-hairline)] px-3 py-1 text-xs font-semibold text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
                     >
                       {archived ? 'Restaurar' : 'Arquivar'}
                     </button>

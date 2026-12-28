@@ -11,7 +11,7 @@ interface ForceChartProps {
   isStreaming: boolean;
 }
 
-const PADDING = { top: 20, right: 16, bottom: 28, left: 46 };
+const PADDING = { top: 18, right: 16, bottom: 26, left: 42 };
 
 export function ForceChart({
   samplesRef,
@@ -22,7 +22,7 @@ export function ForceChart({
 }: ForceChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const sizeRef = useRef<{ width: number; height: number }>({ width: 720, height: 300 });
+  const sizeRef = useRef<{ width: number; height: number }>({ width: 720, height: 240 });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -32,7 +32,7 @@ export function ForceChart({
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
       const width = Math.max(240, Math.floor(rect.width));
-      const height = Math.max(220, Math.floor(rect.height));
+      const height = Math.max(180, Math.floor(rect.height));
       sizeRef.current = { width, height };
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.floor(width * dpr);
@@ -61,8 +61,7 @@ export function ForceChart({
         const plotWidth = Math.max(10, width - PADDING.left - PADDING.right);
         const plotHeight = Math.max(10, height - PADDING.top - PADDING.bottom);
 
-        // Recessed instrument well background
-        ctx.fillStyle = '#090c11';
+        ctx.fillStyle = '#e8e5dd';
         ctx.fillRect(0, 0, width, height);
 
         const nowMs = Date.now();
@@ -71,52 +70,58 @@ export function ForceChart({
         const allSamples = samplesRef.current ?? [];
         const visible = allSamples.filter((s) => s.timeMs >= minTimeMs);
 
-        let maxKg = Math.max(20, targetKg * 1.15);
+        let maxKg = Math.max(20, targetKg * 1.25);
         for (const s of visible) {
-          if (s.filteredKg > maxKg) maxKg = s.filteredKg * 1.1;
-          if (showRaw && s.rawKg > maxKg) maxKg = s.rawKg * 1.1;
+          if (s.filteredKg > maxKg) maxKg = s.filteredKg * 1.12;
+          if (showRaw && s.rawKg > maxKg) maxKg = s.rawKg * 1.12;
         }
-        maxKg = Math.ceil(maxKg / 5) * 5;
+        maxKg = Math.ceil(maxKg / 20) * 20;
 
         const xForTime = (t: number) =>
           PADDING.left + ((t - minTimeMs) / windowMs) * plotWidth;
         const yForKg = (kg: number) =>
           PADDING.top + plotHeight - (Math.max(0, kg) / maxKg) * plotHeight;
 
+        if (targetKg > 0 && targetKg <= maxKg) {
+          const targetY = yForKg(targetKg);
+          ctx.fillStyle = 'rgba(229, 169, 26, 0.14)';
+          ctx.fillRect(PADDING.left, PADDING.top, plotWidth, Math.max(0, targetY - PADDING.top));
+        }
+
         const ySteps = 4;
-        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.font = '600 11px "Barlow", system-ui, sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         for (let i = 0; i <= ySteps; i++) {
           const kgVal = (maxKg / ySteps) * i;
           const y = yForKg(kgVal);
-          ctx.strokeStyle = 'rgba(30, 39, 54, 0.9)';
+          ctx.strokeStyle = i === 0 ? '#beb9ae' : '#dad7ce';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(PADDING.left, y);
           ctx.lineTo(PADDING.left + plotWidth, y);
           ctx.stroke();
 
-          ctx.fillStyle = '#8a99ad';
+          ctx.fillStyle = '#5d6576';
           ctx.fillText(`${kgVal.toFixed(0)}`, PADDING.left - 8, y);
         }
 
         const xTicks = 5;
-        ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         for (let i = 0; i <= xTicks; i++) {
           const ratio = i / xTicks;
           const x = PADDING.left + ratio * plotWidth;
           const secAgo = Math.round((1 - ratio) * windowSeconds);
-          ctx.fillStyle = '#8a99ad';
-          ctx.fillText(secAgo === 0 ? '0s' : `-${secAgo}s`, x, PADDING.top + plotHeight + 8);
+          ctx.textAlign = i === 0 ? 'left' : i === xTicks ? 'right' : 'center';
+          ctx.fillStyle = '#5d6576';
+          ctx.fillText(secAgo === 0 ? 'agora' : `-${secAgo}s`, x, PADDING.top + plotHeight + 7);
         }
 
         if (targetKg > 0 && targetKg <= maxKg) {
           const targetY = yForKg(targetKg);
           ctx.save();
           ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = '#f59e0b';
+          ctx.strokeStyle = '#8c5a00';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(PADDING.left, targetY);
@@ -124,14 +129,15 @@ export function ForceChart({
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = '#f59e0b';
+          ctx.fillStyle = '#8c5a00';
+          ctx.font = '700 11px "Barlow", system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
-          ctx.fillText(`Meta ${targetKg.toFixed(1)} kg`, PADDING.left + 6, targetY - 4);
+          ctx.fillText(`META ${targetKg.toFixed(1)} KG`, PADDING.left + 8, targetY - 5);
         }
 
         if (showRaw && visible.length > 1) {
-          ctx.strokeStyle = 'rgba(154, 167, 184, 0.45)';
+          ctx.strokeStyle = 'rgba(73, 80, 95, 0.38)';
           ctx.lineWidth = 1.25;
           ctx.beginPath();
           visible.forEach((point, idx) => {
@@ -158,8 +164,10 @@ export function ForceChart({
             if (idx === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = '#22d3ee';
-          ctx.lineWidth = 2.25;
+          ctx.strokeStyle = '#c93b1b';
+          ctx.lineWidth = 2.5;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
           ctx.stroke();
 
           const lastX = xForTime(visible[visible.length - 1].timeMs);
@@ -169,53 +177,43 @@ export function ForceChart({
           ctx.lineTo(firstX, baseY);
           ctx.closePath();
           const grad = ctx.createLinearGradient(0, PADDING.top, 0, baseY);
-          grad.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
-          grad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
+          grad.addColorStop(0, 'rgba(201, 59, 27, 0.20)');
+          grad.addColorStop(1, 'rgba(201, 59, 27, 0.0)');
           ctx.fillStyle = grad;
           ctx.fill();
 
           if (peakPoint.filteredKg > 0.5) {
             const px = xForTime(peakPoint.timeMs);
             const py = yForKg(peakPoint.filteredKg);
-            ctx.fillStyle = '#10b981';
+            const hitTarget = targetKg > 0 && peakPoint.filteredKg >= targetKg;
+
+            ctx.fillStyle = hitTarget ? '#e5a91a' : '#14171d';
             ctx.beginPath();
             ctx.arc(px, py, 4.5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = '#090c11';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.75;
             ctx.stroke();
 
-            const label = `Pico ${peakPoint.filteredKg.toFixed(1)} kg`;
-            ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-            const labelW = ctx.measureText(label).width + 12;
+            const label = `PICO ${peakPoint.filteredKg.toFixed(1)} KG`;
+            ctx.font = '700 11px "Barlow", system-ui, sans-serif';
+            const labelW = ctx.measureText(label).width + 14;
             const labelX = Math.min(
               Math.max(PADDING.left + 4, px - labelW / 2),
               PADDING.left + plotWidth - labelW - 4,
             );
-            const labelY = Math.max(PADDING.top + 2, py - 24);
+            const labelY = Math.max(PADDING.top + 4, py - 26);
 
-            ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+            ctx.fillStyle = hitTarget ? '#e5a91a' : '#14171d';
             ctx.beginPath();
-            ctx.roundRect(labelX, labelY, labelW, 18, 4);
+            ctx.roundRect(labelX, labelY, labelW, 20, 2);
             ctx.fill();
 
-            ctx.fillStyle = '#6ee7b7';
+            ctx.fillStyle = hitTarget ? '#14171d' : '#ffffff';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(label, labelX + labelW / 2, labelY + 9);
+            ctx.fillText(label, labelX + labelW / 2, labelY + 10);
           }
-        } else {
-          ctx.fillStyle = '#8a99ad';
-          ctx.font = '12px system-ui, -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(
-            isStreaming
-              ? 'Aguardando amostras de força...'
-              : 'Conecte ao Signal Service e clique em Start (0x65) para iniciar o gráfico em 60 fps.',
-            PADDING.left + plotWidth / 2,
-            PADDING.top + plotHeight / 2,
-          );
         }
       }
 
@@ -230,12 +228,21 @@ export function ForceChart({
     };
   }, [samplesRef, targetKg, windowSeconds, showRaw, isStreaming]);
 
+  const hasSamples = (samplesRef.current?.length ?? 0) > 1;
+
   return (
     <div
       ref={containerRef}
-      className="relative h-72 w-full overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]"
+      className="relative h-48 w-full overflow-hidden rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)] sm:h-64"
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
+      {!hasSamples && !isStreaming && (
+        <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
+          <p className="whitespace-nowrap rounded-sm bg-[var(--bg-recessed)]/95 px-2.5 py-0.5 text-center text-[11px] font-medium text-[var(--ink-secondary)] sm:text-xs">
+            Conecte a balança para ver a curva ao vivo.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

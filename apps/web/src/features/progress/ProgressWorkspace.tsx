@@ -91,11 +91,11 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
       await loadAll();
       onDataChanged?.();
       setBannerMessage(
-        `Histórico demo gerado: ${result.sessionsCreated} sessões, ${result.setsCreated} séries e ${result.pullsCreated} puxadas em 5 semanas.`,
+        `Histórico de exemplo gerado: ${result.sessionsCreated} sessões e ${result.pullsCreated} puxadas em 5 semanas.`,
       );
     } catch (err) {
       setBannerMessage(
-        err instanceof Error ? err.message : 'Erro ao gerar dados demo.',
+        err instanceof Error ? err.message : 'Erro ao gerar dados de exemplo.',
       );
     } finally {
       setBusyAction(null);
@@ -110,11 +110,11 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
       await loadAll();
       onDataChanged?.();
       setBannerMessage(
-        `Dados demo removidos (${result.sessionsRemoved} sessões). Seus treinos reais foram preservados.`,
+        `Dados de exemplo removidos (${result.sessionsRemoved} sessões). Seus treinos reais foram mantidos.`,
       );
     } catch (err) {
       setBannerMessage(
-        err instanceof Error ? err.message : 'Erro ao limpar dados demo.',
+        err instanceof Error ? err.message : 'Erro ao remover dados de exemplo.',
       );
     } finally {
       setBusyAction(null);
@@ -122,14 +122,14 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-5 py-4">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
-            Progresso &amp; Consistência
+          <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+            Progresso e Consistência
           </h2>
           <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-            Calendário estilo GymRats, evolução por pega/treino, PRs e simetria E/D — 100% local no IndexedDB.
+            Frequência mensal, evolução de força por pega, recordes pessoais e simetria entre mãos.
           </p>
         </div>
 
@@ -138,11 +138,9 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
             type="button"
             disabled={busyAction !== null || state.status === 'loading'}
             onClick={handleGenerateDemo}
-            className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[40px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-control-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {busyAction === 'generate'
-              ? 'Gerando…'
-              : 'Gerar Dados Demo (5 semanas)'}
+            {busyAction === 'generate' ? 'Gerando…' : 'Popular Exemplo (5 sem)'}
           </button>
 
           {state.demoSessionCount > 0 && (
@@ -150,57 +148,57 @@ export function ProgressWorkspace({ onDataChanged }: ProgressWorkspaceProps) {
               type="button"
               disabled={busyAction !== null}
               onClick={handleClearDemo}
-              className="cursor-pointer rounded border border-rose-500/45 bg-rose-500/12 px-3.5 py-2 font-mono text-xs font-semibold tabular-nums text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[40px] cursor-pointer rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] px-3.5 py-2 text-xs font-semibold tabular-readout text-[var(--ink-primary)] transition-colors hover:bg-[var(--status-danger)]/25 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {busyAction === 'clear'
                 ? 'Limpando…'
-                : `Limpar Dados Demo (${state.demoSessionCount})`}
+                : `Limpar Exemplo (${state.demoSessionCount})`}
             </button>
           )}
         </div>
-      </header>
+      </div>
 
       {bannerMessage && (
         <div
           role="status"
-          className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-xs text-cyan-200"
+          className="rounded-sm border border-[var(--status-ready)]/45 bg-[var(--status-ready-soft)] px-4 py-2.5 text-xs font-medium text-[var(--ink-primary)]"
         >
           {bannerMessage}
         </div>
       )}
 
       {state.status === 'loading' && (
-        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-sm text-[var(--ink-secondary)]">
-          Carregando histórico local…
+        <div className="space-y-4">
+          <div className="h-56 animate-pulse rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
+          <div className="h-56 animate-pulse rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
         </div>
       )}
 
       {state.status === 'error' && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/45 bg-rose-500/10 p-5 text-sm text-rose-200"
+          className="rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] p-5 text-sm text-[var(--ink-primary)]"
         >
           {state.errorMessage}
         </div>
       )}
 
       {state.status === 'ready' && state.sessions.length === 0 && (
-        <div className="rounded-lg border border-dashed border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-8 text-center">
-          <h3 className="text-base font-semibold text-[var(--ink-chalk)]">
+        <div className="rounded-sm border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center">
+          <h3 className="text-base font-bold text-[var(--ink-primary)]">
             Nenhuma sessão registrada ainda
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--ink-secondary)]">
-            Complete um treino na aba de sessão ou gere 5 semanas de histórico simulado
-            (Treino A e Treino B com sobrecarga progressiva) para explorar o calendário,
-            gráficos e simetria E/D.
+            Salve sua primeira sessão na aba Ao Vivo ou em Treinos — ou gere 5 semanas de exemplo
+            para visualizar o calendário, curvas de força e simetria entre esquerda e direita.
           </p>
           <button
             type="button"
             disabled={busyAction !== null}
             onClick={handleGenerateDemo}
-            className="mt-4 cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
+            className="mt-4 min-h-[42px] cursor-pointer rounded-sm bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)]"
           >
-            Gerar Dados Demo (5 semanas)
+            Gerar Histórico de Exemplo
           </button>
         </div>
       )}

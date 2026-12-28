@@ -7,6 +7,14 @@ import {
   type WorkoutMode,
   type WorkoutTemplate,
 } from '../../db/index.js';
+import { getGripVisualMeta, GripIllustration } from '../../components/GripVisual.js';
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  PlayIcon,
+  PlusIcon,
+} from '../../components/Icons.js';
+import { HALF_CRIMP_25KG_20S_TEMPLATE } from './presets.js';
 import {
   createEmptyExercise,
   deleteTemplate,
@@ -71,6 +79,10 @@ export function WorkoutBuilderPanel({
     () => [...templates].sort((a, b) => a.name.localeCompare(b.name)),
     [templates],
   );
+  const hasSavedUnilateralPreset = useMemo(
+    () => templates.some((t) => t.id === HALF_CRIMP_25KG_20S_TEMPLATE.id),
+    [templates],
+  );
 
   function startNewTemplate() {
     const defaultGripId = activeGrips[0]?.id ?? grips[0]?.id ?? '';
@@ -86,6 +98,28 @@ export function WorkoutBuilderPanel({
   function startEditTemplate(template: WorkoutTemplate) {
     setEditing(toTemplateFormState(template));
     setError(null);
+  }
+
+  async function handleSaveQuickPreset() {
+    setSaving(true);
+    setError(null);
+    try {
+      await saveTemplate(
+        {
+          id: HALF_CRIMP_25KG_20S_TEMPLATE.id,
+          name: HALF_CRIMP_25KG_20S_TEMPLATE.name,
+          description: HALF_CRIMP_25KG_20S_TEMPLATE.description,
+          exercises: HALF_CRIMP_25KG_20S_TEMPLATE.exercises,
+          isDefault: false,
+        },
+        repo,
+      );
+      await onTemplatesChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao salvar protocolo.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   function updateExercise(index: number, patch: Partial<TrainingExercise>) {
@@ -166,17 +200,17 @@ export function WorkoutBuilderPanel({
   }
 
   const inputClass =
-    'w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-2.5 py-1.5 text-xs text-[var(--ink-chalk)] focus:border-[var(--dsp-emerald)] focus:outline-none';
+    'min-h-[40px] w-full rounded-sm border border-[var(--border-strong)] bg-[var(--bg-recessed)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]';
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-[var(--ink-chalk)]">
-            Treinos (Treino A / B)
+          <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+            Protocolos de Treino
           </h2>
-          <p className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
-            {templates.length} modelos salvos localmente
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+            {templates.length} {templates.length === 1 ? 'treino salvo' : 'treinos salvos'} neste aparelho
           </p>
         </div>
 
@@ -184,9 +218,10 @@ export function WorkoutBuilderPanel({
           <button
             type="button"
             onClick={startNewTemplate}
-            className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)]"
           >
-            + Novo Treino
+            <PlusIcon width={15} height={15} />
+            <span>Novo Treino</span>
           </button>
         )}
       </div>
@@ -194,25 +229,72 @@ export function WorkoutBuilderPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+          className="rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] px-4 py-3 text-xs text-[var(--ink-primary)]"
         >
           {error}
         </div>
       )}
 
+      {/* Featured Unilateral Half Crimp 25kg x 20s quick protocol */}
+      {!editing && !hasSavedUnilateralPreset && (
+        <article className="flex flex-col justify-between gap-4 rounded-sm border border-[var(--zone-gold)]/55 bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <GripIllustration
+              grip={gripMap.get('grip-20mm-half-crimp')}
+              category="crimp"
+              size="md"
+              active
+            />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                  {HALF_CRIMP_25KG_20S_TEMPLATE.name}
+                </h3>
+                <span className="rounded-xs bg-[var(--zone-gold)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--zone-gold-ink)]">
+                  Unilateral E/D
+                </span>
+              </div>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                3 séries · 20s esquerda + 10s troca + 20s direita · meta 25 kg · 2 min descanso.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onStartWorkout?.(HALF_CRIMP_25KG_20S_TEMPLATE)}
+              disabled={!onStartWorkout}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)] disabled:opacity-40"
+            >
+              <PlayIcon width={12} height={12} />
+              <span>Iniciar Agora</span>
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleSaveQuickPreset()}
+              className="min-h-[44px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-control-hover)] disabled:opacity-40"
+            >
+              Salvar para Editar
+            </button>
+          </div>
+        </article>
+      )}
+
       {editing ? (
         <form
           onSubmit={(e) => void handleSave(e)}
-          className="space-y-5 rounded-lg border border-[var(--border-bezel)] bg-[var(--bg-instrument)] p-5"
+          className="space-y-5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5"
         >
           <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-            <h3 className="text-sm font-semibold text-[var(--ink-chalk)]">
+            <h3 className="text-sm font-bold text-[var(--ink-primary)]">
               {editing.id ? 'Editar Treino' : 'Novo Treino'}
             </h3>
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="cursor-pointer text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-chalk)]"
+              className="cursor-pointer text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               Cancelar
             </button>
@@ -231,8 +313,8 @@ export function WorkoutBuilderPanel({
                 onChange={(e) =>
                   setEditing((prev) => (prev ? { ...prev, name: e.target.value } : prev))
                 }
-                placeholder="Ex: Treino C — Unilateral"
-                className="w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-2 text-sm text-[var(--ink-chalk)] placeholder:text-[var(--ink-muted)] focus:border-[var(--dsp-emerald)] focus:outline-none"
+                placeholder="Ex: Half Crimp 25 kg × 20s"
+                className={inputClass}
               />
             </div>
 
@@ -251,65 +333,82 @@ export function WorkoutBuilderPanel({
                   setEditing((prev) => (prev ? { ...prev, description: e.target.value } : prev))
                 }
                 placeholder="Objetivo da sessão..."
-                className="w-full rounded border border-[var(--border-bezel)] bg-[var(--bg-well)] px-3 py-2 text-sm text-[var(--ink-chalk)] placeholder:text-[var(--ink-muted)] focus:border-[var(--dsp-emerald)] focus:outline-none"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)]">
                 Exercícios ({editing.exercises.length})
               </h4>
               <button
                 type="button"
                 onClick={handleAddExercise}
-                className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/12 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-control-hover)]"
               >
-                + Adicionar Exercício
+                <PlusIcon width={14} height={14} />
+                <span>Adicionar Exercício</span>
               </button>
             </div>
 
             {editing.exercises.length === 0 ? (
-              <div className="rounded-md border border-dashed border-[var(--border-hairline)] bg-[var(--bg-well)] p-6 text-center text-xs text-[var(--ink-muted)]">
-                Nenhum exercício adicionado. Clique em &quot;+ Adicionar Exercício&quot;.
+              <div className="rounded-sm border border-dashed border-[var(--border-hairline)] bg-[var(--bg-recessed)] p-6 text-center text-xs text-[var(--ink-muted)]">
+                Nenhum exercício adicionado ainda.
               </div>
             ) : (
-              <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]">
+              <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
                 {editing.exercises.map((ex, index) => {
                   const targetMode: TargetLoadMode = ex.targetMode ?? 'fixed-kg';
                   const gripOptions = activeGrips.some((g) => g.id === ex.gripId)
                     ? activeGrips
                     : grips;
+                  const selectedGrip = gripMap.get(ex.gripId);
                   return (
-                    <div key={ex.id} className="space-y-3 p-4">
+                    <div key={ex.id} className="space-y-3 py-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold tabular-nums text-[var(--signal-cyan)]">
-                          Exercício #{index + 1}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <GripIllustration
+                            grip={selectedGrip}
+                            category={selectedGrip?.category ?? 'custom'}
+                            hand={ex.unilateral ? undefined : ex.hand}
+                            size="xs"
+                          />
+                          <div>
+                            <span className="font-scoreboard text-sm font-bold uppercase tracking-wider text-[var(--zone-gold-text)]">
+                              Bloco {index + 1}
+                            </span>
+                            {selectedGrip && (
+                              <p className="text-[11px] text-[var(--ink-secondary)]">
+                                {getGripVisualMeta(selectedGrip.category).cue}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             aria-label={`Mover exercício ${index + 1} para cima`}
                             disabled={index === 0}
                             onClick={() => handleMoveExercise(index, 'up')}
-                            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] disabled:opacity-40"
+                            className="flex min-h-[32px] w-8 cursor-pointer items-center justify-center rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-40"
                           >
-                            ↑
+                            <ChevronUpIcon width={14} height={14} />
                           </button>
                           <button
                             type="button"
                             aria-label={`Mover exercício ${index + 1} para baixo`}
                             disabled={index === editing.exercises.length - 1}
                             onClick={() => handleMoveExercise(index, 'down')}
-                            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] disabled:opacity-40"
+                            className="flex min-h-[32px] w-8 cursor-pointer items-center justify-center rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-40"
                           >
-                            ↓
+                            <ChevronDownIcon width={14} height={14} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRemoveExercise(index)}
-                            className="cursor-pointer rounded border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-xs text-rose-300 hover:bg-rose-500/20"
+                            className="min-h-[32px] cursor-pointer rounded-sm border border-[var(--status-danger)]/45 bg-[var(--status-danger-soft)] px-2.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--status-danger)]/25"
                           >
                             Remover
                           </button>
@@ -318,7 +417,7 @@ export function WorkoutBuilderPanel({
 
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="space-y-1">
-                          <label htmlFor={`ex-grip-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-grip-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Pega
                           </label>
                           <select
@@ -336,7 +435,7 @@ export function WorkoutBuilderPanel({
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-mode-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-mode-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Protocolo
                           </label>
                           <select
@@ -347,34 +446,42 @@ export function WorkoutBuilderPanel({
                             }
                             className={inputClass}
                           >
-                            <option value="max-pull">Max Pull</option>
-                            <option value="repeaters">Repeaters</option>
+                            <option value="repeaters">Timer / Isometria / Repeaters</option>
+                            <option value="max-pull">Força Máxima (Max Pull)</option>
                             <option value="free">Livre</option>
                           </select>
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-hand-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
-                            Mão
+                          <label htmlFor={`ex-hand-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
+                            Execução das mãos
                           </label>
                           <select
                             id={`ex-hand-${ex.id}`}
-                            value={ex.hand ?? 'both'}
-                            onChange={(e) =>
-                              updateExercise(index, { hand: e.target.value as HandSide })
-                            }
+                            value={ex.unilateral ? 'unilateral-both' : (ex.hand ?? 'both')}
+                            onChange={(e) => {
+                              if (e.target.value === 'unilateral-both') {
+                                updateExercise(index, { hand: 'both', unilateral: true });
+                              } else {
+                                updateExercise(index, {
+                                  hand: e.target.value as HandSide,
+                                  unilateral: false,
+                                });
+                              }
+                            }}
                             className={inputClass}
                           >
-                            <option value="both">Ambas</option>
-                            <option value="left">Esquerda (E)</option>
-                            <option value="right">Direita (D)</option>
+                            <option value="unilateral-both">Alternar E/D (Unilateral)</option>
+                            <option value="both">Ambas juntas (Bilateral)</option>
+                            <option value="left">Somente Esquerda</option>
+                            <option value="right">Somente Direita</option>
                           </select>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         <div className="space-y-1">
-                          <label htmlFor={`ex-sets-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-sets-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Séries
                           </label>
                           <input
@@ -385,12 +492,12 @@ export function WorkoutBuilderPanel({
                             onChange={(e) =>
                               updateExercise(index, { sets: Math.max(1, Number(e.target.value)) })
                             }
-                            className={`${inputClass} font-mono tabular-nums`}
+                            className={`${inputClass} tabular-readout`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-reps-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-reps-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Reps / série
                           </label>
                           <input
@@ -403,13 +510,13 @@ export function WorkoutBuilderPanel({
                                 repsPerSet: Math.max(1, Number(e.target.value)),
                               })
                             }
-                            className={`${inputClass} font-mono tabular-nums`}
+                            className={`${inputClass} tabular-readout`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-work-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
-                            Pull (s)
+                          <label htmlFor={`ex-work-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
+                            Tempo pull (s)
                           </label>
                           <input
                             id={`ex-work-${ex.id}`}
@@ -421,12 +528,12 @@ export function WorkoutBuilderPanel({
                                 workSeconds: Math.max(1, Number(e.target.value)),
                               })
                             }
-                            className={`${inputClass} font-mono tabular-nums`}
+                            className={`${inputClass} tabular-readout`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-rest-rep-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-rest-rep-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Desc. rep (s)
                           </label>
                           <input
@@ -439,12 +546,12 @@ export function WorkoutBuilderPanel({
                                 restRepSeconds: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className={`${inputClass} font-mono tabular-nums`}
+                            className={`${inputClass} tabular-readout`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-rest-set-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-rest-set-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Desc. série (s)
                           </label>
                           <input
@@ -457,15 +564,15 @@ export function WorkoutBuilderPanel({
                                 restSetSeconds: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className={`${inputClass} font-mono tabular-nums`}
+                            className={`${inputClass} tabular-readout`}
                           />
                         </div>
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="space-y-1">
-                          <label htmlFor={`ex-target-mode-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
-                            Tipo de carga alvo
+                          <label htmlFor={`ex-target-mode-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
+                            Tipo de meta
                           </label>
                           <select
                             id={`ex-target-mode-${ex.id}`}
@@ -483,8 +590,8 @@ export function WorkoutBuilderPanel({
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-target-val-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
-                            {targetMode === 'percent-pr' ? 'Alvo (% PR)' : 'Alvo (kg)'}
+                          <label htmlFor={`ex-target-val-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
+                            {targetMode === 'percent-pr' ? 'Meta (% PR)' : 'Meta (kg)'}
                           </label>
                           <input
                             id={`ex-target-val-${ex.id}`}
@@ -505,13 +612,13 @@ export function WorkoutBuilderPanel({
                                   : { targetKg: val },
                               );
                             }}
-                            placeholder={targetMode === 'percent-pr' ? '80' : '35'}
-                            className={`${inputClass} font-mono tabular-nums`}
+                            placeholder={targetMode === 'percent-pr' ? '80' : '25'}
+                            className={`${inputClass} tabular-readout`}
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label htmlFor={`ex-notes-${ex.id}`} className="block text-[11px] text-[var(--ink-secondary)]">
+                          <label htmlFor={`ex-notes-${ex.id}`} className="block text-[11px] font-medium text-[var(--ink-secondary)]">
                             Notas
                           </label>
                           <input
@@ -519,7 +626,7 @@ export function WorkoutBuilderPanel({
                             type="text"
                             value={ex.notes ?? ''}
                             onChange={(e) => updateExercise(index, { notes: e.target.value })}
-                            placeholder="Observações..."
+                            placeholder="Observações da pega..."
                             className={inputClass}
                           />
                         </div>
@@ -531,26 +638,26 @@ export function WorkoutBuilderPanel({
             )}
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-3">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
+              className="min-h-[42px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+              className="min-h-[42px] cursor-pointer rounded-sm bg-[var(--accent-vermilion)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-vermilion-hover)] disabled:opacity-50"
             >
-              {saving ? 'Salvando...' : 'Salvar Treino'}
+              {saving ? 'Salvando…' : 'Salvar Treino'}
             </button>
           </div>
         </form>
       ) : sortedTemplates.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-xs text-[var(--ink-muted)]">
-          Nenhum treino cadastrado ainda. Clique em &quot;+ Novo Treino&quot; para começar.
+        <div className="rounded-sm border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center text-xs text-[var(--ink-secondary)]">
+          Nenhum treino cadastrado ainda. Crie seu primeiro protocolo acima.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -561,23 +668,30 @@ export function WorkoutBuilderPanel({
             return (
               <article
                 key={template.id}
-                className="flex flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)]"
+                className="flex flex-col justify-between rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
               >
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-[var(--ink-chalk)]">{template.name}</h3>
-                    <span className="shrink-0 rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
-                      {exercises.length} {exercises.length === 1 ? 'exercício' : 'exercícios'}
+                <div className="space-y-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                        {template.name}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                        {template.description || 'Sem descrição.'}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-xs bg-[var(--bg-recessed)] px-2 py-0.5 text-[11px] font-semibold tabular-readout text-[var(--ink-secondary)]">
+                      {exercises.length} {exercises.length === 1 ? 'bloco' : 'blocos'}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
-                    {template.description || 'Sem descrição.'}
-                  </p>
 
-                  <ol className="mt-4 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)]">
+                  <ol className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
                     {exercises.map((ex) => {
-                      const gripName = gripMap.get(ex.gripId)?.name ?? ex.gripId;
-                      const handLabel = HAND_LABELS[ex.hand ?? 'both'];
+                      const grip = gripMap.get(ex.gripId);
+                      const gripName = grip?.name ?? ex.gripId;
+                      const handLabel = ex.unilateral
+                        ? 'Alternado E/D'
+                        : HAND_LABELS[ex.hand ?? 'both'];
                       const targetText =
                         ex.targetMode === 'percent-pr' && ex.targetPercentPr !== undefined
                           ? `${ex.targetPercentPr}% PR`
@@ -587,22 +701,26 @@ export function WorkoutBuilderPanel({
                       return (
                         <li
                           key={ex.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                         >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium text-[var(--ink-chalk)]">
-                              {ex.order}. {gripName}
-                            </span>
-                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
-                              {PROTOCOL_LABELS[ex.mode]}
-                            </span>
-                            <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                              {handLabel}
-                            </span>
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <GripIllustration
+                              grip={grip}
+                              category={grip?.category ?? 'custom'}
+                              hand={ex.unilateral ? undefined : ex.hand}
+                              size="xs"
+                            />
+                            <div className="min-w-0">
+                              <span className="block truncate font-semibold text-[var(--ink-primary)]">
+                                {gripName}
+                              </span>
+                              <span className="text-[11px] text-[var(--ink-muted)]">
+                                {PROTOCOL_LABELS[ex.mode]} · {handLabel}
+                              </span>
+                            </div>
                           </div>
-                          <span className="font-mono tabular-nums text-[var(--ink-secondary)]">
-                            {ex.sets}×{ex.repsPerSet} ({ex.workSeconds}s/{ex.restRepSeconds}s) ·{' '}
-                            {targetText}
+                          <span className="tabular-readout font-semibold text-[var(--zone-gold-text)]">
+                            {ex.sets}×{ex.repsPerSet} · {ex.workSeconds}s · {targetText}
                           </span>
                         </li>
                       );
@@ -610,35 +728,36 @@ export function WorkoutBuilderPanel({
                   </ol>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-well)] px-5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)]/60 px-5 py-3">
                   <button
                     type="button"
                     onClick={() => onStartWorkout?.(template)}
                     disabled={!onStartWorkout}
-                    className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Iniciar Treino
+                    <PlayIcon width={12} height={12} />
+                    <span>Iniciar Treino</span>
                   </button>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => startEditTemplate(template)}
-                      className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
+                      className="min-h-[36px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     >
                       Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDuplicate(template)}
-                      className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
+                      className="min-h-[36px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     >
                       Duplicar
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDelete(template.id)}
-                      className="cursor-pointer rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20"
+                      className="min-h-[36px] cursor-pointer rounded-sm border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-muted)] hover:border-[var(--status-danger)]/50 hover:text-[var(--status-danger)]"
                     >
                       Excluir
                     </button>

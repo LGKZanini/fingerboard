@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackupPanel } from './components/BackupPanel.js';
-import { ConnectionHeader } from './components/ConnectionHeader.js';
+import { ConnectionHeader, type NavTabId } from './components/ConnectionHeader.js';
+import {
+  ArchiveDataIcon,
+  ChartTrendIcon,
+  PulseIcon,
+  TimerIcon,
+} from './components/Icons.js';
 import { LiveSessionView } from './components/live/LiveSessionView.js';
 import {
   type Grip,
@@ -11,12 +17,11 @@ import {
 } from './db/index.js';
 import { ProgressWorkspace } from './features/progress/index.js';
 import {
+  HALF_CRIMP_25KG_20S_TEMPLATE,
   MaxPullRunner,
   RepeatersRunner,
   TrainingWorkspace,
 } from './features/training/index.js';
-
-type AppTab = 'live' | 'training' | 'progress' | 'backup';
 
 interface DbState {
   status: 'loading' | 'ready' | 'error';
@@ -30,8 +35,19 @@ function isRepeatersWorkout(template: WorkoutTemplate): boolean {
   return template.exercises[0].mode === 'repeaters';
 }
 
+const MOBILE_TABS: Array<{
+  id: NavTabId;
+  label: string;
+  Icon: typeof PulseIcon;
+}> = [
+  { id: 'live', label: 'Ao Vivo', Icon: PulseIcon },
+  { id: 'training', label: 'Treinos', Icon: TimerIcon },
+  { id: 'progress', label: 'Progresso', Icon: ChartTrendIcon },
+  { id: 'backup', label: 'Backup', Icon: ArchiveDataIcon },
+];
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('live');
+  const [activeTab, setActiveTab] = useState<NavTabId>('live');
   const [activeWorkout, setActiveWorkout] = useState<WorkoutTemplate | null>(null);
   const [dbState, setDbState] = useState<DbState>({
     status: 'loading',
@@ -56,7 +72,8 @@ export function App() {
         status: 'error',
         grips: [],
         templates: [],
-        errorMessage: err instanceof Error ? err.message : 'Failed to initialize IndexedDB.',
+        errorMessage:
+          err instanceof Error ? err.message : 'Não foi possível abrir o armazenamento local.',
       });
     }
   }, []);
@@ -65,14 +82,7 @@ export function App() {
     void loadLocalData();
   }, [loadLocalData]);
 
-  const tabs: Array<{ id: AppTab; label: string }> = [
-    { id: 'live', label: 'Ao Vivo' },
-    { id: 'training', label: 'Treinos' },
-    { id: 'progress', label: 'Progresso' },
-    { id: 'backup', label: 'Backup / Dados' },
-  ];
-
-  function handleSelectTab(tabId: AppTab) {
+  function handleSelectTab(tabId: NavTabId) {
     setActiveTab(tabId);
     if (tabId !== 'training') {
       setActiveWorkout(null);
@@ -85,62 +95,25 @@ export function App() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-chalk)]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-        <ConnectionHeader />
+    <div className="flex min-h-screen flex-col bg-[var(--bg-arena)] text-[var(--ink-primary)]">
+      <ConnectionHeader activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-        <nav
-          aria-label="Navegação principal"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-3 py-2"
-        >
-          <div className="flex flex-wrap gap-1.5">
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleSelectTab(tab.id)}
-                  className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? 'border-[var(--signal-cyan)] bg-cyan-500/15 text-[var(--signal-cyan)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2 px-1.5 font-mono text-[11px] font-medium tabular-nums">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                dbState.status === 'ready'
-                  ? 'bg-[var(--ble-violet)]'
-                  : dbState.status === 'error'
-                    ? 'bg-[var(--fault-coral)]'
-                    : 'bg-[var(--telemetry-amber)] animate-pulse'
-              }`}
-            />
-            <span className="text-[var(--ink-secondary)]">
-              {dbState.status === 'ready' && 'IndexedDB: fingerboard-db'}
-              {dbState.status === 'loading' && 'Initializing IndexedDB…'}
-              {dbState.status === 'error' && 'IndexedDB Error'}
-            </span>
-          </div>
-        </nav>
-
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-8 pt-3 sm:px-6 md:pb-10 md:pt-6">
         {dbState.status === 'error' && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-500/45 bg-rose-500/10 p-4 text-sm text-rose-200"
+            className="mb-5 rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] px-4 py-3 text-sm text-[var(--ink-primary)]"
           >
             {dbState.errorMessage}
           </div>
         )}
 
-        {activeTab === 'live' && <LiveSessionView grips={dbState.grips} />}
+        {activeTab === 'live' && (
+          <LiveSessionView
+            grips={dbState.grips}
+            onStartQuickUnilateral={() => handleStartWorkout(HALF_CRIMP_25KG_20S_TEMPLATE)}
+          />
+        )}
 
         {activeTab === 'training' &&
           (activeWorkout ? (
@@ -160,13 +133,52 @@ export function App() {
               />
             )
           ) : (
-            <TrainingWorkspace onStartWorkout={handleStartWorkout} />
+            <TrainingWorkspace
+              onStartWorkout={handleStartWorkout}
+              onDataChanged={loadLocalData}
+            />
           ))}
 
         {activeTab === 'progress' && <ProgressWorkspace onDataChanged={loadLocalData} />}
 
         {activeTab === 'backup' && <BackupPanel onRestored={loadLocalData} />}
-      </div>
-    </main>
+      </main>
+
+      <nav
+        aria-label="Navegação inferior"
+        className="sticky bottom-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--bg-bar)] pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <div className="grid grid-cols-4">
+          {MOBILE_TABS.map(({ id, label, Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleSelectTab(id)}
+                className={`relative flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors ${
+                  isActive
+                    ? 'text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-secondary)]'
+                }`}
+              >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-4 top-0 h-[2px] bg-[var(--accent-vermilion)]"
+                  />
+                )}
+                <Icon
+                  width={19}
+                  height={19}
+                  className={isActive ? 'text-[var(--accent-vermilion)]' : undefined}
+                />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ export interface Grip {
   category: GripCategory;
   edgeMm?: number;
   defaultTargetKg?: number;
+  imageDataUrl?: string;
   isDefault: boolean;
   createdAt: string;
 }

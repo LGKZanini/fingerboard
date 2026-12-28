@@ -1,5 +1,6 @@
 export { GripCatalogPanel, type GripCatalogPanelProps } from './GripCatalogPanel.js';
 export { MaxPullRunner, type MaxPullRunnerProps } from './MaxPullRunner.js';
+export { HALF_CRIMP_25KG_20S_TEMPLATE } from './presets.js';
 export { RepeatersRunner, type RepeatersRunnerProps } from './RepeatersRunner.js';
 export {
   createInitialRepeatersState,

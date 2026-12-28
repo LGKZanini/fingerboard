@@ -15,6 +15,7 @@ export type TrainingTab = 'workouts' | 'grips';
 export interface TrainingWorkspaceProps {
   initialTab?: TrainingTab;
   onStartWorkout?: (template: WorkoutTemplate) => void;
+  onDataChanged?: () => Promise<void> | void;
   gripsRepository?: BaseRepository<Grip>;
   templatesRepository?: BaseRepository<WorkoutTemplate>;
 }
@@ -22,6 +23,7 @@ export interface TrainingWorkspaceProps {
 export function TrainingWorkspace({
   initialTab = 'workouts',
   onStartWorkout,
+  onDataChanged,
   gripsRepository = gripsRepo,
   templatesRepository = templatesRepo,
 }: TrainingWorkspaceProps) {
@@ -44,62 +46,79 @@ export function TrainingWorkspace({
       setGrips(loadedGrips);
       setTemplates(loadedTemplates);
       setError(null);
+      await onDataChanged?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar dados de treino.');
     } finally {
       setLoading(false);
     }
-  }, [gripsRepository, templatesRepository]);
+  }, [gripsRepository, templatesRepository, onDataChanged]);
 
   useEffect(() => {
     void reloadAll();
   }, [reloadAll]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Planejamento de treino">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'workouts'}
-            onClick={() => setActiveTab('workouts')}
-            className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'workouts'
-                ? 'border-[var(--dsp-emerald)] bg-emerald-500/15 text-[var(--dsp-emerald)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
-            }`}
-          >
-            Treinos (Treino A/B)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'grips'}
-            onClick={() => setActiveTab('grips')}
-            className={`cursor-pointer rounded border px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'grips'
-                ? 'border-[var(--dsp-emerald)] bg-emerald-500/15 text-[var(--dsp-emerald)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-control)] text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]'
-            }`}
-          >
-            Catálogo de Pegas
-          </button>
-        </div>
+    <div className="space-y-6">
+      <div
+        className="flex items-center gap-1 border-b border-[var(--border-hairline)]"
+        role="tablist"
+        aria-label="Seções de treino"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'workouts'}
+          onClick={() => setActiveTab('workouts')}
+          className={`relative min-h-[42px] cursor-pointer px-4 py-2 text-sm font-semibold transition-colors ${
+            activeTab === 'workouts'
+              ? 'text-[var(--ink-primary)]'
+              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+          }`}
+        >
+          Protocolos de Treino
+          {activeTab === 'workouts' && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-vermilion)]"
+            />
+          )}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'grips'}
+          onClick={() => setActiveTab('grips')}
+          className={`relative min-h-[42px] cursor-pointer px-4 py-2 text-sm font-semibold transition-colors ${
+            activeTab === 'grips'
+              ? 'text-[var(--ink-primary)]'
+              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+          }`}
+        >
+          Minhas Pegas
+          {activeTab === 'grips' && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-vermilion)]"
+            />
+          )}
+        </button>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+          className="rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] px-4 py-3 text-xs text-[var(--ink-primary)]"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-8 text-center text-xs text-[var(--ink-secondary)]">
-          Carregando treinos e pegas...
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="h-44 animate-pulse rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
+          <div className="h-44 animate-pulse rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
         </div>
       ) : activeTab === 'workouts' ? (
         <WorkoutBuilderPanel

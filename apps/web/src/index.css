@@ -1,36 +1,69 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 :root {
-  --bg-canvas: #080a0e;
-  --bg-instrument: #0f131a;
-  --bg-well: #090c11;
-  --bg-control: #161c26;
-  --border-hairline: #1e2736;
-  --border-bezel: #2c384b;
-  --ink-chalk: #f4f6f9;
-  --ink-secondary: #9aa7b8;
-  --ink-muted: #8a99ad;
-  --signal-cyan: #22d3ee;
-  --telemetry-amber: #f59e0b;
-  --dsp-emerald: #10b981;
-  --ble-violet: #a78bfa;
-  --fault-coral: #fb7185;
+  /* Daylight Matte Chalk & Graphite IFSC Competition Wall Board palette */
+  --bg-arena: #f3f2ee;
+  --bg-bar: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-recessed: #e8e5dd;
+  --bg-control: #ffffff;
+  --bg-control-hover: #f3f2ee;
+  --bg-track: #d4d0c6;
+
+  --border-hairline: #dad7ce;
+  --border-strong: #beb9ae;
+
+  --ink-primary: #14171d;
+  --ink-secondary: #49505f;
+  --ink-muted: #5d6576;
+
+  /* Committed semantic accents (WCAG AA >= 4.5:1 on both white & recessed chalk) */
+  --accent-vermilion: #c93b1b;
+  --accent-vermilion-hover: #a82e12;
+  --accent-vermilion-soft: rgba(201, 59, 27, 0.12);
+  --trace-vermilion: #c93b1b;
+
+  --zone-gold: #e5a91a;
+  --zone-gold-text: #8c5a00;
+  --zone-gold-soft: rgba(229, 169, 26, 0.16);
+  --zone-gold-ink: #14171d;
+
+  --status-ready: #167042;
+  --status-ready-soft: rgba(22, 112, 66, 0.12);
+
+  --status-danger: #b92c2c;
+  --status-danger-soft: rgba(185, 44, 44, 0.11);
+
+  /* Typography */
+  --font-ui: "Barlow", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-scoreboard: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+
+  color-scheme: light;
 }
 
 html,
 body {
-  background-color: var(--bg-canvas);
-  color: var(--ink-chalk);
+  background-color: var(--bg-arena);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--trace-vermilion);
 }
 
 ::selection {
-  background-color: var(--signal-cyan);
-  color: #061018;
+  background-color: var(--accent-vermilion);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal-cyan);
+  outline: 2px solid var(--zone-gold-text);
   outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
 }
 
 ::-webkit-scrollbar {
@@ -39,14 +72,65 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-well);
+  background: var(--bg-recessed);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-bezel);
-  border-radius: 4px;
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+.font-scoreboard {
+  font-family: var(--font-scoreboard);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-readout {
   font-variant-numeric: tabular-nums;
+}
+
+/* Strip browser native spin buttons on custom stepper inputs */
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Authored IFSC Zone-lock confirmation moment */
+@keyframes ifsc-zone-lock {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(229, 169, 26, 0.45);
+  }
+  55% {
+    transform: scale(1.02);
+    box-shadow: 0 2px 12px 0 rgba(229, 169, 26, 0.28);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(229, 169, 26, 0);
+  }
+}
+
+.zone-lock-active {
+  animation: ifsc-zone-lock 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

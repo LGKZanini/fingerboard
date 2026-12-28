@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T19:58:00Z",
+  "title": "Design System: Fingerboard Monitor",
+  "extensions": {
+    "colorMeta": {
+      "accent-vermilion": {
+        "role": "primary",
+        "displayName": "Competition Vermilion",
+        "canonical": "oklch(54% 0.19 32)",
+        "tonalRamp": [
+          "oklch(18% 0.06 32)",
+          "oklch(28% 0.11 32)",
+          "oklch(40% 0.16 32)",
+          "oklch(54% 0.19 32)",
+          "oklch(64% 0.19 32)",
+          "oklch(75% 0.14 32)",
+          "oklch(86% 0.08 32)",
+          "oklch(95% 0.03 32)"
+        ]
+      },
+      "accent-vermilion-hover": {
+        "role": "primary",
+        "displayName": "Competition Vermilion Deep",
+        "canonical": "oklch(49% 0.175 32)",
+        "tonalRamp": [
+          "oklch(16% 0.055 32)",
+          "oklch(26% 0.10 32)",
+          "oklch(38% 0.15 32)",
+          "oklch(49% 0.175 32)",
+          "oklch(60% 0.175 32)",
+          "oklch(72% 0.13 32)",
+          "oklch(84% 0.075 32)",
+          "oklch(94% 0.025 32)"
+        ]
+      },
+      "accent-vermilion-soft": {
+        "role": "primary",
+        "displayName": "Vermilion Wash",
+        "canonical": "oklch(54% 0.19 32 / 0.16)",
+        "tonalRamp": [
+          "oklch(18% 0.04 32)",
+          "oklch(28% 0.07 32)",
+          "oklch(40% 0.10 32)",
+          "oklch(54% 0.12 32)",
+          "oklch(66% 0.11 32)",
+          "oklch(78% 0.08 32)",
+          "oklch(88% 0.045 32)",
+          "oklch(96% 0.015 32)"
+        ]
+      },
+      "trace-vermilion": {
+        "role": "primary",
+        "displayName": "Live Trace Vermilion",
+        "canonical": "oklch(61% 0.20 33)",
+        "tonalRamp": [
+          "oklch(19% 0.065 33)",
+          "oklch(31% 0.12 33)",
+          "oklch(46% 0.17 33)",
+          "oklch(61% 0.20 33)",
+          "oklch(70% 0.18 33)",
+          "oklch(80% 0.12 33)",
+          "oklch(89% 0.065 33)",
+          "oklch(96% 0.02 33)"
+        ]
+      },
+      "zone-gold": {
+        "role": "secondary",
+        "displayName": "IFSC Zone Gold",
+        "canonical": "oklch(77% 0.155 84)",
+        "tonalRamp": [
+          "oklch(20% 0.045 84)",
+          "oklch(33% 0.075 84)",
+          "oklch(48% 0.11 84)",
+          "oklch(63% 0.14 84)",
+          "oklch(77% 0.155 84)",
+          "oklch(85% 0.125 84)",
+          "oklch(91% 0.075 84)",
+          "oklch(96% 0.03 84)"
+        ]
+      },
+      "zone-gold-soft": {
+        "role": "secondary",
+        "displayName": "Zone Gold Wash",
+        "canonical": "oklch(77% 0.155 84 / 0.14)",
+        "tonalRamp": [
+          "oklch(19% 0.03 84)",
+          "oklch(31% 0.05 84)",
+          "oklch(46% 0.075 84)",
+          "oklch(62% 0.095 84)",
+          "oklch(77% 0.10 84)",
+          "oklch(85% 0.075 84)",
+          "oklch(92% 0.04 84)",
+          "oklch(97% 0.015 84)"
+        ]
+      },
+      "zone-gold-ink": {
+        "role": "secondary",
+        "displayName": "Obsidian on Gold",
+        "canonical": "oklch(18.5% 0.010 262)",
+        "tonalRamp": [
+          "oklch(14% 0.008 262)",
+          "oklch(18.5% 0.010 262)",
+          "oklch(27% 0.014 262)",
+          "oklch(39% 0.018 262)",
+          "oklch(54% 0.018 262)",
+          "oklch(70% 0.014 262)",
+          "oklch(84% 0.008 262)",
+          "oklch(95% 0.003 262)"
+        ]
+      },
+      "status-ready": {
+        "role": "tertiary",
+        "displayName": "Arena Ready Green",
+        "canonical": "oklch(66% 0.145 154)",
+        "tonalRamp": [
+          "oklch(19% 0.045 154)",
+          "oklch(31% 0.08 154)",
+          "oklch(44% 0.115 154)",
+          "oklch(56% 0.135 154)",
+          "oklch(66% 0.145 154)",
+          "oklch(77% 0.115 154)",
+          "oklch(87% 0.065 154)",
+          "oklch(95% 0.025 154)"
+        ]
+      },
+      "status-ready-soft": {
+        "role": "tertiary",
+        "displayName": "Ready Green Wash",
+        "canonical": "oklch(66% 0.145 154 / 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.03 154)",
+          "oklch(30% 0.05 154)",
+          "oklch(44% 0.075 154)",
+          "oklch(56% 0.09 154)",
+          "oklch(66% 0.095 154)",
+          "oklch(78% 0.07 154)",
+          "oklch(88% 0.04 154)",
+          "oklch(96% 0.015 154)"
+        ]
+      },
+      "status-danger": {
+        "role": "tertiary",
+        "displayName": "Fault Crimson",
+        "canonical": "oklch(55% 0.165 24)",
+        "tonalRamp": [
+          "oklch(18% 0.055 24)",
+          "oklch(29% 0.10 24)",
+          "oklch(42% 0.14 24)",
+          "oklch(55% 0.165 24)",
+          "oklch(66% 0.155 24)",
+          "oklch(77% 0.115 24)",
+          "oklch(87% 0.065 24)",
+          "oklch(95% 0.025 24)"
+        ]
+      },
+      "status-danger-soft": {
+        "role": "tertiary",
+        "displayName": "Fault Crimson Wash",
+        "canonical": "oklch(55% 0.165 24 / 0.16)",
+        "tonalRamp": [
+          "oklch(18% 0.035 24)",
+          "oklch(29% 0.065 24)",
+          "oklch(42% 0.09 24)",
+          "oklch(55% 0.105 24)",
+          "oklch(67% 0.095 24)",
+          "oklch(79% 0.07 24)",
+          "oklch(89% 0.035 24)",
+          "oklch(96% 0.015 24)"
+        ]
+      },
+      "bg-arena": {
+        "role": "neutral",
+        "displayName": "Arena Obsidian",
+        "canonical": "oklch(18.5% 0.010 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(18.5% 0.010 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(23% 0.013 262)",
+          "oklch(26.5% 0.017 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(75% 0.018 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "bg-bar": {
+        "role": "neutral",
+        "displayName": "Broadcast Bar Slate",
+        "canonical": "oklch(23% 0.013 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(18.5% 0.010 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(23% 0.013 262)",
+          "oklch(26.5% 0.017 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(75% 0.018 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "bg-surface": {
+        "role": "neutral",
+        "displayName": "Board Panel Slate",
+        "canonical": "oklch(21.5% 0.014 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(18.5% 0.010 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(23% 0.013 262)",
+          "oklch(26.5% 0.017 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(75% 0.018 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "bg-recessed": {
+        "role": "neutral",
+        "displayName": "Recessed Track Charcoal",
+        "canonical": "oklch(16.5% 0.009 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(18.5% 0.010 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(23% 0.013 262)",
+          "oklch(26.5% 0.017 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(75% 0.018 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "bg-control": {
+        "role": "neutral",
+        "displayName": "Control Graphite",
+        "canonical": "oklch(26.5% 0.017 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(26.5% 0.017 262)",
+          "oklch(31% 0.022 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(75% 0.018 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "bg-control-hover": {
+        "role": "neutral",
+        "displayName": "Control Graphite Hover",
+        "canonical": "oklch(31% 0.022 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(26.5% 0.017 262)",
+          "oklch(31% 0.022 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(75% 0.018 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "border-hairline": {
+        "role": "neutral",
+        "displayName": "Hairline Graphite",
+        "canonical": "oklch(28.5% 0.019 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(21.5% 0.014 262)",
+          "oklch(28.5% 0.019 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(50% 0.024 262)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(82% 0.014 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Strong Graphite",
+        "canonical": "oklch(36.5% 0.026 262)",
+        "tonalRamp": [
+          "oklch(16.5% 0.009 262)",
+          "oklch(23% 0.013 262)",
+          "oklch(28.5% 0.019 262)",
+          "oklch(36.5% 0.026 262)",
+          "oklch(52% 0.025 262)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(82% 0.014 260)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Titanium Chalk",
+        "canonical": "oklch(96.5% 0.003 264)",
+        "tonalRamp": [
+          "oklch(18.5% 0.010 262)",
+          "oklch(28.5% 0.019 262)",
+          "oklch(42% 0.020 262)",
+          "oklch(56% 0.022 260)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(75% 0.018 260)",
+          "oklch(88% 0.008 262)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Chalk Ash",
+        "canonical": "oklch(75% 0.018 260)",
+        "tonalRamp": [
+          "oklch(18.5% 0.010 262)",
+          "oklch(28.5% 0.019 262)",
+          "oklch(42% 0.020 262)",
+          "oklch(56% 0.022 260)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(75% 0.018 260)",
+          "oklch(88% 0.008 262)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate Ink",
+        "canonical": "oklch(66.5% 0.025 260)",
+        "tonalRamp": [
+          "oklch(18.5% 0.010 262)",
+          "oklch(28.5% 0.019 262)",
+          "oklch(42% 0.020 262)",
+          "oklch(56% 0.022 260)",
+          "oklch(66.5% 0.025 260)",
+          "oklch(75% 0.018 260)",
+          "oklch(88% 0.008 262)",
+          "oklch(96.5% 0.003 264)"
+        ]
+      },
+      "ink-on-accent": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(16% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(42% 0 0)",
+          "oklch(56% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(82% 0 0)",
+          "oklch(92% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Arena Scoreboard)",
+        "purpose": "Monumental 1.5m-readable live force (kg), hold TUT, and guided runner countdowns in extra-bold condensed tabular numerals."
+      },
+      "headline": {
+        "displayName": "Headline (Scoreboard Phase & KPI)",
+        "purpose": "Secondary telemetry values (Peak, RFD, Attempts), calendar streaks, unit suffixes, and uppercase runner phase callouts."
+      },
+      "title": {
+        "displayName": "Title (Workspace & Section)",
+        "purpose": "Workspace headers, condensed broadcast wordmark, Faixa de Tentativas heading, and protocol/grip card names."
+      },
+      "body": {
+        "displayName": "Body (UI & Controls)",
+        "purpose": "Navigation links, helper copy, protocol descriptions, form labels, status banners, and interactive button labels."
+      },
+      "label": {
+        "displayName": "Label (Broadcast Stamps & Ticks)",
+        "purpose": "Compact competition stamps (META, ZONA, NA META, AGUARDANDO), chart axis ticks, BLE status subline, and mobile tab captions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "zone-lock-pulse",
+        "value": "0 2px 12px 0 rgba(229, 169, 26, 0.28)",
+        "purpose": "Transient midpoint glow inside the 260ms ifsc-zone-lock keyframe when live force hits target or a target-hitting pull stamps into the attempt strip."
+      },
+      {
+        "name": "modal-destructive",
+        "value": "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+        "purpose": "Sole persistent drop shadow in the system, isolating the blocking destructive backup-restore confirmation modal over an 80% black scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "zone-lock-keyframe",
+        "value": "ifsc-zone-lock 260ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "purpose": "Signature kinetic confirmation (scale 0.96 -> 1.02 -> 1 with transient gold pulse) on target-zone lock and stamped target pulls."
+      },
+      {
+        "name": "live-bar-fill",
+        "value": "75ms linear",
+        "purpose": "Real-time width and color transition on the live scoreboard load-zone bar."
+      },
+      {
+        "name": "phase-bar-fill",
+        "value": "100ms linear",
+        "purpose": "Real-time countdown progress transition on the Repeaters runner phase bar."
+      },
+      {
+        "name": "control-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Color and border transitions on buttons, tabs, calendar cells, and interactive cards."
+      },
+      {
+        "name": "press-detent",
+        "value": "translateY(1px)",
+        "purpose": "Tactile 1px downward press feedback on header Connect/Tare and Live Arena quick-launch buttons."
+      },
+      {
+        "name": "reduced-motion-override",
+        "value": "0.01ms !important",
+        "purpose": "Global prefers-reduced-motion: reduce clamp disabling animations, transitions, and smooth scrolling."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "container-max", "value": "1152px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Chalk-proof Competition Vermilion commit CTA (Conectar, Salvar Sessão, Iniciar Treino) meeting WCAG AA contrast under pure white ink.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7l10 10-5 5V2l5 5L7 17\"/></svg><span>Conectar</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 4px; background: var(--accent-vermilion, #c93b1b); color: #ffffff; font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 80ms ease; } .ds-btn-primary:hover { background: var(--accent-vermilion-hover, #b33215); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--zone-gold, #e5a91a); outline-offset: 2px; } .ds-btn-primary:disabled { cursor: not-allowed; background: var(--bg-surface, #161920); border-color: var(--border-hairline, #252a34); color: var(--ink-muted, #8b95a7); }"
+    },
+    {
+      "name": "Zone Quick-Launch Button",
+      "kind": "button",
+      "refersTo": "button-zone",
+      "description": "Solid IFSC Zone Gold CTA with dark obsidian ink reserved for launching the unilateral Half Crimp 25 kg × 20s timer from the Live Arena stage.",
+      "html": "<button type=\"button\" class=\"ds-btn-zone\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><polygon points=\"6 4 20 12 6 20 6 4\" fill=\"currentColor\"/></svg><span>Iniciar Timer</span></button>",
+      "css": ".ds-btn-zone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: none; border-radius: 4px; background: var(--zone-gold, #e5a91a); color: var(--zone-gold-ink, #111317); font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 80ms ease; } .ds-btn-zone:hover { opacity: 0.9; } .ds-btn-zone:active { transform: translateY(1px); } .ds-btn-zone:focus-visible { outline: 2px solid var(--zone-gold, #e5a91a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Control Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Machined graphite secondary floor button (Tarar, Limpar, Avançar, Copiar JSON) with 1px strong graphite border.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 8v8\"/><path d=\"M8 12h8\"/></svg><span>Tarar</span></button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--border-strong, #373f4e); border-radius: 4px; background: var(--bg-control, #21252e); color: var(--ink-primary, #f3f4f6); font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 80ms ease; } .ds-btn-secondary:hover { background: var(--bg-control-hover, #2a303c); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--zone-gold, #e5a91a); outline-offset: 2px; } .ds-btn-secondary:disabled { cursor: not-allowed; border-color: var(--border-hairline, #252a34); background: var(--bg-surface, #161920); color: var(--ink-muted, #8b95a7); }"
+    },
+    {
+      "name": "Target Load Stepper Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recessed 44px target load stepper pairing 44px thumb +/- buttons around a tabular condensed Zone Gold kg input.",
+      "html": "<div class=\"ds-stepper\"><button type=\"button\" class=\"ds-stepper-btn\" aria-label=\"Diminuir meta em 2,5 kg\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><label class=\"ds-stepper-field\"><span>Meta</span><input type=\"number\" value=\"25\" min=\"0\" max=\"300\" step=\"0.5\" class=\"ds-stepper-input\" /><span class=\"ds-stepper-unit\">kg</span></label><button type=\"button\" class=\"ds-stepper-btn\" aria-label=\"Aumentar meta em 2,5 kg\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg></button></div>",
+      "css": ".ds-stepper { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--border-strong, #373f4e); border-radius: 4px; background: var(--bg-recessed, #0d0f13); font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); } .ds-stepper:focus-within { outline: 2px solid var(--zone-gold, #e5a91a); outline-offset: 2px; } .ds-stepper-btn { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; border: none; background: transparent; color: var(--ink-secondary, #a6aebc); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-stepper-btn:hover { background: var(--bg-control, #21252e); color: var(--ink-primary, #f3f4f6); } .ds-stepper-field { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-secondary, #a6aebc); } .ds-stepper-input { width: 44px; border: none; background: transparent; text-align: center; font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; color: var(--zone-gold, #e5a91a); caret-color: var(--trace-vermilion, #e44e2b); outline: none; -moz-appearance: textfield; appearance: textfield; } .ds-stepper-unit { font-size: 11px; color: var(--ink-muted, #8b95a7); }"
+    },
+    {
+      "name": "Broadcast Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Flush structural top broadcast bar pairing the vermilion PulseIcon emblem, condensed FINGERBOARD wordmark, live BLE status dot, and 4 underline-tracked tabs.",
+      "html": "<header class=\"ds-nav-bar\"><div class=\"ds-nav-brand\"><span class=\"ds-nav-emblem\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg></span><div><div class=\"ds-nav-title\">Fingerboard</div><div class=\"ds-nav-status\"><span class=\"ds-nav-dot\"></span><span>Conectado · 25.4 kg</span></div></div></div><nav class=\"ds-nav-tabs\" aria-label=\"Navegação principal\"><button type=\"button\" class=\"ds-nav-tab ds-nav-tab-active\">Ao Vivo</button><button type=\"button\" class=\"ds-nav-tab\">Treinos</button><button type=\"button\" class=\"ds-nav-tab\">Progresso</button><button type=\"button\" class=\"ds-nav-tab\">Backup</button></nav></header>",
+      "css": ".ds-nav-bar { display: flex; align-items: center; gap: 20px; padding: 8px 20px; background: var(--bg-bar, #191c22); border-bottom: 1px solid var(--border-hairline, #252a34); font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); } .ds-nav-brand { display: flex; align-items: center; gap: 10px; } .ds-nav-emblem { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 4px; background: var(--accent-vermilion, #c93b1b); color: #ffffff; } .ds-nav-title { font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-size: 18px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: 0.025em; color: var(--ink-primary, #f3f4f6); } .ds-nav-status { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-secondary, #a6aebc); } .ds-nav-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--status-ready, #2eae6b); } .ds-nav-tabs { display: flex; align-items: center; gap: 4px; } .ds-nav-tab { position: relative; min-height: 44px; padding: 8px 14px; border: none; background: transparent; color: var(--ink-secondary, #a6aebc); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: color 150ms ease; } .ds-nav-tab:hover { color: var(--ink-primary, #f3f4f6); } .ds-nav-tab:focus-visible { outline: 2px solid var(--zone-gold, #e5a91a); outline-offset: 2px; } .ds-nav-tab-active { color: var(--ink-primary, #f3f4f6); } .ds-nav-tab-active::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -9px; height: 2px; background: var(--trace-vermilion, #e44e2b); }"
+    },
+    {
+      "name": "IFSC Zone & Meta Stamps",
+      "kind": "chip",
+      "refersTo": "badge-zone",
+      "description": "Razor-crisp 2px competition stamps for target confirmation, PR marks, below-target zones, and progression deltas.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge-zone\">Na meta +1.4 kg</span><span class=\"ds-badge-pr\">PR 34.5 kg</span><span class=\"ds-badge-neutral\">Zona</span><span class=\"ds-badge-ready\">+2.8 kg (+11%)</span></div>",
+      "css": ".ds-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-badge-zone { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 2px; background: var(--zone-gold, #e5a91a); color: var(--zone-gold-ink, #111317); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; } .ds-badge-pr { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 2px; background: var(--zone-gold, #e5a91a); color: var(--zone-gold-ink, #111317); font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-size: 14px; font-weight: 700; } .ds-badge-neutral { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 2px; background: var(--bg-control, #21252e); color: var(--ink-secondary, #a6aebc); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; } .ds-badge-ready { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 2px; background: var(--status-ready-soft, rgba(46, 174, 107, 0.14)); color: var(--status-ready, #2eae6b); font-size: 12px; font-weight: 700; }"
+    },
+    {
+      "name": "IFSC 3-Bay Live Scoreboard",
+      "kind": "card",
+      "refersTo": "card-board",
+      "description": "Signature hairline-divided 3-bay telemetry board pairing monumental live kg and hold timer numerals with a calibrated Zone-gold datum bar.",
+      "html": "<div class=\"ds-scoreboard\"><div class=\"ds-sb-grid\"><div class=\"ds-sb-bay\"><div class=\"ds-sb-head\"><span>Carga atual</span><span class=\"ds-sb-lock\">Na meta +1.4 kg</span></div><div class=\"ds-sb-metric\"><span class=\"ds-sb-num ds-sb-num-gold\">26.4</span><span class=\"ds-sb-unit\">kg</span></div></div><div class=\"ds-sb-bay\"><div class=\"ds-sb-head\"><span>Tempo de puxada</span><span class=\"ds-sb-live\"><span class=\"ds-sb-live-dot\"></span>Ativo</span></div><div class=\"ds-sb-metric\"><span class=\"ds-sb-num ds-sb-num-trace\">14.2</span><span class=\"ds-sb-unit\">s</span></div></div><dl class=\"ds-sb-ledger\"><div class=\"ds-sb-row\"><dt>Pico atual</dt><dd>27.1<span>kg</span></dd></div><div class=\"ds-sb-row\"><dt>RFD</dt><dd>38<span>kg/s</span></dd></div><div class=\"ds-sb-row\"><dt>Tentativas</dt><dd class=\"ds-sb-attempts\">3</dd></div></dl></div><div class=\"ds-sb-bar-wrap\"><div class=\"ds-sb-track\"><div class=\"ds-sb-zone-bg\"></div><div class=\"ds-sb-fill\"></div><div class=\"ds-sb-notch\"></div></div><div class=\"ds-sb-ticks\"><span>0 kg</span><span class=\"ds-sb-tick-target\">Meta 25 kg</span><span>35 kg</span></div></div></div>",
+      "css": ".ds-scoreboard { overflow: hidden; border: 1px solid var(--border-hairline, #252a34); border-radius: 4px; background: var(--bg-surface, #161920); color: var(--ink-primary, #f3f4f6); font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); } .ds-sb-grid { display: grid; grid-template-columns: 1.35fr 1fr 0.95fr; } .ds-sb-bay { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; border-right: 1px solid var(--border-hairline, #252a34); } .ds-sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-secondary, #a6aebc); } .ds-sb-lock { padding: 2px 8px; border-radius: 2px; background: var(--zone-gold, #e5a91a); color: var(--zone-gold-ink, #111317); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; } .ds-sb-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--trace-vermilion, #e44e2b); } .ds-sb-live-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--trace-vermilion, #e44e2b); } .ds-sb-metric { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; } .ds-sb-num { font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-variant-numeric: tabular-nums; font-size: 72px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; } .ds-sb-num-gold { color: var(--zone-gold, #e5a91a); } .ds-sb-num-trace { color: var(--trace-vermilion, #e44e2b); } .ds-sb-unit { font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-size: 24px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted, #8b95a7); } .ds-sb-ledger { margin: 0; display: grid; grid-template-rows: repeat(3, 1fr); } .ds-sb-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid var(--border-hairline, #252a34); } .ds-sb-row:last-child { border-bottom: none; } .ds-sb-row dt { font-size: 12px; font-weight: 500; color: var(--ink-secondary, #a6aebc); } .ds-sb-row dd { margin: 0; font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; line-height: 1; color: var(--ink-primary, #f3f4f6); } .ds-sb-row dd span { margin-left: 4px; font-size: 12px; font-weight: 600; color: var(--ink-muted, #8b95a7); } .ds-sb-attempts { color: var(--zone-gold, #e5a91a) !important; } .ds-sb-bar-wrap { padding: 10px 20px; border-top: 1px solid var(--border-hairline, #252a34); background: var(--bg-recessed, #0d0f13); } .ds-sb-track { position: relative; height: 10px; overflow: hidden; border-radius: 2px; background: var(--bg-control, #21252e); } .ds-sb-zone-bg { position: absolute; inset: 0 0 0 71.4%; background: var(--zone-gold-soft, rgba(229, 169, 26, 0.14)); } .ds-sb-fill { height: 100%; width: 75.4%; background: var(--zone-gold, #e5a91a); transition: width 75ms linear, background-color 75ms linear; } .ds-sb-notch { position: absolute; top: 0; bottom: 0; left: 71.4%; width: 2px; background: var(--zone-gold, #e5a91a); } .ds-sb-ticks { position: relative; display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-muted, #8b95a7); } .ds-sb-tick-target { position: absolute; left: 71.4%; transform: translateX(-50%); font-weight: 700; color: var(--zone-gold, #e5a91a); }"
+    },
+    {
+      "name": "IFSC Attempt Strip Slots",
+      "kind": "custom",
+      "refersTo": "attempt-slot",
+      "description": "Signature Zone/Meta horizontal attempt strip showing a gold-rimmed stamped pull alongside a quiet recessed waiting slot.",
+      "html": "<div class=\"ds-attempt-strip\"><div class=\"ds-slot ds-slot-hit\"><div class=\"ds-slot-top\"><span class=\"ds-slot-idx\">#1</span><span class=\"ds-slot-tag\">Meta</span></div><div class=\"ds-slot-val\"><span class=\"ds-slot-kg\">27.4<span>kg</span></span><span class=\"ds-slot-dur\">20.1s</span></div><div class=\"ds-slot-foot\"><span>Méd 25.3 · RFD 34</span><button type=\"button\" class=\"ds-slot-del\" aria-label=\"Descartar tentativa 1\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/></svg></button></div></div><div class=\"ds-slot ds-slot-wait\"><div class=\"ds-slot-top\"><span class=\"ds-slot-idx-muted\">#2</span><span class=\"ds-slot-box\"></span></div><div class=\"ds-slot-val\"><span class=\"ds-slot-empty\">— <span>kg</span></span><span class=\"ds-slot-empty-s\">— s</span></div><div class=\"ds-slot-wait-foot\">Aguardando</div></div></div>",
+      "css": ".ds-attempt-strip { display: grid; grid-template-columns: repeat(2, minmax(170px, 1fr)); gap: 8px; font-family: var(--font-ui, 'Barlow', system-ui, sans-serif); } .ds-slot { display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; padding: 12px; border-radius: 4px; border: 1px solid var(--border-hairline, #252a34); } .ds-slot-hit { border-color: rgba(229, 169, 26, 0.65); background: var(--bg-surface, #161920); } .ds-slot-wait { background: var(--bg-recessed, #0d0f13); } .ds-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-slot-idx { font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary, #a6aebc); } .ds-slot-idx-muted { font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-size: 12px; font-weight: 700; color: var(--ink-muted, #8b95a7); } .ds-slot-box { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--border-strong, #373f4e); } .ds-slot-tag { padding: 2px 6px; border-radius: 2px; background: var(--zone-gold, #e5a91a); color: var(--zone-gold-ink, #111317); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; } .ds-slot-val { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; font-family: var(--font-scoreboard, 'Barlow Semi Condensed', 'Barlow', sans-serif); font-variant-numeric: tabular-nums; } .ds-slot-kg { font-size: 24px; font-weight: 700; line-height: 1; color: var(--ink-primary, #f3f4f6); } .ds-slot-kg span { margin-left: 2px; font-size: 12px; font-weight: 600; color: var(--ink-muted, #8b95a7); } .ds-slot-dur { font-size: 14px; font-weight: 600; color: var(--ink-secondary, #a6aebc); } .ds-slot-empty { font-size: 20px; font-weight: 700; color: var(--border-strong, #373f4e); } .ds-slot-empty span { font-size: 12px; font-weight: 600; } .ds-slot-empty-s { font-size: 12px; font-weight: 600; color: var(--border-strong, #373f4e); } .ds-slot-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-hairline, #252a34); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-secondary, #a6aebc); } .ds-slot-del { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: none; border-radius: 2px; background: transparent; color: var(--ink-muted, #8b95a7); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-slot-del:hover { background: var(--status-danger-soft, rgba(201, 60, 60, 0.16)); color: var(--status-danger, #c93c3c); } .ds-slot-del:focus-visible { outline: 2px solid var(--zone-gold, #e5a91a); outline-offset: 2px; } .ds-slot-wait-foot { padding-top: 6px; border-top: 1px solid var(--border-hairline, #252a34); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted, #8b95a7); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The IFSC Competition Wall Board",
+    "overview": "Fingerboard Monitor treats personal BLE finger-strength training like an international climbing World Cup scoreboard mounted above the mats. Every surface is built for a climber glancing at an iPhone propped 1.5–2 meters away on a chalky gym floor under overhead lighting: monumental tabular force and time-under-tension numerals occupy the foreground on calm, low-glare matte obsidian-slate, while hardware connectivity and local data persistence stay quiet and deterministic.\n\nThe aesthetic deliberately rejects the generic dark-neon fitness dashboard—no rainbow translucent pills, no blurred glassmorphism, no glowing card borders, no raw BLE hex opcodes or database plumbing, and no monospace font costume. Structure comes from razor-crisp 1px graphite hairlines, tightly stepped dark slate tones, and two disciplined competition accents: vermilion for live effort and commit actions, and IFSC Zone gold strictly for target confirmation, datum lines, and personal-record stamps.",
+    "keyCharacteristics": [
+      "1.5m-Legible Broadcast Scale: Live force (kg) and hold/countdown timers (s) render up to 96px in extra-bold condensed tabular numerals so target hits register from across the hangboard mat.",
+      "Chalk-Proof Ergonomics: Primary workflow actions (Connect, Tare, Start/Pause, Save, Quick Unilateral Timer) present generous 44px–48px touch targets and a thumb-reachable mobile bottom tab bar.",
+      "Strict Two-Accent Discipline: Vermilion drives active effort and primary commits; IFSC Zone gold signals target lock, datum thresholds, PRs, and keyboard focus—never competing for the same signal.",
+      "Matte Architectural Flatness: Four close obsidian-slate strata and 1px hairline partitions replace drop shadows and decorative cards, keeping visual noise near zero during 60 fps force plotting.",
+      "Native Climber Voice: All UI copy speaks concise Portuguese climbing terminology with custom 24px stroke SVG glyphs and zero firmware or storage jargon."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Voice Arena Rule",
+        "body": "Competition Vermilion owns active effort and primary commits; IFSC Zone Gold owns target confirmation, datum lines, and personal records. Never mix them in the same badge or assign gold to generic secondary buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Obsidian-on-Gold Rule",
+        "body": "Solid IFSC Zone Gold (#e5a91a) always carries Obsidian ink (#111317) and never pure white text; solid Competition Vermilion (#c93b1b) always carries pure white (#ffffff) text to preserve WCAG AA contrast under gym glare.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Vermilion Split Rule",
+        "body": "Use deeper Competition Vermilion (#c93b1b) whenever vermilion fills a button behind white text, and use brighter Live Trace Vermilion (#e44e2b) for 2.5px chart strokes, active timer numerals, and hairline nav indicators where contrast is measured against matte obsidian.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Lock Rule",
+        "body": "Every changing or comparable numeral—live kg, hold duration, RFD, target deltas, session counts, calendar dates, and chart ticks—must set font-variant-numeric: tabular-nums so streaming telemetry never jitters horizontally.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero-Monospace Costume Rule",
+        "body": "Never substitute a monospace font for technical credibility on labels, metadata, or prose; rely on Barlow Semi Condensed for scoreboard numbers and Barlow with tabular-nums for structured UI data.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Board Rule",
+        "body": "Board panels, telemetry bays, buttons, and cards carry zero drop shadow at rest; communicate surface hierarchy through matte slate tonal stepping and 1px graphite hairlines, reserving shadow strictly for the blocking destructive restore modal and the transient 260ms Zone-lock pulse.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Respect-Reduced-Motion Rule",
+        "body": "Real-time telemetry updates remain crisp (75ms–100ms bar fills, 1px active button detent), while all keyframe animations and transitions collapse to 0.01ms under prefers-reduced-motion: reduce.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Pill-Soup Rule",
+        "body": "Buttons, chips, badges, and filter controls stay crisp at 4px or 2px corners; 9999px rounding is restricted solely to 6px live telemetry/connection status dots.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep live force (kg), hold duration (s), and guided runner timers at monumental Barlow Semi Condensed 800 scale (72px–96px) with tabular-nums so they stay effortless to read from 1.5–2 meters away.",
+      "Do build primary floor controls (Conectar, Tarar, Iniciar Timer, Salvar Sessão, Pausar) at >= 44px height (48px for main effort triggers) with solid #c93b1b (white ink) or #e5a91a (obsidian ink) contrast for chalky-thumb operation.",
+      "Do separate telemetry bays, sections, and tabular summaries with 1px #252a34 hairlines and matte slate tonal steps (#0d0f13 → #111317 → #161920 → #191c22 → #21252e) instead of nesting cards inside shadows.",
+      "Do reserve IFSC Zone Gold (#e5a91a) strictly for target-reached lock confirmation, target datum lines, PR/Meta stamps, keyboard focus rings, and the live unilateral target launcher—always paired with #111317 dark ink on solid gold fills.",
+      "Do write all user-facing labels, statuses, and feedback in clean Portuguese climbing terminology using inline 24×24 (1.75px stroke) SVGs from Icons.tsx."
+    ],
+    "donts": [
+      "Don't place white text on IFSC Zone Gold (#e5a91a) or use bright #e44e2b as a button fill behind white text; keep solid vermilion CTAs on #c93b1b for WCAG AA contrast.",
+      "Don't add ambient drop shadows, blurred glassmorphism (backdrop-filter), rainbow neon glows, or rounded-pill (9999px) buttons and chips—preserve the flat 4px/2px competition board silhouette.",
+      "Don't apply monospace fonts anywhere in the interface; use Barlow Semi Condensed and tabular-nums for numeric alignment instead.",
+      "Don't expose raw BLE hex opcodes (0x64, 0x65), internal DSP service labels, or IndexedDB plumbing (fingerboard-db) in primary UI chrome.",
+      "Don't add decorative uppercase eyebrow kickers above section headings or replace bespoke stroke SVG icons with emoji/system glyphs."
+    ]
+  }
+}

@@ -10,7 +10,18 @@ import {
   type SetsRepository,
   type WorkoutTemplate,
 } from '../../db/index.js';
-import { createSignalClient, type SignalClientState } from '../../lib/signalClient.js';
+import { createSignalClient } from '../../lib/signalClient.js';
+import { getGripVisualMeta, GripIllustration } from '../../components/GripVisual.js';
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  PauseIcon,
+  PlayIcon,
+  ResetIcon,
+  SkipForwardIcon,
+  VolumeOffIcon,
+  VolumeOnIcon,
+} from '../../components/Icons.js';
 import {
   createPullAccumulator,
   type DetectedPull,
@@ -59,13 +70,15 @@ function buildExerciseRepeatersState(
   grip: Grip | undefined,
 ): RepeatersState {
   const isUnilateral =
-    (grip ? inferGripMode(grip) === 'unilateral' : false) && (exercise.hand ?? 'both') === 'both';
+    Boolean(exercise.unilateral) ||
+    ((grip ? inferGripMode(grip) === 'unilateral' : false) && (exercise.hand ?? 'both') === 'both');
   return createInitialRepeatersState({
     sets: exercise.sets,
     repsPerSet: exercise.repsPerSet,
     workSeconds: exercise.workSeconds || 7,
     restRepSeconds: exercise.restRepSeconds ?? 3,
     restSetSeconds: exercise.restSetSeconds ?? 180,
+    switchHandSeconds: exercise.switchHandSeconds ?? 5,
     initialHand: exercise.hand ?? 'both',
     isUnilateral,
   });
@@ -111,15 +124,6 @@ export function RepeatersRunner({
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<LiveTelemetrySnapshot>(INITIAL_TELEMETRY);
-  const [wsState, setWsState] = useState<SignalClientState>({
-    connectionState: 'disconnected',
-    source: null,
-    sampleRateHz: 0,
-    latestSample: null,
-    protocolVersion: null,
-    dspVersion: null,
-    lastError: null,
-  });
 
   const startedAtRef = useRef<string>(new Date().toISOString());
   const accumulatorRef = useRef(createPullAccumulator());
@@ -175,7 +179,7 @@ export function RepeatersRunner({
   const client = useMemo(
     () =>
       createSignalClient({
-        onStateChange: (next) => setWsState(next),
+        transport: 'local',
         onSample: (sample: ProcessedForceSample) => {
           const { completedPull, telemetry: nextTelemetry } = accumulatorRef.current.pushSample({
             timeMs: sample.receivedAtMs || Date.now(),
@@ -245,15 +249,15 @@ export function RepeatersRunner({
 
   function handleSimulateRepPull() {
     if (!currentExercise) return;
-    const peak = targetKg ?? 35;
+    const peak = targetKg ?? 25;
     appendPull({
       id: `pull-rep-demo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       startedAt: new Date().toISOString(),
       durationMs: machine.config.workSeconds * 1000,
       peakKg: Number(peak.toFixed(1)),
-      avgKg: Number((peak * 0.9).toFixed(1)),
+      avgKg: Number((peak * 0.92).toFixed(1)),
       rfdKgPerSec: Number((peak * 1.2).toFixed(1)),
-      impulseKgSec: Number((peak * 0.9 * machine.config.workSeconds).toFixed(1)),
+      impulseKgSec: Number((peak * 0.92 * machine.config.workSeconds).toFixed(1)),
       curvePreview: [0, peak * 0.7, peak, peak * 0.9, 0],
     });
   }
@@ -275,7 +279,7 @@ export function RepeatersRunner({
         { sessionsRepo, setsRepo, pullsRepo },
       );
       setSavedBanner(
-        `Sessão Repeaters salva (${result.setCount} séries, ${result.pullCount} repetições).`,
+        `Sessão salva (${result.setCount} séries, ${result.pullCount} repetições gravadas).`,
       );
       await onSessionSaved?.();
     } catch (err) {
@@ -304,243 +308,347 @@ export function RepeatersRunner({
 
   if (!currentExercise) {
     return (
-      <div className="space-y-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] p-6">
+      <div className="space-y-4 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
         <p className="text-sm text-[var(--ink-secondary)]">Este treino não possui exercícios configurados.</p>
         <button
           type="button"
           onClick={onExit}
-          className="cursor-pointer rounded border border-[var(--border-bezel)] bg-[var(--bg-control)] px-3.5 py-2 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--ink-muted)]"
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-4 py-2 text-xs font-semibold text-[var(--ink-primary)]"
         >
-          Voltar aos Treinos
+          <ChevronLeftIcon width={15} height={15} />
+          <span>Voltar aos Treinos</span>
         </button>
       </div>
     );
   }
 
-  return (
-    <section className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] px-5 py-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="rounded border border-cyan-500/40 bg-cyan-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">
-              Repeaters Runner
-            </span>
-            <span className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
-              Exercício {exerciseIdx + 1} / {exercises.length}
-            </span>
-          </div>
-          <h2 className="mt-1 text-base font-bold tracking-tight text-[var(--ink-chalk)]">
-            {template.name}
-          </h2>
-        </div>
+  const phaseHeadlineColor =
+    machine.phase === 'pull'
+      ? inTargetZone
+        ? 'text-[var(--zone-gold-text)]'
+        : 'text-[var(--accent-vermilion)]'
+      : machine.phase === 'switch-hand'
+        ? 'text-[var(--zone-gold-text)]'
+        : machine.phase === 'completed'
+          ? 'text-[var(--status-ready)]'
+          : 'text-[var(--ink-secondary)]';
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)]">
-            Sinal: {wsState.connectionState}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--border-bezel)]"
-          >
-            {muted ? 'Mudo' : 'Som Ativo'}
-          </button>
+  const progressFillColor =
+    machine.phase === 'pull'
+      ? inTargetZone
+        ? 'bg-[var(--zone-gold)]'
+        : 'bg-[var(--accent-vermilion)]'
+      : machine.phase === 'switch-hand'
+        ? 'bg-[var(--zone-gold)]'
+        : 'bg-[var(--ink-secondary)]';
+
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onExit}
-            className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
+            aria-label="Voltar aos Treinos"
+            className="flex min-h-[40px] w-10 cursor-pointer items-center justify-center rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] text-[var(--ink-primary)] hover:bg-[var(--bg-control-hover)]"
           >
-            Voltar aos Treinos
+            <ChevronLeftIcon width={16} height={16} />
           </button>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+              {template.name}
+            </h2>
+            <p className="text-xs tabular-readout text-[var(--ink-secondary)]">
+              {currentGrip?.name ?? currentExercise.gripId} · Bloco {exerciseIdx + 1}/{exercises.length}
+            </p>
+          </div>
         </div>
-      </header>
+
+        <button
+          type="button"
+          onClick={() => setMuted((m) => !m)}
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-control-hover)]"
+        >
+          {muted ? <VolumeOffIcon width={15} height={15} /> : <VolumeOnIcon width={15} height={15} />}
+          <span>{muted ? 'Mudo' : 'Som'}</span>
+        </button>
+      </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+          className="rounded-sm border border-[var(--status-danger)]/50 bg-[var(--status-danger-soft)] px-4 py-3 text-xs text-[var(--ink-primary)]"
         >
           {error}
         </div>
       )}
 
       {savedBanner && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+        <div
+          role="status"
+          className="rounded-sm border border-[var(--status-ready)]/45 bg-[var(--status-ready-soft)] px-4 py-3 text-xs font-medium text-[var(--ink-primary)]"
+        >
           {savedBanner}
         </div>
       )}
 
-      <div className="grid overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-instrument)] lg:grid-cols-3">
-        <div className="space-y-5 p-5 lg:col-span-2 lg:border-r lg:border-[var(--border-hairline)]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-xl font-bold tracking-tight text-[var(--ink-chalk)]">
+      {/* 2-meter-readable IFSC Arena Timer & Force Scoreboard */}
+      <div className="space-y-5 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <GripIllustration
+              grip={currentGrip}
+              category={currentGrip?.category ?? 'crimp'}
+              hand={machine.currentHand}
+              size="lg"
+              active={machine.phase === 'pull' || machine.phase === 'switch-hand'}
+              showHandBadge
+            />
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  className={`font-scoreboard text-2xl font-extrabold uppercase tracking-wider sm:text-3xl ${phaseHeadlineColor}`}
+                >
+                  {PHASE_LABELS[machine.phase]}
+                </span>
+                <span className="rounded-xs bg-[var(--bg-recessed)] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+                  {HAND_LABELS[machine.currentHand]}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-[var(--ink-primary)]">
                 {currentGrip?.name ?? currentExercise.gripId}
-              </h3>
-              <p className="mt-1 font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
-                Série {machine.currentSet}/{machine.config.sets} · Rep {machine.currentRep}/
-                {machine.config.repsPerSet} · Mão {HAND_LABELS[machine.currentHand]}
+                {currentGrip?.edgeMm !== undefined &&
+                !currentGrip.name.toLowerCase().includes(`${currentGrip.edgeMm}mm`) &&
+                !currentGrip.name.toLowerCase().includes(`${currentGrip.edgeMm} mm`)
+                  ? ` · ${currentGrip.edgeMm} mm`
+                  : ''}
+              </p>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                {getGripVisualMeta(currentGrip?.category ?? 'custom').cue}
               </p>
             </div>
+          </div>
 
-            <div className="flex items-center gap-2">
-              {targetKg !== undefined && (
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tabular-readout text-[var(--ink-secondary)]">
+            <span>
+              Série {machine.currentSet}/{machine.config.sets}
+            </span>
+            {machine.config.repsPerSet > 1 && (
+              <>
+                <span className="text-[var(--border-strong)]">·</span>
+                <span>
+                  Rep {machine.currentRep}/{machine.config.repsPerSet}
+                </span>
+              </>
+            )}
+            {targetKg !== undefined && (
+              <>
+                <span className="text-[var(--border-strong)]">·</span>
                 <span
-                  className={`rounded border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
-                    machine.phase === 'pull'
-                      ? inTargetZone
-                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                        : 'border-amber-500/45 bg-amber-500/12 text-amber-300'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-well)] text-[var(--ink-secondary)]'
+                  className={`rounded-xs px-2 py-0.5 font-bold ${
+                    inTargetZone
+                      ? 'bg-[var(--zone-gold)] text-[var(--zone-gold-ink)]'
+                      : 'bg-[var(--bg-recessed)] text-[var(--zone-gold-text)]'
                   }`}
                 >
-                  {machine.phase === 'pull'
-                    ? inTargetZone
-                      ? `Na Zona Alvo (${targetKg} kg)`
-                      : `Abaixo do Alvo (${targetKg} kg)`
-                    : `Alvo: ${targetKg} kg`}
+                  {inTargetZone ? `Na meta · ${targetKg} kg` : `Meta ${targetKg} kg`}
                 </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-5 border-y border-[var(--border-hairline)] py-6 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-medium text-[var(--ink-muted)]">Tempo restante</p>
+            <p className="font-scoreboard mt-1 text-7xl font-extrabold leading-none tracking-tight text-[var(--ink-primary)] sm:text-8xl">
+              {remainingSec.toFixed(1)}
+              <span className="ml-1 text-2xl font-bold text-[var(--ink-muted)]">s</span>
+            </p>
+          </div>
+
+          <div className="sm:border-l sm:border-[var(--border-hairline)] sm:pl-6">
+            <p className="text-xs font-medium text-[var(--ink-muted)]">Força ao vivo</p>
+            <p
+              className={`font-scoreboard mt-1 text-7xl font-extrabold leading-none tracking-tight sm:text-8xl ${
+                inTargetZone ? 'text-[var(--zone-gold-text)]' : 'text-[var(--ink-primary)]'
+              }`}
+            >
+              {telemetry.currentKg.toFixed(1)}
+              <span className="ml-1.5 text-2xl font-bold text-[var(--ink-muted)]">kg</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="h-3 w-full overflow-hidden rounded-xs bg-[var(--bg-recessed)]">
+            <div
+              className={`h-full transition-[width,background-color] duration-100 ${progressFillColor}`}
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-readout text-[var(--ink-secondary)]">
+            <span>
+              Protocolo: {machine.config.workSeconds}s puxando
+              {machine.config.restRepSeconds > 0 ? ` / ${machine.config.restRepSeconds}s rep` : ''}
+              {machine.config.isUnilateral ? ` · ${machine.config.switchHandSeconds}s troca E/D` : ''}
+            </span>
+            <span>Tempo acumulado: {machine.totalTutSeconds.toFixed(1)}s</span>
+          </div>
+        </div>
+
+        {/* Chalk-friendly primary action row */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleStartOrPause}
+              disabled={machine.phase === 'completed'}
+              className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-sm bg-[var(--accent-vermilion)] px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {machine.phase === 'idle' ? (
+                <>
+                  <PlayIcon width={14} height={14} />
+                  <span>Iniciar Timer</span>
+                </>
+              ) : running ? (
+                <>
+                  <PauseIcon width={14} height={14} />
+                  <span>Pausar</span>
+                </>
+              ) : (
+                <>
+                  <PlayIcon width={14} height={14} />
+                  <span>Retomar</span>
+                </>
               )}
-            </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSkipPhase}
+              disabled={machine.phase === 'idle' || machine.phase === 'completed'}
+              className="inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-control-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <SkipForwardIcon width={15} height={15} />
+              <span>Avançar</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              <ResetIcon width={15} height={15} />
+              <span>Reiniciar</span>
+            </button>
           </div>
 
-          {/* 2-meter-readable phase & timer well */}
-          <div className="space-y-4 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] p-5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span
-                className={`text-base font-bold uppercase tracking-wider ${
-                  machine.phase === 'pull'
-                    ? 'text-[var(--dsp-emerald)]'
-                    : machine.phase === 'switch-hand'
-                      ? 'text-[var(--signal-cyan)]'
-                      : 'text-[var(--telemetry-amber)]'
-                }`}
-              >
-                {PHASE_LABELS[machine.phase]}
-              </span>
-              <span className="font-mono text-5xl font-bold tracking-tight tabular-nums text-[var(--ink-chalk)]">
-                {remainingSec.toFixed(1)}s
-              </span>
-            </div>
-
-            <div className="h-2.5 w-full overflow-hidden rounded-sm bg-[var(--bg-control)]">
-              <div
-                className={`h-full transition-all duration-100 ${
-                  machine.phase === 'pull'
-                    ? 'bg-[var(--dsp-emerald)]'
-                    : machine.phase === 'switch-hand'
-                      ? 'bg-[var(--signal-cyan)]'
-                      : 'bg-[var(--telemetry-amber)]'
-                }`}
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-
-            <div className="flex items-center justify-between font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
-              <span>
-                Protocolo: {machine.config.workSeconds}s pull / {machine.config.restRepSeconds}s desc.
-              </span>
-              <span className="text-[var(--signal-cyan)]">
-                Força: {telemetry.currentKg.toFixed(1)} kg
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleStartOrPause}
-                disabled={machine.phase === 'completed'}
-                className="cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {machine.phase === 'idle' ? 'Iniciar Timer' : running ? 'Pausar' : 'Retomar'}
-              </button>
-              <button
-                type="button"
-                onClick={handleSkipPhase}
-                disabled={machine.phase === 'idle' || machine.phase === 'completed'}
-                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-2 text-xs font-medium text-[var(--ink-chalk)] hover:border-[var(--border-bezel)] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Avançar Fase
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-bezel)] hover:text-[var(--ink-chalk)]"
-              >
-                Reiniciar
-              </button>
-              <button
-                type="button"
-                onClick={handleSimulateRepPull}
-                className="cursor-pointer rounded border border-cyan-500/45 bg-cyan-500/12 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
-              >
-                Simular Puxada (demo/teste)
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSimulateRepPull}
+              className="min-h-[42px] cursor-pointer rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            >
+              Registrar Rep Manual
+            </button>
 
             {exercises.length > 1 && (
-              <div className="flex items-center gap-2">
+              <>
                 <button
                   type="button"
                   disabled={exerciseIdx === 0}
                   onClick={() => setExerciseIdx((i) => Math.max(0, i - 1))}
-                  className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+                  className="min-h-[42px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 text-xs font-semibold text-[var(--ink-secondary)] disabled:opacity-40"
                 >
-                  Ex. Anterior
+                  Anterior
                 </button>
                 <button
                   type="button"
                   disabled={exerciseIdx === exercises.length - 1}
                   onClick={() => setExerciseIdx((i) => Math.min(exercises.length - 1, i + 1))}
-                  className="cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--bg-control)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+                  className="min-h-[42px] cursor-pointer rounded-sm border border-[var(--border-strong)] bg-[var(--bg-control)] px-3 text-xs font-semibold text-[var(--ink-secondary)] disabled:opacity-40"
                 >
-                  Próx. Exercício
+                  Próximo
                 </button>
-              </div>
+              </>
             )}
           </div>
         </div>
-
-        <aside className="flex flex-col justify-between gap-4 p-5">
-          <div className="space-y-4">
-            <h4 className="border-b border-[var(--border-hairline)] pb-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
-              Resumo da Sessão
-            </h4>
-
-            <div className="grid grid-cols-2 divide-x divide-y divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] text-xs">
-              <div className="p-3">
-                <span className="block text-[11px] text-[var(--ink-secondary)]">Reps válidas</span>
-                <span className="mt-0.5 block font-mono text-lg font-bold tabular-nums text-[var(--dsp-emerald)]">
-                  {validReps}/{recordedPulls.length}
-                </span>
-              </div>
-              <div className="p-3">
-                <span className="block text-[11px] text-[var(--ink-secondary)]">Pico médio</span>
-                <span className="mt-0.5 block font-mono text-lg font-bold tabular-nums text-[var(--ink-chalk)]">
-                  {avgPeakKg.toFixed(1)} kg
-                </span>
-              </div>
-              <div className="col-span-2 p-3">
-                <span className="block text-[11px] text-[var(--ink-secondary)]">TUT total acumulado</span>
-                <span className="mt-0.5 block font-mono text-lg font-bold tabular-nums text-[var(--signal-cyan)]">
-                  {machine.totalTutSeconds.toFixed(1)} s
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={saving || recordedPulls.length === 0}
-            onClick={() => void handleFinishAndSave()}
-            className="w-full cursor-pointer rounded border border-emerald-500/45 bg-emerald-500/20 px-4 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {saving ? 'Salvando...' : 'Finalizar & Salvar Sessão'}
-          </button>
-        </aside>
       </div>
+
+      {/* IFSC Zone/Top Rep Strip & Save Bar */}
+      <div className="flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-5 sm:flex-row sm:items-end sm:justify-between">
+        <dl className="grid grid-cols-3 gap-6">
+          <div>
+            <dt className="text-[11px] font-medium text-[var(--ink-muted)]">Reps na meta</dt>
+            <dd className="font-scoreboard mt-0.5 text-2xl font-bold text-[var(--zone-gold-text)]">
+              {validReps}/{recordedPulls.length}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-medium text-[var(--ink-muted)]">Pico médio</dt>
+            <dd className="font-scoreboard mt-0.5 text-2xl font-bold text-[var(--ink-primary)]">
+              {avgPeakKg.toFixed(1)}
+              <span className="ml-0.5 text-xs font-semibold text-[var(--ink-muted)]">kg</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-medium text-[var(--ink-muted)]">Tempo total</dt>
+            <dd className="font-scoreboard mt-0.5 text-2xl font-bold text-[var(--ink-primary)]">
+              {machine.totalTutSeconds.toFixed(1)}
+              <span className="ml-0.5 text-xs font-semibold text-[var(--ink-muted)]">s</span>
+            </dd>
+          </div>
+        </dl>
+
+        <button
+          type="button"
+          disabled={saving || recordedPulls.length === 0}
+          onClick={() => void handleFinishAndSave()}
+          className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-sm bg-[var(--accent-vermilion)] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[var(--accent-vermilion-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <CheckIcon width={15} height={15} />
+          <span>{saving ? 'Salvando…' : 'Finalizar e Salvar Sessão'}</span>
+        </button>
+      </div>
+
+      {recordedPulls.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
+          {recordedPulls.map((item, idx) => {
+            const hit = targetKg === undefined || item.pull.peakKg >= targetKg * 0.9;
+            return (
+              <div
+                key={`${item.pull.id}-${idx}`}
+                className={`rounded-sm border p-3 ${
+                  hit
+                    ? 'border-[var(--zone-gold)]/55 bg-[var(--bg-surface)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
+                }`}
+              >
+                <div className="flex items-center justify-between text-[11px] font-semibold">
+                  <span className="text-[var(--ink-muted)]">
+                    S{item.setOrder} · {item.hand === 'left' ? 'E' : item.hand === 'right' ? 'D' : '2M'}
+                  </span>
+                  <span
+                    className={`rounded-xs px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                      hit
+                        ? 'bg-[var(--zone-gold)] text-[var(--zone-gold-ink)]'
+                        : 'bg-[var(--bg-recessed)] text-[var(--ink-secondary)]'
+                    }`}
+                  >
+                    {hit ? 'Meta' : 'Zona'}
+                  </span>
+                </div>
+                <p className="font-scoreboard mt-1.5 text-xl font-bold text-[var(--ink-primary)]">
+                  {item.pull.peakKg.toFixed(1)}
+                  <span className="ml-0.5 text-xs font-semibold text-[var(--ink-muted)]">kg</span>
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

@@ -62,6 +62,7 @@ export async function saveGrip(
       input.defaultTargetKg !== undefined && Number.isFinite(input.defaultTargetKg)
         ? input.defaultTargetKg
         : undefined,
+    imageDataUrl: input.imageDataUrl?.trim() ? input.imageDataUrl.trim() : undefined,
     mode: input.mode,
     isDefault: input.isDefault ?? false,
     createdAt: input.createdAt ?? now,
